@@ -1,0 +1,48 @@
+/* Light theme. It is also the fallback: :where(:root) applies these colours when no theme is chosen or loaded. */
+:where(:root), [data-theme="light"] {
+  color-scheme: light;
+  --vui-subtle-strength: 9%;
+  --vui-state-mix: black;
+
+  --vui-primary: #4f46e5;
+  --vui-primary-foreground: #ffffff;
+  --vui-secondary: #475569;
+  --vui-secondary-foreground: #ffffff;
+  --vui-accent: #be185d;
+  --vui-accent-foreground: #ffffff;
+  --vui-neutral: #64748b;
+
+  --vui-background: #ffffff;
+  --vui-foreground: #0f172a;
+  --vui-surface: #f8fafc;
+  --vui-surface-muted: #f1f5f9;
+  --vui-surface-elevated: #ffffff;
+  --vui-overlay: rgb(15 23 42 / 0.5);
+
+  --vui-text-muted: #475569;
+  --vui-text-subtle: #5b6778;
+  --vui-text-inverse: #ffffff;
+  --vui-border: #cbd5e1;
+  --vui-border-muted: #e2e8f0;
+  --vui-border-strong: #78879c; /* >= 3:1 on background and surface (non-text contrast) */
+
+  --vui-success: #166534;
+  --vui-success-foreground: #ffffff;
+  --vui-warning: #92400e;
+  --vui-warning-foreground: #ffffff;
+  --vui-danger: #b91c1c;
+  --vui-danger-foreground: #ffffff;
+  --vui-info: #0369a1;
+  --vui-info-foreground: #ffffff;
+  --vui-rating: #b45309; /* stars are graphics (3:1), so they can stay brighter than warning TEXT */
+  --vui-focus-ring: #4f46e5;
+
+  --vui-shadow-color: rgb(15 23 42);
+  --vui-shadow-sm: 0 1px 1px rgb(15 23 42 / 0.04), 0 1px 3px rgb(15 23 42 / 0.08);
+  --vui-shadow-md: 0 2px 4px -1px rgb(15 23 42 / 0.06), 0 10px 24px -6px rgb(15 23 42 / 0.14);
+  --vui-shadow-lg: 0 4px 8px -2px rgb(15 23 42 / 0.08), 0 22px 44px -12px rgb(15 23 42 / 0.22);
+  --vui-shadow-xl: 0 8px 16px -6px rgb(15 23 42 / 0.12), 0 40px 80px -20px rgb(15 23 42 / 0.34);
+  --vui-shadow-inset: inset 0 1px 2px rgb(15 23 42 / 0.05);
+  --vui-highlight: inset 0 1px 0 rgb(255 255 255 / 0.14);
+  --vui-sheen: linear-gradient(rgb(255 255 255 / 0.1), rgb(255 255 255 / 0));
+}

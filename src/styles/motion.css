@@ -1,0 +1,100 @@
+/* Motion layer. One language across the library:
+   - things that appear rise a few pixels and settle; things that leave do the same, faster;
+   - a selection travels from the old item to the new one on a damped spring;
+   - controls answer a press immediately.
+   Enter and exit are pure CSS (@starting-style + allow-discrete), so no component waits on an animation to do its job.
+   Reduced motion: tokens.css zeroes every transition; the keyframe animations are switched off at the end of this file. */
+@keyframes vui-spin { to { rotate: 1turn; } }
+@keyframes vui-indeterminate { from { translate: -110% 0; } to { translate: 260% 0; } }
+@keyframes vui-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@keyframes vui-rise { from { opacity: 0; translate: 0 6px; } }
+@keyframes vui-pop { from { scale: 0.7; opacity: 0; } }
+@keyframes vui-shake { 20%, 60% { translate: -3px 0; } 40%, 80% { translate: 3px 0; } }
+
+@layer components.motion {
+  /* state changes */
+  .vui-btn, .vui-input, .vui-tab, .vui-menu__item, .vui-accordion__header, .vui-pagination__btn, .vui-calendar__day, .vui-input__action, .vui-dismiss, .vui-file__action, .vui-segmented__item, .vui-dropzone, .vui-surface, .vui-color__preset, .vui-rating__glyph {
+    transition-property: background-color, border-color, color, box-shadow, outline-color, opacity, translate, scale;
+    transition-duration: var(--vui-duration-fast);
+    transition-timing-function: var(--vui-ease);
+  }
+  .vui-surface { transition-duration: var(--vui-duration-slow); transition-timing-function: var(--vui-ease-out); }
+
+  /* press */
+  .vui-btn:enabled:not([aria-disabled="true"]):active, .vui-pagination__btn:enabled:active, .vui-calendar__day:active:not([data-disabled="true"]), .vui-file__action:active, .vui-dismiss:active, .vui-input__action:active { scale: 0.96; }
+  .vui-btn--full:enabled:active { scale: 0.99; }
+  .vui-rating__star:hover .vui-rating__glyph { scale: 1.12; }
+  .vui-color__preset:hover:enabled { scale: 1.12; }
+
+  /* selection controls */
+  .vui-checkbox, .vui-radio { transition: background-color var(--vui-duration-fast) var(--vui-ease), border-color var(--vui-duration-fast) var(--vui-ease), scale var(--vui-duration-fast) var(--vui-ease); }
+  .vui-checkbox::before, .vui-radio::before { transition: scale var(--vui-duration-spring) var(--vui-ease-spring); }
+  .vui-checkbox:enabled:active, .vui-radio:enabled:active { scale: 0.9; }
+  .vui-switch__track { transition: background-color var(--vui-duration-base) var(--vui-ease); }
+  .vui-switch__thumb { transition: translate var(--vui-duration-spring) var(--vui-ease-spring), width var(--vui-duration-fast) var(--vui-ease); }
+  .vui-choice__label:active .vui-switch__input:enabled:not(:checked) ~ .vui-switch__thumb { width: calc(var(--h) + 0.05rem); }
+
+  /* travelling selection */
+  .vui-tabs__list[data-indicator]::after, .vui-segmented__track[data-indicator]::before {
+    pointer-events: none;
+    transition: translate var(--vui-duration-spring) var(--vui-ease-spring), width var(--vui-duration-spring) var(--vui-ease-spring), height var(--vui-duration-spring) var(--vui-ease-spring);
+  }
+  .vui-tabs__panel { transition: opacity var(--vui-duration-slow) var(--vui-ease-out), translate var(--vui-duration-slow) var(--vui-ease-out); }
+  @starting-style { .vui-tabs__panel { opacity: 0; translate: 0 6px; } }
+
+  .vui-navmenu__chevron { transition: rotate var(--vui-duration-slow) var(--vui-ease-out); }
+  [aria-expanded="true"] > .vui-navmenu__chevron { rotate: 180deg; }
+  .vui-chevron { transition: rotate var(--vui-duration-slow) var(--vui-ease-out); }
+
+  /* values that move */
+  .vui-progress__fill { transition: width var(--vui-duration-slow) var(--vui-ease-out), background-color var(--vui-duration-base) var(--vui-ease); }
+
+  /* anchored surfaces: menus, listboxes, popovers, panels, tooltips */
+  .vui-popup, .vui-navmenu__panel {
+    transform-origin: top center;
+    transition: opacity var(--vui-duration-base) var(--vui-ease-out), scale var(--vui-duration-base) var(--vui-ease-out), translate var(--vui-duration-base) var(--vui-ease-out), display var(--vui-duration-base) allow-discrete;
+  }
+  [data-placement^="top"] { transform-origin: bottom center; }
+  [data-placement^="left"] { transform-origin: center right; }
+  [data-placement^="right"] { transform-origin: center left; }
+  [data-placement$="start"]:not([data-placement^="left"], [data-placement^="right"]) { transform-origin: top left; }
+  [data-placement^="top"][data-placement$="start"] { transform-origin: bottom left; }
+  [data-placement$="end"]:not([data-placement^="left"], [data-placement^="right"]) { transform-origin: top right; }
+  [data-placement^="top"][data-placement$="end"] { transform-origin: bottom right; }
+  .vui-popup[hidden], .vui-navmenu__panel[hidden] { opacity: 0; scale: 0.96; translate: 0 -4px; pointer-events: none; transition-duration: var(--vui-duration-fast); }
+  @starting-style { .vui-popup, .vui-navmenu__panel { opacity: 0; scale: 0.96; translate: 0 -4px; } }
+  /* tooltips only fade in: leaving at once means two are never on screen together */
+  .vui-tooltip { transition: opacity var(--vui-duration-base) var(--vui-ease-out), translate var(--vui-duration-base) var(--vui-ease-out); }
+  @starting-style { .vui-tooltip { opacity: 0; translate: 0 3px; } }
+
+  /* dialogs and drawers, with their backdrop */
+  .vui-dialog {
+    opacity: 0; scale: 0.96; translate: 0 10px;
+    transition: opacity var(--vui-duration-base) var(--vui-ease), scale var(--vui-duration-base) var(--vui-ease), translate var(--vui-duration-base) var(--vui-ease), overlay var(--vui-duration-base) allow-discrete, display var(--vui-duration-base) allow-discrete;
+  }
+  /* resting state must be `none`: any translate or scale would trap position:fixed menus inside the dialog */
+  .vui-dialog[open] { opacity: 1; scale: none; translate: none; transition-duration: var(--vui-duration-slow); transition-timing-function: var(--vui-ease-out); }
+  @starting-style { .vui-dialog[open] { opacity: 0; scale: 0.96; translate: 0 10px; } }
+  .vui-drawer { opacity: 1; scale: none; translate: 100% 0; }
+  .vui-drawer[data-side="left"] { translate: -100% 0; }
+  .vui-drawer[data-side="bottom"] { translate: 0 100%; }
+  .vui-drawer[open] { translate: none; transition-duration: var(--vui-duration-spring); }
+  @starting-style { .vui-drawer[open] { opacity: 1; scale: none; translate: 100% 0; } .vui-drawer[data-side="left"][open] { translate: -100% 0; } .vui-drawer[data-side="bottom"][open] { translate: 0 100%; } }
+  .vui-dialog::backdrop { opacity: 0; transition: opacity var(--vui-duration-base) var(--vui-ease), overlay var(--vui-duration-base) allow-discrete, display var(--vui-duration-base) allow-discrete; }
+  .vui-dialog[open]::backdrop { opacity: 1; transition-duration: var(--vui-duration-slow); }
+  @starting-style { .vui-dialog[open]::backdrop { opacity: 0; } }
+
+  /* things that arrive once */
+  .vui-toast, .vui-alert, .vui-datatable__selection, .vui-datatable__error, .vui-field__error:not(:empty) { animation: vui-rise var(--vui-duration-slow) var(--vui-ease-out) backwards; }
+  .vui-input[data-invalid="true"] { animation: vui-shake var(--vui-duration-slow) var(--vui-ease-in-out); }
+  .vui-badge__dot, .vui-state__mark { animation: vui-pop var(--vui-duration-spring) var(--vui-ease-spring) backwards; }
+
+  /* native disclosure height, where the browser can interpolate it */
+  .vui-collapsible { interpolate-size: allow-keywords; }
+  .vui-collapsible::details-content { height: 0; overflow: clip; transition: height var(--vui-duration-slow) var(--vui-ease-out), content-visibility var(--vui-duration-slow) allow-discrete; }
+  .vui-collapsible[open]::details-content { height: auto; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .vui-toast, .vui-alert, .vui-datatable__selection, .vui-datatable__error, .vui-field__error:not(:empty), .vui-input[data-invalid="true"], .vui-badge__dot, .vui-state__mark, .vui-spinner__icon, .vui-progress__fill[data-indeterminate] { animation: none; }
+  }
+}

@@ -1,0 +1,152 @@
+/*
+ * Shared design tokens. Everything here is either theme-independent (type, spacing, radius, sizes, motion, layers) or
+ * DERIVED from the colours a theme sets (hover, subtle, selection). Theme files (light.css, dark.css, ...) set the colours.
+ *
+ * Derived tokens and legacy aliases are declared on every themed element with zero specificity, so they are recomputed
+ * inside a themed subtree and any theme can still override them.
+ */
+/* registered, so computed values are plain times (scripts read them, and calc() with the motion scale resolves) */
+@property --vui-duration-fast { syntax: "<time>"; inherits: true; initial-value: 120ms; }
+@property --vui-duration-base { syntax: "<time>"; inherits: true; initial-value: 200ms; }
+@property --vui-duration-slow { syntax: "<time>"; inherits: true; initial-value: 340ms; }
+@property --vui-duration-spring { syntax: "<time>"; inherits: true; initial-value: 460ms; }
+
+:root {
+  /* typography */
+  --vui-font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --vui-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --vui-text-xs: 0.75rem;
+  --vui-text-sm: 0.875rem;
+  --vui-text-md: 1rem;
+  --vui-text-lg: 1.125rem;
+  --vui-text-xl: 1.25rem;
+  --vui-text-2xl: 1.5rem;
+  --vui-weight-normal: 400;
+  --vui-weight-medium: 500;
+  --vui-weight-semibold: 600;
+  --vui-weight-bold: 700;
+  --vui-leading-tight: 1.25;
+  --vui-leading-normal: 1.5;
+  --vui-leading-relaxed: 1.65;
+  --vui-tracking-tight: -0.01em;
+  --vui-tracking-normal: 0;
+  --vui-tracking-wide: 0.04em;
+
+  /* spacing */
+  --vui-space-1: 0.25rem;
+  --vui-space-2: 0.5rem;
+  --vui-space-3: 0.75rem;
+  --vui-space-4: 1rem;
+  --vui-space-5: 1.25rem;
+  --vui-space-6: 1.5rem;
+  --vui-space-8: 2rem;
+  --vui-control-gap: 0.5rem;
+  --vui-control-padding-x: 0.875rem;
+
+  /* radius */
+  --vui-radius-sm: 0.375rem;
+  --vui-radius-md: 0.5625rem;
+  --vui-radius-lg: 0.8125rem;
+  --vui-radius-xl: 1.125rem;
+  --vui-radius-full: 9999px;
+
+  /* dimensions (touch target: md >= 40px, lg >= 48px) */
+  --vui-height-sm: 2rem;
+  --vui-height-md: 2.5rem;
+  --vui-height-lg: 3rem;
+  --vui-control-height: var(--vui-height-md);
+  --vui-button-height: var(--vui-height-md);
+  --vui-input-height: var(--vui-height-md);
+  --vui-icon-size-sm: 0.875rem;
+  --vui-icon-size-md: 1rem;
+  --vui-icon-size-lg: 1.25rem;
+  --vui-sidebar-width: 16rem;
+  --vui-sidebar-rail: 4rem;
+  --vui-header-height: 3.5rem;
+
+  /* layers */
+  --vui-z-dropdown: 1000;
+  --vui-z-menu: 1000;
+  --vui-z-popover: 1050;
+  --vui-z-overlay: 1100;
+  --vui-z-drawer: 1150;
+  --vui-z-modal: 1200;
+  --vui-z-toast: 1300;
+  --vui-z-notification: 1300;
+  --vui-z-tooltip: 1400;
+
+  /* motion: configure({ motion: { duration } }) sets the scale; reduced motion sets it to 0 */
+  --vui-motion-scale: 1;
+  --vui-duration-fast: calc(120ms * var(--vui-motion-scale));
+  --vui-duration-base: calc(200ms * var(--vui-motion-scale));
+  --vui-duration-slow: calc(340ms * var(--vui-motion-scale));
+  --vui-duration-spring: calc(460ms * var(--vui-motion-scale));
+  --vui-ease: cubic-bezier(0.2, 0, 0, 1);
+  --vui-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --vui-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  /* a damped spring: quick start, ~1.5% overshoot, long settle */
+  --vui-ease-spring: linear(0, 0.012, 0.06, 0.16 6%, 0.36 10%, 0.57 15%, 0.76 21%, 0.9 28%, 0.977 36%, 1.01 44%, 1.015 52%, 1.008 64%, 1);
+  --vui-transition-colors: color var(--vui-duration-fast) var(--vui-ease), background-color var(--vui-duration-fast) var(--vui-ease), border-color var(--vui-duration-fast) var(--vui-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --vui-motion-scale: 0; }
+}
+:root[data-vui-motion="off"] { --vui-motion-scale: 0; }
+
+:where(:root, [data-theme]) {
+  /* main text: themes set --vui-foreground; --vui-text follows it unless a theme sets both */
+  --vui-text: var(--vui-foreground);
+  --vui-surface-foreground: var(--vui-foreground);
+
+  /* derived states: --vui-state-mix is black in light themes and white in dark ones */
+  --vui-primary-hover: color-mix(in oklab, var(--vui-primary), var(--vui-state-mix) 12%);
+  --vui-primary-active: color-mix(in oklab, var(--vui-primary), var(--vui-state-mix) 22%);
+  /* --vui-subtle-strength: how much colour a tinted background takes (themes set it; dark backgrounds need more) */
+  --vui-primary-subtle: color-mix(in oklab, var(--vui-primary) var(--vui-subtle-strength, 9%), var(--vui-background));
+  --vui-secondary-hover: color-mix(in oklab, var(--vui-secondary), var(--vui-state-mix) 12%);
+  --vui-surface-hover: color-mix(in oklab, var(--vui-surface), var(--vui-foreground) 6%);
+  --vui-danger-hover: color-mix(in oklab, var(--vui-danger), var(--vui-state-mix) 12%);
+  --vui-danger-subtle: color-mix(in oklab, var(--vui-danger) calc(var(--vui-subtle-strength, 9%) + 1%), var(--vui-background));
+  --vui-success-subtle: color-mix(in oklab, var(--vui-success) calc(var(--vui-subtle-strength, 9%) + 1%), var(--vui-background));
+  --vui-warning-subtle: color-mix(in oklab, var(--vui-warning) calc(var(--vui-subtle-strength, 9%) + 3%), var(--vui-background));
+  --vui-info-subtle: color-mix(in oklab, var(--vui-info) calc(var(--vui-subtle-strength, 9%) + 1%), var(--vui-background));
+  /* placeholder bars while content loads: visible on any surface */
+  --vui-skeleton: color-mix(in oklab, var(--vui-foreground) 11%, transparent);
+  --vui-selection: color-mix(in oklab, var(--vui-primary) 26%, transparent);
+  --vui-focus-shadow: 0 0 0 3px color-mix(in oklab, var(--vui-focus-ring) 35%, transparent);
+
+  /* syntax colours for CodeEditor and CodeBlock; they follow the theme's color-scheme */
+  --vui-code-comment: light-dark(#56667d, #93a3bd);
+  --vui-code-keyword: light-dark(#6d28d9, #c4a7ff);
+  --vui-code-string: light-dark(#126b33, #86dda0);
+  --vui-code-number: light-dark(#964300, #ffb86b);
+  --vui-code-type: light-dark(#0b6480, #6fd3e8);
+  --vui-code-function: light-dark(#1d4ed8, #93bbff);
+  --vui-code-constant: light-dark(#a81e63, #ff9ccb);
+  --vui-code-variable: light-dark(#9a3412, #ffb4a2);
+  --vui-code-property: light-dark(#0c647d, #8bdcfd);
+  --vui-code-tag: light-dark(#b01c1c, #ff9b9b);
+  --vui-code-attr: light-dark(#7c5000, #f2cc60);
+  --vui-code-meta: light-dark(#684a99, #c0ade9);
+  --vui-code-punctuation: light-dark(#3f4b5e, #b9c4d8);
+
+  /* terminal (ANSI) colours */
+  --vui-ansi-black: var(--vui-text-muted);
+  --vui-ansi-red: light-dark(#b42318, #ff8b8b);
+  --vui-ansi-green: light-dark(#116b3a, #7ee2a8);
+  --vui-ansi-yellow: light-dark(#875a05, #e8c57a);
+  --vui-ansi-blue: light-dark(#1d56b8, #8cb8ff);
+  --vui-ansi-magenta: light-dark(#7e2da8, #d9a6ff);
+  --vui-ansi-cyan: light-dark(#0a6470, #7fd9e8);
+  --vui-ansi-white: var(--vui-foreground);
+
+  /* legacy names (before 2026-12-14), kept so existing custom CSS keeps working */
+  --vui-primary-fg: var(--vui-primary-foreground);
+  --vui-secondary-fg: var(--vui-secondary-foreground);
+  --vui-surface-raised: var(--vui-surface-elevated);
+  --vui-error: var(--vui-danger);
+  --vui-error-hover: var(--vui-danger-hover);
+  --vui-error-subtle: var(--vui-danger-subtle);
+  --vui-ring: var(--vui-focus-ring);
+}

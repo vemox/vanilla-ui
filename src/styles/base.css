@@ -1,0 +1,54 @@
+/* Scoped base styles for kit elements (no page reset). Tokens live in src/themes/. */
+/* Scoped base: no global reset. Every component root carries data-vui.
+   Must live in a layer BELOW utilities: unlayered rules would beat every utility class. */
+@layer base {
+  [data-vui], [data-vui] *, [data-vui] *::before, [data-vui] *::after { box-sizing: border-box; }
+  /* an icon (svg) is a component too, but it must keep the colour it inherits */
+  [data-vui]:not(svg) { font-family: var(--vui-font-sans); color: var(--vui-text); line-height: var(--vui-leading-normal); }
+  /* Scoped reset instead of Tailwind preflight, so the host page is never touched. */
+  [data-vui] :is(p, h1, h2, h3, h4, h5, h6, ul, ol, figure, pre) { margin: 0; }
+  /* Each rule covers descendants AND the root itself: a Button/Input IS the data-vui element, and `[data-vui] button` alone only matches
+     buttons INSIDE one (the browser's outset border then showed on every root-level button). */
+  [data-vui] :is(button, input, textarea, select), :is(button, input, textarea, select)[data-vui] { font: inherit; color: inherit; margin: 0; }
+  /* A control that IS the component has no kit ancestor to inherit from: without this it would take the host page's font. */
+  :is(button, input, textarea, select)[data-vui] { font-family: var(--vui-font-sans); }
+  [data-vui] button, button[data-vui] { background: transparent; border: 0; padding: 0; }
+  [data-vui] :is(input:not([type="checkbox"], [type="radio"]), textarea, select), :is(input:not([type="checkbox"], [type="radio"]), textarea, select)[data-vui] { border: 0; background: transparent; }
+  [data-vui] a { color: inherit; }
+  /* a component that carries its own theme (CodeEditor, Terminal) takes that theme's text colour */
+  [data-vui][data-theme] { color: var(--vui-text); }
+  [data-vui] ::selection, [data-vui]::selection { background: var(--vui-selection); }
+
+  /* Range inputs (Slider / RangeSlider): native <input type=range>, restyled with tokens. The filled part uses --vui-fill (set by the component). */
+  [data-vui] input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 1.5rem; margin: 0; background: transparent; cursor: pointer; }
+  [data-vui] input[type="range"]::-webkit-slider-runnable-track { height: 0.375rem; border-radius: 9999px; background: linear-gradient(to right, var(--vui-primary) var(--vui-fill, 0%), var(--vui-border-strong) var(--vui-fill, 0%)); }
+  [data-vui] input[type="range"]::-moz-range-track { height: 0.375rem; border-radius: 9999px; background: var(--vui-border-strong); }
+  [data-vui] input[type="range"]::-moz-range-progress { height: 0.375rem; border-radius: 9999px; background: var(--vui-primary); }
+  [data-vui] input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 1.25rem; height: 1.25rem; margin-top: -0.4375rem; border-radius: 9999px; background: var(--vui-primary); border: 2px solid var(--vui-background); box-shadow: var(--vui-shadow-sm); }
+  [data-vui] input[type="range"]::-moz-range-thumb { width: 1.25rem; height: 1.25rem; border-radius: 9999px; background: var(--vui-primary); border: 2px solid var(--vui-background); box-shadow: var(--vui-shadow-sm); }
+  [data-vui] input[type="range"]:focus-visible { outline: none; }
+  [data-vui] input[type="range"]:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--vui-focus-ring); outline-offset: 2px; }
+  [data-vui] input[type="range"]:focus-visible::-moz-range-thumb { outline: 2px solid var(--vui-focus-ring); outline-offset: 2px; }
+  [data-vui] input[type="range"]:disabled { opacity: 0.5; cursor: not-allowed; }
+  /* Dual-thumb: two stacked inputs share one custom track; only the thumbs take pointer events. */
+  [data-vui] input[type="range"][data-dual] { position: absolute; inset: 0; pointer-events: none; }
+  [data-vui] input[type="range"][data-dual]::-webkit-slider-runnable-track { background: transparent; }
+  [data-vui] input[type="range"][data-dual]::-moz-range-track, [data-vui] input[type="range"][data-dual]::-moz-range-progress { background: transparent; }
+  [data-vui] input[type="range"][data-dual]::-webkit-slider-thumb { pointer-events: auto; cursor: grab; }
+  [data-vui] input[type="range"][data-dual]::-moz-range-thumb { pointer-events: auto; cursor: grab; }
+
+  /* DatePicker / DateRangePicker supply their own calendar button: hide the browser's built-in picker indicator on those inputs only (Chromium/Safari). */
+  [data-vui] input[data-hide-picker]::-webkit-calendar-picker-indicator { display: none; }
+
+  /* The `hidden` attribute must always win. Without Tailwind's preflight the browser's built-in [hidden] rule loses to any
+     display utility (ui:flex, ui:inline-flex...), so `el.hidden = true` silently did nothing. !important in a LOWER layer beats
+     normal declarations in higher layers, i.e. every utility. */
+  [class*="ui:"][hidden], [class*="vui-"][hidden], [data-vui][hidden], [data-vui] [hidden] { display: none !important; }
+
+  /* Reduced motion: Tailwind transition-* utilities would otherwise keep animating (animateChildren and the spinner are handled in JS /
+     with motion-reduce). !important in a lower layer beats utilities. */
+  @media (prefers-reduced-motion: reduce) {
+    [data-vui], [data-vui]::before, [data-vui]::after, [data-vui]::backdrop, [data-vui] *, [data-vui] *::before, [data-vui] *::after { transition-duration: 0s !important; transition-delay: 0s !important; }
+    [data-vui]::details-content, [data-vui] *::details-content { transition: none !important; }
+  }
+}

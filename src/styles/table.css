@@ -1,0 +1,109 @@
+/* DataTable: density, column tools, pinning, reordering, groups, trees, details, editing. */
+@layer components.table {
+  .vui-datatable[data-density="compact"] .vui-datatable__td { @apply ui:py-1; }
+  .vui-datatable[data-density="comfortable"] .vui-datatable__td { @apply ui:py-4; }
+  .vui-datatable[data-striped] tbody tr[data-odd] > .vui-datatable__td { @apply ui:bg-surface; }
+  .vui-datatable[data-bordered] :is(.vui-datatable__th, .vui-datatable__td):not(:last-child) { border-inline-end: 1px solid var(--vui-border); }
+  .vui-datatable__row[data-selected] > .vui-datatable__td { @apply ui:bg-primary-subtle; }
+  .vui-datatable__row:hover > .vui-datatable__td { @apply ui:bg-surface-hover; }
+
+  .vui-datatable__table[data-sized] { table-layout: fixed; }
+  .vui-datatable__table[data-sized] :is(.vui-datatable__th, .vui-datatable__td) { @apply ui:overflow-hidden ui:text-ellipsis; }
+  .vui-datatable__th { @apply ui:relative; }
+  /* core.css makes header cells sticky; this sub-layer comes later, so say it again */
+  .vui-datatable__scroll[data-sticky] .vui-datatable__th { position: sticky; }
+  .vui-datatable__th[data-draggable] { cursor: grab; touch-action: pan-x pan-y; }
+  .vui-datatable__th[data-dragging] { @apply ui:opacity-40; }
+  .vui-datatable__heading { @apply ui:inline-block; }
+  .vui-datatable__priority { @apply ui:ms-0.5 ui:inline-flex ui:items-center ui:justify-center ui:rounded-full ui:bg-primary ui:text-primary-fg ui:tabular-nums; min-width: 1.05rem; height: 1.05rem; font-size: 0.65rem; letter-spacing: 0; }
+
+  .vui-datatable__resize { @apply ui:absolute ui:bottom-0 ui:top-0; inset-inline-end: 0; width: 0.75rem; cursor: col-resize; touch-action: none; }
+  .vui-datatable__resize::after { content: ""; @apply ui:absolute ui:rounded-full ui:bg-line-strong ui:opacity-0; inset-block: 22%; inset-inline-end: 2px; width: 2px; transition: opacity var(--vui-duration-fast) var(--vui-ease), background var(--vui-duration-fast) var(--vui-ease); }
+  .vui-datatable__th:hover .vui-datatable__resize::after { @apply ui:opacity-70; }
+  .vui-datatable__resize:hover::after, .vui-datatable__resize:focus-visible::after { @apply ui:bg-ring ui:opacity-100; }
+  .vui-datatable__resize:focus-visible { outline: none; }
+  .vui-datatable__drop-column { @apply ui:pointer-events-none ui:absolute ui:top-0 ui:bg-primary; width: 2px; z-index: 6; }
+
+  /* pinned cells stay while the rest scrolls; they need an opaque background of their own */
+  :is(.vui-datatable__th, .vui-datatable__td)[data-pin] { position: sticky; z-index: 1; }
+  .vui-datatable__td[data-pin] { @apply ui:bg-surface-raised; }
+  .vui-datatable__th[data-pin] { z-index: 3; }
+  .vui-datatable__scroll[data-sticky] .vui-datatable__th[data-pin] { z-index: 4; }
+  :is(.vui-datatable__th, .vui-datatable__td)[data-pin="start"]:not(:has(+ [data-pin="start"])) { box-shadow: 1px 0 0 var(--vui-border), 8px 0 12px -10px color-mix(in srgb, var(--vui-shadow-color) 35%, transparent); }
+  :is(.vui-datatable__th, .vui-datatable__td)[data-pin="end"]:not([data-pin="end"] + *) { box-shadow: -1px 0 0 var(--vui-border), -8px 0 12px -10px color-mix(in srgb, var(--vui-shadow-color) 35%, transparent); }
+
+  :is(.vui-datatable__td, .vui-datatable__th):focus-visible { outline: 2px solid var(--vui-focus-ring); outline-offset: -2px; }
+  .vui-datatable__th--handle, .vui-datatable__td--handle, .vui-datatable__th--expand, .vui-datatable__td--expand { width: 2.5rem; padding-inline: 0.25rem; }
+  .vui-datatable__handle, .vui-datatable__toggle { @apply ui:inline-flex ui:shrink-0 ui:cursor-pointer ui:items-center ui:justify-center ui:rounded-sm ui:border-0 ui:bg-transparent ui:p-0 ui:text-muted ui:hover:bg-surface-hover ui:hover:text-fg ui:focus-visible:outline-2 ui:focus-visible:outline-ring; width: 1.75rem; height: 1.75rem; }
+  .vui-datatable__handle { cursor: grab; touch-action: none; opacity: 0.85; transition: opacity var(--vui-duration-fast) var(--vui-ease); }
+  .vui-datatable__row:hover .vui-datatable__handle, .vui-datatable__handle:focus-visible, .vui-datatable__handle[aria-pressed="true"] { opacity: 1; }
+  .vui-datatable__handle[aria-disabled="true"] { @apply ui:cursor-not-allowed; opacity: 0.35; }
+  @media (pointer: coarse) { .vui-datatable__handle, .vui-datatable__toggle { width: 2.75rem; height: 2.75rem; } .vui-datatable__handle { opacity: 0.8; } .vui-datatable__th--handle, .vui-datatable__td--handle, .vui-datatable__th--expand, .vui-datatable__td--expand { width: 3.25rem; } }
+  .vui-datatable__toggle > .vui-icon { transition: rotate var(--vui-duration-base) var(--vui-ease-out); }
+  .vui-datatable__toggle[aria-expanded="true"] > .vui-icon, .vui-datatable__groupbutton[aria-expanded="true"] > .vui-icon { rotate: 90deg; }
+  .vui-datatable__row[data-lifted] > .vui-datatable__td { @apply ui:bg-primary-subtle; box-shadow: inset 0 1px 0 var(--vui-primary), inset 0 -1px 0 var(--vui-primary); }
+  .vui-datatable__row[data-dragging] > .vui-datatable__td { @apply ui:opacity-30; }
+  .vui-datatable__drop { @apply ui:pointer-events-none ui:absolute ui:left-0 ui:rounded-full ui:bg-primary; height: 2px; z-index: 6; }
+  .vui-datatable__drop::before { content: ""; @apply ui:absolute ui:rounded-full ui:bg-primary; left: 0; top: -3px; width: 8px; height: 8px; }
+  .vui-datatable__preview { @apply ui:pointer-events-none ui:fixed ui:left-0 ui:top-0 ui:overflow-hidden ui:rounded-md ui:border ui:border-solid ui:border-line-strong ui:bg-surface-raised ui:text-fg; box-shadow: var(--vui-shadow-lg); z-index: var(--vui-z-tooltip); opacity: 0.96; }
+  [data-vui-dragging], [data-vui-dragging] * { cursor: grabbing !important; user-select: none; }
+
+  .vui-datatable__group > .vui-datatable__td { @apply ui:bg-surface ui:py-1; }
+  .vui-datatable__groupbutton { @apply ui:inline-flex ui:cursor-pointer ui:items-center ui:gap-2 ui:rounded-sm ui:border-0 ui:bg-transparent ui:px-1 ui:py-1 ui:font-sans ui:text-sm ui:font-semibold ui:text-fg ui:focus-visible:outline-2 ui:focus-visible:outline-ring; position: sticky; inset-inline-start: 0.75rem; }
+  .vui-datatable__groupbutton > .vui-icon { transition: rotate var(--vui-duration-base) var(--vui-ease-out); }
+  .vui-datatable__count { @apply ui:rounded-full ui:border ui:border-solid ui:border-line ui:bg-surface-raised ui:px-2 ui:text-xs ui:font-medium ui:text-muted ui:tabular-nums; }
+  .vui-datatable__tree { @apply ui:inline-flex ui:items-center ui:gap-1.5 ui:align-middle; }
+  .vui-datatable__leaf { width: 1.75rem; height: 1.75rem; flex: none; }
+  .vui-datatable__detail > .vui-datatable__td { @apply ui:bg-surface ui:px-5 ui:py-4; animation: vui-rise var(--vui-duration-base) var(--vui-ease-out) backwards; }
+
+  .vui-datatable__td[data-editable] { cursor: text; }
+  .vui-datatable__td[data-editable]:hover { box-shadow: inset 0 0 0 1px var(--vui-border-strong); }
+  .vui-datatable__editor { @apply ui:w-full ui:rounded-sm ui:border ui:border-solid ui:border-line-strong ui:bg-bg ui:px-2 ui:py-1 ui:font-sans ui:text-sm ui:text-fg; min-width: 6rem; }
+  .vui-datatable__skeleton { @apply ui:block ui:rounded-sm; background: var(--vui-skeleton); height: 0.8rem; width: 70%; animation: vui-pulse 1.4s var(--vui-ease-in-out) infinite; }
+  @keyframes vui-pulse { 50% { opacity: 0.4; } }
+  .vui-datatable__scroll[data-virtual] .vui-datatable__row > .vui-datatable__td { height: var(--vui-row-height); padding-block: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-sizing: border-box; }
+  .vui-datatable__scroll[data-virtual] tr[data-spacer] > td { @apply ui:border-0 ui:p-0; }
+  .vui-datatable__scroll[data-virtual] tr[data-spacer] > td:hover { background: none; }
+
+  .vui-datatable__condition { @apply ui:m-0 ui:flex ui:min-w-0 ui:flex-col ui:gap-1.5 ui:border-0 ui:p-0; }
+  .vui-datatable__condition > legend { @apply ui:p-0; margin-bottom: 0.375rem; }
+  .vui-datatable__condition > div { @apply ui:flex ui:flex-wrap ui:items-center ui:gap-1.5; }
+  .vui-datatable__condition .vui-datatable__filter { width: 8.5rem; }
+  .vui-datatable__op { width: 10rem; }
+  /* filters never show hints or errors, so their empty rows must not push the controls out of line */
+  .vui-datatable__filters .vui-field > :is(.vui-field__desc, .vui-field__meta, .vui-field__error) { display: none; }
+  .vui-datatable__condition > div { @apply ui:items-end; }
+  .vui-datatable__filters input[type="date"] { block-size: 2.25rem; }
+  .vui-datatable__columnrow { @apply ui:flex ui:items-center ui:gap-1; }
+  .vui-datatable__columnrow > :first-child { @apply ui:flex-1; }
+
+  @media (prefers-reduced-motion: reduce) { .vui-datatable__skeleton, .vui-datatable__detail > .vui-datatable__td { animation: none; } }
+}
+
+@layer components.table {
+  /* Column groups: a spanning header row; the leaf header row sticks under it. */
+  .vui-datatable__grouprow > .vui-datatable__th { border-block-end: 1px solid var(--vui-border); text-align: center; }
+  .vui-datatable__th--group { color: var(--vui-text); }
+  .vui-datatable__th--group:not(:first-child) { border-inline-start: 1px solid var(--vui-border); }
+  .vui-datatable__th--group + .vui-datatable__th--blank { border-inline-start: 1px solid var(--vui-border); }
+  .vui-datatable__scroll[data-sticky] thead tr:not(.vui-datatable__grouprow) > .vui-datatable__th { top: var(--vui-dt-group-height, 0px); }
+
+  /* Pinned rows stay in view: sticky under the header (top) or at the bottom of the scroll area. */
+  .vui-datatable__row[data-pinned] > .vui-datatable__td { background: var(--vui-surface); }
+  .vui-datatable__row[data-pinned="top"]:not(:has(+ [data-pinned="top"])) > .vui-datatable__td { border-block-end: 1px solid var(--vui-border-strong); }
+  .vui-datatable__row[data-pinned="bottom"]:not([data-pinned="bottom"] + *) > .vui-datatable__td { border-block-start: 1px solid var(--vui-border-strong); }
+  .vui-datatable__scroll[data-sticky] .vui-datatable__row[data-pinned] > .vui-datatable__td { position: sticky; z-index: 1; }
+  .vui-datatable__scroll[data-sticky] .vui-datatable__row[data-pinned] > .vui-datatable__td[data-pin] { z-index: 2; }
+
+  /* Aggregates: a footer row and the same values on group rows. */
+  .vui-datatable__aggregates > :is(.vui-datatable__td, th) { border-block-start: 1px solid var(--vui-border-strong); border-block-end: 0; background: var(--vui-surface); font-weight: 600; }
+  .vui-datatable__td--total { color: var(--vui-text); text-align: start; }
+  .vui-datatable__td--aggregate { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .vui-datatable__agglabel { color: var(--vui-text-muted); font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; }
+  .vui-datatable__scroll[data-sticky] .vui-datatable__aggregates > * { position: sticky; inset-block-end: 0; z-index: 2; }
+
+  /* Cell range: a tinted rectangle; no text selection while dragging one. */
+  .vui-datatable__table[data-ranging] { user-select: none; }
+  .vui-datatable__td[data-in-range], .vui-datatable__row:hover > .vui-datatable__td[data-in-range] { background: var(--vui-primary-subtle); }
+  .vui-datatable__td[data-in-range]:focus-visible { outline-offset: -2px; }
+}

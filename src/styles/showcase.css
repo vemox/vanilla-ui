@@ -1,0 +1,192 @@
+/* Motion-led components (src/components/extras/motion.js and interactive.js).
+   Only transform, opacity, clip-path and background-position move; every animation has a still form under reduced motion. */
+@property --vui-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+
+@layer components.showcase {
+  /* AnimatedNumber */
+  .vui-number { font-variant-numeric: tabular-nums; }
+
+  /* Reveal */
+  .vui-reveal:not([data-stagger]), .vui-reveal[data-stagger] > * { opacity: 0; translate: 0 1.25rem; transition: opacity var(--vui-duration-slow) var(--vui-ease-out), translate var(--vui-duration-spring) var(--vui-ease-spring), scale var(--vui-duration-spring) var(--vui-ease-spring); transition-delay: var(--vui-reveal-delay, 0ms); }
+  .vui-reveal[data-stagger] > * { transition-delay: calc(var(--vui-reveal-delay, 0ms) + var(--vui-index, 0) * 60ms); }
+  .vui-reveal[data-effect="fade"]:not([data-stagger]), .vui-reveal[data-effect="fade"][data-stagger] > * { translate: 0 0; }
+  .vui-reveal[data-effect="scale"]:not([data-stagger]), .vui-reveal[data-effect="scale"][data-stagger] > * { translate: 0 0; scale: 0.94; }
+  .vui-reveal[data-shown]:not([data-stagger]), .vui-reveal[data-shown][data-stagger] > * { opacity: 1; translate: 0 0; scale: 1; }
+
+  /* Marquee */
+  .vui-marquee { @apply ui:flex ui:min-w-0 ui:items-center ui:gap-2; }
+  .vui-marquee__view { @apply ui:min-w-0 ui:flex-1 ui:overflow-hidden ui:rounded-md ui:focus-visible:outline-2 ui:focus-visible:outline-ring; mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent); }
+  .vui-marquee__track { @apply ui:flex; width: max-content; animation: vui-marquee var(--vui-marquee-duration, 20s) linear infinite; }
+  .vui-marquee[data-reverse="true"] .vui-marquee__track { animation-direction: reverse; }
+  .vui-marquee[data-paused="true"] .vui-marquee__track, .vui-marquee__view:hover .vui-marquee__track, .vui-marquee__view:focus-within .vui-marquee__track { animation-play-state: paused; }
+  .vui-marquee__list { @apply ui:m-0 ui:flex ui:list-none ui:items-center ui:p-0; }
+  .vui-marquee__item { @apply ui:whitespace-nowrap ui:px-4 ui:py-2 ui:text-sm ui:font-medium ui:text-muted; }
+  [data-vui] button.vui-marquee__toggle { @apply ui:inline-flex ui:size-11 ui:shrink-0 ui:cursor-pointer ui:items-center ui:justify-center ui:rounded-full ui:border ui:border-solid ui:border-line ui:bg-surface-raised ui:text-fg ui:hover:bg-surface-hover ui:focus-visible:outline-2 ui:focus-visible:outline-ring; }
+  @keyframes vui-marquee { to { transform: translateX(-50%); } }
+
+  /* SpotlightCard */
+  .vui-spotlight { @apply ui:relative ui:overflow-hidden ui:rounded-xl ui:border ui:border-solid ui:border-line ui:bg-surface-raised ui:p-5 ui:shadow-sm; transition: translate var(--vui-duration-spring) var(--vui-ease-spring), box-shadow var(--vui-duration-slow) var(--vui-ease-out); }
+  .vui-spotlight::before { content: ""; @apply ui:pointer-events-none ui:absolute ui:inset-0 ui:opacity-0; background: radial-gradient(18rem circle at var(--vui-spot-x, 50%) var(--vui-spot-y, 0%), color-mix(in oklab, var(--vui-primary) 16%, transparent), transparent 70%); transition: opacity var(--vui-duration-slow) var(--vui-ease-out); }
+  @media (hover: hover) { .vui-spotlight:hover { translate: 0 -2px; box-shadow: var(--vui-shadow-md); } .vui-spotlight:hover::before { opacity: 1; } }
+  .vui-spotlight__body { @apply ui:relative; }
+
+  /* FlipCard */
+  .vui-flip { @apply ui:flex ui:flex-col ui:items-start ui:gap-2; perspective: 60rem; }
+  .vui-flip__inner { @apply ui:grid ui:w-full; transform-style: preserve-3d; transition: transform var(--vui-duration-spring) var(--vui-ease-spring); }
+  .vui-flip[data-flipped="true"] .vui-flip__inner { transform: rotateY(180deg); }
+  .vui-flip__face { grid-area: 1 / 1; @apply ui:rounded-xl ui:border ui:border-solid ui:border-line ui:bg-surface-raised ui:p-5 ui:shadow-md; backface-visibility: hidden; }
+  .vui-flip__back { transform: rotateY(180deg); }
+
+  /* SuccessCheck */
+  .vui-success { @apply ui:inline-flex ui:text-success; }
+  .vui-success__ring, .vui-success__tick { stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; animation: vui-draw 520ms var(--vui-ease-out) both; }
+  .vui-success__tick { stroke-width: 4; animation-delay: 380ms; animation-duration: 340ms; }
+  @keyframes vui-draw { from { stroke-dashoffset: 1; opacity: 0; } 1% { opacity: 1; } to { stroke-dashoffset: 0; } }
+
+  /* TypingIndicator */
+  .vui-typing { @apply ui:inline-flex ui:items-center ui:gap-1 ui:rounded-full ui:bg-surface ui:px-3 ui:py-2.5; }
+  .vui-typing__dot { @apply ui:size-1.5 ui:rounded-full; background: var(--vui-text-muted); animation: vui-typing 1.1s var(--vui-ease-in-out) infinite; animation-delay: calc(var(--vui-index) * 140ms); }
+  @keyframes vui-typing { 0%, 60%, 100% { transform: translateY(0); opacity: 0.55; } 30% { transform: translateY(-0.25rem); opacity: 1; } }
+
+  /* ScrollProgress */
+  .vui-scrollprogress { @apply ui:h-1 ui:w-full ui:overflow-hidden ui:rounded-full ui:bg-line; }
+  .vui-scrollprogress[data-fixed="true"] { @apply ui:fixed ui:rounded-none ui:bg-transparent; inset: 0 0 auto 0; z-index: var(--vui-z-dropdown); }
+  .vui-scrollprogress__bar { @apply ui:h-full ui:w-full ui:bg-primary; transform-origin: left; }
+  [dir="rtl"] .vui-scrollprogress__bar { transform-origin: right; }
+
+  /* celebrate() */
+  .vui-confetti { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 2147483647; }
+
+  /* AsyncButton: all faces share one cell, so the width never jumps */
+  .vui-async { display: inline-grid; place-items: center; }
+  .vui-async__face { grid-area: 1 / 1; @apply ui:inline-flex ui:items-center ui:gap-2; opacity: 0; translate: 0 0.5rem; visibility: hidden; transition: opacity var(--vui-duration-slow) var(--vui-ease-out), translate var(--vui-duration-spring) var(--vui-ease-spring), visibility 0s var(--vui-duration-slow); }
+  .vui-async[data-state="idle"] [data-face="idle"], .vui-async[data-state="busy"] [data-face="busy"], .vui-async[data-state="done"] [data-face="done"], .vui-async[data-state="failed"] [data-face="failed"] { opacity: 1; translate: 0 0; visibility: visible; transition-delay: 0s; }
+  .vui-async__spinner { @apply ui:size-4 ui:rounded-full; border: 2px solid currentColor; border-inline-end-color: transparent; animation: vui-spin 0.7s linear infinite; }
+  .vui-async[aria-busy="true"] { cursor: progress; }
+
+  /* HoldButton */
+  .vui-hold { @apply ui:relative ui:overflow-hidden ui:select-none; touch-action: none; -webkit-touch-callout: none; }
+  .vui-hold__fill { @apply ui:absolute ui:inset-0; background: color-mix(in oklab, #000 28%, transparent); transform: scaleX(0); transform-origin: left; transition: transform 200ms var(--vui-ease-out); }
+  [dir="rtl"] .vui-hold__fill { transform-origin: right; }
+  .vui-hold[data-holding] .vui-hold__fill { transform: scaleX(1); transition: transform var(--vui-hold-duration) linear; }
+  .vui-hold__label { @apply ui:relative; }
+  .vui-hold__hint { @apply ui:text-xs ui:text-muted; }
+
+  /* FavoriteButton */
+  [data-vui] button.vui-favorite { @apply ui:inline-flex ui:min-h-11 ui:min-w-11 ui:cursor-pointer ui:items-center ui:justify-center ui:gap-1.5 ui:rounded-full ui:border ui:border-solid ui:border-line ui:bg-surface-raised ui:px-3 ui:text-sm ui:text-fg ui:hover:bg-surface-hover ui:focus-visible:outline-2 ui:focus-visible:outline-ring; }
+  .vui-favorite__icon { @apply ui:relative ui:inline-flex ui:text-lg; }
+  .vui-favorite[aria-pressed="true"] .vui-favorite__icon { @apply ui:text-danger; }
+  .vui-favorite[aria-pressed="true"] svg { fill: currentColor; }
+  .vui-favorite__count { font-variant-numeric: tabular-nums; }
+  .vui-favorite[data-pop] svg { animation: vui-heart var(--vui-duration-spring) var(--vui-ease-spring); }
+  .vui-favorite[data-pop] .vui-favorite__icon::after { content: ""; position: absolute; inset: -0.25rem; border-radius: 9999px; border: 2px solid currentColor; opacity: 0; animation: vui-burst 480ms var(--vui-ease-out); }
+  @keyframes vui-heart { from { transform: scale(0.4); } }
+  @keyframes vui-burst { from { transform: scale(0.4); opacity: 0.8; } to { transform: scale(1.6); opacity: 0; } }
+
+  /* SpeedDial */
+  .vui-dial { @apply ui:relative ui:inline-flex ui:flex-col ui:items-end ui:gap-3; }
+  .vui-dial[data-fixed="true"] { position: fixed; inset-inline-end: 1rem; bottom: 1rem; z-index: var(--vui-z-dropdown); }
+  [data-vui] button.vui-dial__trigger, .vui-dial[data-vui] button.vui-dial__trigger { @apply ui:inline-flex ui:size-14 ui:cursor-pointer ui:items-center ui:justify-center ui:rounded-full ui:border-0 ui:bg-primary ui:p-0 ui:text-2xl ui:text-primary-fg ui:shadow-lg ui:hover:bg-primary-hover ui:focus-visible:outline-2 ui:focus-visible:outline-offset-2 ui:focus-visible:outline-ring; }
+  .vui-dial__trigger svg { transition: rotate var(--vui-duration-spring) var(--vui-ease-spring); }
+  .vui-dial__trigger[aria-expanded="true"] svg { rotate: 45deg; }
+  .vui-dial__list { @apply ui:m-0 ui:flex ui:list-none ui:flex-col ui:items-end ui:gap-2 ui:p-0; }
+  .vui-dial__list > li { animation: vui-rise var(--vui-duration-spring) var(--vui-ease-spring) both; animation-delay: calc(var(--vui-index) * 40ms); }
+  [data-vui] button.vui-dial__action { @apply ui:inline-flex ui:min-h-11 ui:cursor-pointer ui:items-center ui:gap-3 ui:border-0 ui:bg-transparent ui:p-0 ui:text-sm ui:text-fg ui:focus-visible:outline-2 ui:focus-visible:outline-ring; }
+  .vui-dial__text { @apply ui:rounded-md ui:border ui:border-solid ui:border-line ui:bg-surface-raised ui:px-2.5 ui:py-1 ui:font-medium ui:shadow-sm; }
+  .vui-dial__icon { @apply ui:inline-flex ui:size-11 ui:items-center ui:justify-center ui:rounded-full ui:border ui:border-solid ui:border-line ui:bg-surface-raised ui:text-base ui:shadow-md; margin-inline-end: 0.375rem; }
+
+  /* BottomSheet */
+  .vui-sheet__handle { @apply ui:flex ui:h-7 ui:w-full ui:shrink-0 ui:cursor-grab ui:items-center ui:justify-center; touch-action: none; }
+  .vui-sheet__handle::before { content: ""; @apply ui:h-1.5 ui:w-11 ui:rounded-full ui:bg-line-strong; }
+  .vui-sheet[data-dragging] { transition: none; }
+  .vui-sheet[data-dragging] .vui-sheet__handle { cursor: grabbing; }
+
+  /* Dock */
+  .vui-dock { @apply ui:inline-flex ui:max-w-full ui:flex-wrap ui:items-end ui:justify-center ui:gap-1.5 ui:rounded-xl ui:border ui:border-solid ui:border-line ui:bg-surface ui:p-2 ui:shadow-lg; }
+  [data-vui] button.vui-dock__item { @apply ui:relative ui:inline-flex ui:size-12 ui:cursor-pointer ui:items-center ui:justify-center ui:rounded-lg ui:border ui:border-solid ui:border-line ui:bg-surface-raised ui:p-0 ui:text-xl ui:text-fg ui:focus-visible:outline-2 ui:focus-visible:outline-ring;
+    transform-origin: bottom; scale: calc(1 + var(--vui-mag, 0) * 0.3); translate: 0 calc(var(--vui-mag, 0) * -0.375rem); transition: scale var(--vui-duration-fast) var(--vui-ease-out), translate var(--vui-duration-fast) var(--vui-ease-out), background-color var(--vui-duration-fast); }
+  .vui-dock__item[aria-current="true"]::after { content: ""; @apply ui:absolute ui:size-1 ui:rounded-full ui:bg-primary; bottom: 0.25rem; }
+  .vui-dock__tip { @apply ui:pointer-events-none ui:absolute ui:whitespace-nowrap ui:rounded-md ui:px-2 ui:py-1 ui:text-xs ui:opacity-0; bottom: calc(100% + 0.5rem); left: 50%; translate: -50% 0.25rem; background: var(--vui-text); color: var(--vui-background); transition: opacity var(--vui-duration-fast), translate var(--vui-duration-fast) var(--vui-ease-out); }
+  .vui-dock__item:focus-visible .vui-dock__tip { opacity: 1; translate: -50% 0; }
+  @media (hover: hover) { .vui-dock__item:hover .vui-dock__tip { opacity: 1; translate: -50% 0; } }
+
+  /* NotificationCenter */
+  [data-vui] button.vui-bell { @apply ui:relative ui:inline-flex ui:size-11 ui:cursor-pointer ui:items-center ui:justify-center ui:rounded-full ui:border ui:border-solid ui:border-line ui:bg-surface-raised ui:p-0 ui:text-xl ui:text-fg ui:hover:bg-surface-hover ui:focus-visible:outline-2 ui:focus-visible:outline-ring; }
+  .vui-bell__badge { @apply ui:absolute ui:inline-flex ui:min-w-5 ui:items-center ui:justify-center ui:rounded-full ui:bg-danger ui:px-1 ui:text-xs ui:font-semibold; color: var(--vui-text-inverse); top: -0.25rem; inset-inline-end: -0.25rem; height: 1.25rem; }
+  .vui-bell__icon { @apply ui:inline-flex; transform-origin: 50% 10%; }
+  .vui-bell[data-ring] .vui-bell__icon { animation: vui-ring 700ms var(--vui-ease-in-out); }
+  .vui-bell[data-ring] .vui-bell__badge { animation: vui-pop var(--vui-duration-spring) var(--vui-ease-spring); }
+  @keyframes vui-ring { 15% { rotate: 16deg; } 35% { rotate: -13deg; } 55% { rotate: 9deg; } 75% { rotate: -5deg; } }
+  .vui-inbox { width: min(20rem, calc(100vw - 2rem)); }
+  .vui-inbox__header { @apply ui:flex ui:items-center ui:justify-between ui:gap-3 ui:pb-2; }
+  .vui-inbox__title { @apply ui:m-0 ui:text-sm ui:font-semibold; }
+  .vui-inbox__list { @apply ui:m-0 ui:flex ui:list-none ui:flex-col ui:gap-1 ui:p-0; }
+  .vui-inbox__empty { @apply ui:m-0 ui:py-4 ui:text-center ui:text-sm ui:text-muted; }
+  .vui-inbox button.vui-inbox__item { @apply ui:flex ui:w-full ui:cursor-pointer ui:flex-col ui:items-start ui:gap-0.5 ui:rounded-md ui:border-0 ui:bg-transparent ui:px-2 ui:py-2 ui:text-start ui:text-sm ui:text-fg ui:hover:bg-surface-hover ui:focus-visible:outline-2 ui:focus-visible:outline-ring; }
+  .vui-inbox button.vui-inbox__item[data-unread="true"] { @apply ui:bg-primary-subtle; }
+  .vui-inbox__name { @apply ui:font-medium; }
+  .vui-inbox__body, .vui-inbox__time { @apply ui:text-xs ui:text-muted; }
+  .vui-inbox button.vui-inbox__item[data-unread="true"] .vui-inbox__body, .vui-inbox button.vui-inbox__item[data-unread="true"] .vui-inbox__time { @apply ui:text-fg; }
+
+  /* SelectionBar */
+  .vui-selectionbar { @apply ui:flex ui:items-center ui:justify-center; }
+  .vui-selectionbar__bar { @apply ui:flex ui:flex-wrap ui:items-center ui:justify-center ui:gap-2 ui:rounded-xl ui:border ui:border-solid ui:border-line ui:bg-surface-raised ui:p-2 ui:shadow-lg; animation: vui-rise var(--vui-duration-spring) var(--vui-ease-spring); }
+  .vui-selectionbar__count { @apply ui:pe-2 ui:text-sm ui:font-medium; font-variant-numeric: tabular-nums; }
+  .vui-selectionbar[data-fixed="true"] { position: fixed; inset-inline: 1rem; bottom: 1rem; z-index: var(--vui-z-dropdown); pointer-events: none; }
+  .vui-selectionbar[data-fixed="true"] > * { pointer-events: auto; }
+  .vui-selectionbar[data-fixed="true"][data-open] .vui-selectionbar__count { @apply ui:me-2 ui:rounded-full ui:border ui:border-solid ui:border-line ui:bg-surface-raised ui:px-3 ui:py-1.5 ui:shadow-md; }
+
+  /* ChipGroup */
+  .vui-chipgroup__row { @apply ui:flex ui:flex-wrap ui:gap-2; }
+  .vui-chipgroup__chip { @apply ui:relative ui:inline-flex ui:min-h-10 ui:cursor-pointer ui:items-center ui:rounded-full ui:border ui:border-solid ui:border-line-strong ui:bg-surface-raised ui:px-4 ui:text-sm ui:text-fg; transition: background-color var(--vui-duration-fast), border-color var(--vui-duration-fast), scale var(--vui-duration-fast) var(--vui-ease-out); }
+  .vui-chipgroup__chip:hover { @apply ui:bg-surface-hover; }
+  .vui-chipgroup__chip:active { scale: 0.97; }
+  .vui-chipgroup__chip:has(:checked) { @apply ui:border-primary ui:bg-primary-subtle; }
+  .vui-chipgroup__chip:has(:focus-visible) { @apply ui:outline-2 ui:outline-offset-2 ui:outline-ring; }
+  .vui-chipgroup__chip:has(:disabled) { @apply ui:cursor-not-allowed ui:opacity-50; }
+  .vui-chipgroup__input { @apply ui:absolute ui:inset-0 ui:m-0 ui:cursor-pointer ui:opacity-0; }
+  .vui-chipgroup__check { @apply ui:inline-flex ui:overflow-hidden ui:text-primary; width: 0; opacity: 0; transition: width var(--vui-duration-spring) var(--vui-ease-spring), opacity var(--vui-duration-fast); }
+  .vui-chipgroup__chip:has(:checked) .vui-chipgroup__check { width: 1.375rem; opacity: 1; }
+
+  /* CompareSlider */
+  .vui-compare { @apply ui:relative ui:grid ui:w-full ui:select-none ui:overflow-hidden ui:rounded-xl ui:border ui:border-solid ui:border-line ui:shadow-md; --vui-compare: 50%; }
+  .vui-compare__layer { grid-area: 1 / 1; @apply ui:relative ui:min-w-0; }
+  .vui-compare__layer > img { @apply ui:block ui:h-full ui:w-full ui:object-cover; }
+  .vui-compare__before { clip-path: inset(0 calc(100% - var(--vui-compare)) 0 0); }
+  .vui-compare__tag { @apply ui:absolute ui:rounded-full ui:border ui:border-solid ui:border-line ui:bg-surface-raised ui:px-2.5 ui:py-0.5 ui:text-xs ui:font-medium ui:text-fg; bottom: 0.625rem; } /* bottom corners: a label at the top sat on the content's own heading */
+  .vui-compare__before .vui-compare__tag { left: 0.625rem; }
+  .vui-compare__after .vui-compare__tag { right: 0.625rem; }
+  .vui-compare__divider { @apply ui:pointer-events-none ui:absolute ui:inset-y-0 ui:w-0.5; left: var(--vui-compare); translate: -50% 0; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.35); }
+  .vui-compare__divider > .vui-icon { @apply ui:absolute ui:flex ui:size-9 ui:items-center ui:justify-center ui:rounded-full ui:text-sm ui:shadow-md; padding: 0.5rem; @apply ui:absolute ui:flex ui:size-9 ui:items-center ui:justify-center ui:rounded-full ui:text-sm ui:shadow-md; top: 50%; left: 50%; translate: -50% -50%; background: #fff; color: #111; }
+  .vui-compare input.vui-compare__range { @apply ui:absolute ui:inset-0 ui:m-0 ui:h-full ui:w-full ui:cursor-ew-resize ui:opacity-0; touch-action: pan-y; }
+  .vui-compare:has(.vui-compare__range:focus-visible) { @apply ui:outline-2 ui:outline-offset-2 ui:outline-ring; }
+
+  /* PricingCard: the featured edge is a slowly turning conic gradient */
+  .vui-plan { @apply ui:relative ui:flex ui:min-w-0 ui:flex-col ui:gap-3 ui:rounded-xl ui:border ui:border-solid ui:border-line ui:bg-surface-raised ui:p-6 ui:shadow-sm; transition: translate var(--vui-duration-spring) var(--vui-ease-spring), box-shadow var(--vui-duration-slow) var(--vui-ease-out); }
+  @media (hover: hover) { .vui-plan:hover { translate: 0 -3px; box-shadow: var(--vui-shadow-lg); } }
+  .vui-plan[data-featured="true"] { border: 2px solid transparent; background: linear-gradient(var(--vui-surface-elevated), var(--vui-surface-elevated)) padding-box, conic-gradient(from var(--vui-angle), var(--vui-primary), var(--vui-info), var(--vui-success), var(--vui-primary)) border-box; box-shadow: var(--vui-shadow-lg); animation: vui-turn 6s linear infinite; }
+  @keyframes vui-turn { to { --vui-angle: 360deg; } }
+  .vui-plan__header { @apply ui:flex ui:items-center ui:justify-between ui:gap-2; }
+  .vui-plan__name { @apply ui:m-0 ui:text-base ui:font-semibold; }
+  .vui-plan__badge { @apply ui:rounded-full ui:bg-primary-subtle ui:px-2.5 ui:py-0.5 ui:text-xs ui:font-semibold ui:text-fg; }
+  .vui-plan__price { @apply ui:m-0; }
+  .vui-plan__amount { @apply ui:text-4xl ui:font-semibold; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+  .vui-plan__period, .vui-plan__desc { @apply ui:text-sm ui:text-muted; }
+  .vui-plan__desc { @apply ui:m-0; }
+  .vui-plan__features { @apply ui:m-0 ui:mb-2 ui:flex ui:flex-1 ui:list-none ui:flex-col ui:gap-2 ui:p-0 ui:text-sm; }
+  .vui-plan__features li { @apply ui:flex ui:items-start ui:gap-2; }
+  .vui-plan__features svg { @apply ui:mt-0.5 ui:shrink-0 ui:text-success; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .vui-reveal:not([data-stagger]), .vui-reveal[data-stagger] > * { opacity: 1; translate: 0 0; scale: 1; transition: none; }
+    .vui-marquee__view { @apply ui:overflow-x-auto; mask-image: none; }
+    .vui-marquee__track { animation: none; }
+    .vui-marquee__copy, [data-vui="marquee"] button.vui-marquee__toggle { display: none; }
+    .vui-success__ring, .vui-success__tick, .vui-typing__dot, .vui-async__spinner, .vui-dial__list > li, .vui-selectionbar__bar, .vui-plan[data-featured="true"],
+    .vui-favorite[data-pop] svg, .vui-favorite[data-pop] .vui-favorite__icon::after, .vui-bell[data-ring] .vui-bell__icon, .vui-bell[data-ring] .vui-bell__badge { animation: none; }
+    .vui-spotlight:hover, .vui-plan:hover { translate: none; }
+    [data-vui] button.vui-dock__item { scale: 1; translate: none; }
+    /* the fill is the only sign of progress while holding, so it stays; it is not movement across the screen */
+    .vui-hold[data-holding] .vui-hold__fill { transition: transform var(--vui-hold-duration) linear !important; }
+  }
+}

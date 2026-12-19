@@ -1,0 +1,281 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "[0-9]+.[0-9]+.[0-9]+"
+      - "[0-9]+.[0-9]+.[0-9]+-*"
+      - "v[0-9]+.[0-9]+.[0-9]+"
+      - "v[0-9]+.[0-9]+.[0-9]+-*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      name: ${{ steps.version.outputs.name }}
+      version: ${{ steps.version.outputs.version }}
+      npm-tag: ${{ steps.version.outputs.npm-tag }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+
+      - name: Tag, namespace, and changelog
+        id: version
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          version="$(node -p "require('./package.json').version")"
+          name="$(node -p "require('./package.json').name")"
+          if [ "$tag" != "$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $version."
+            exit 1
+          fi
+          case "$name" in
+            @vemox/*) ;;
+            *) echo "::error::package.json name must be @vemox/<package>, got $name."; exit 1 ;;
+          esac
+          package="${name#@vemox/}"
+          if [ "$GITHUB_REPOSITORY" != "vemox/$package" ]; then
+            echo "::error::$name must be released from vemox/$package (linked as vemox/$package). This run is $GITHUB_REPOSITORY."
+            exit 1
+          fi
+          if [ ! -f jsr.json ]; then
+            echo "::error::jsr.json is missing. name must be $name and version must be $version."
+            exit 1
+          fi
+          jsr_name="$(node -p "require('./jsr.json').name")"
+          jsr_version="$(node -p "require('./jsr.json').version")"
+          if [ "$jsr_name" != "$name" ] || [ "$jsr_version" != "$version" ]; then
+            echo "::error::jsr.json must be $name@$version so JSR links it as vemox/$package (jsr.json is $jsr_name@$jsr_version)."
+            exit 1
+          fi
+          if [ -f CHANGELOG.md ]; then
+            if ! grep -qE "^## \[?${version//./\\.}\]?([^0-9.-]|$)" CHANGELOG.md; then
+              echo "::error::CHANGELOG.md has no section for $version."
+              exit 1
+            fi
+          fi
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          case "$version" in
+            *-*) echo "npm-tag=next" >> "$GITHUB_OUTPUT"; echo "prerelease=true" >> "$GITHUB_OUTPUT" ;;
+            *)   echo "npm-tag=latest" >> "$GITHUB_OUTPUT"; echo "prerelease=false" >> "$GITHUB_OUTPUT" ;;
+          esac
+
+      - name: Prepare repository fields
+        if: hashFiles('scripts/prepare-release.mjs') != ''
+        env:
+          # prepare-release compares this to package.json. Strip a leading v without changing that script.
+          GITHUB_REF_NAME: ${{ steps.version.outputs.version }}
+        run: node scripts/prepare-release.mjs
+
+      - name: Install
+        run: npm install --no-package-lock --no-audit --no-fund
+
+      - name: Lint, types, unit tests
+        run: |
+          npm run lint --if-present
+          npm run types:check --if-present
+          npm test
+
+      - name: Packed package installs in an empty project
+        run: npm run test:package --if-present
+
+      - name: Chromium suite
+        if: hashFiles('vitest.e2e.config.js') != ''
+        run: |
+          npx playwright-core install --with-deps chromium
+          if node -e "process.exit(require('./package.json').scripts['test:e2e'] ? 0 : 1)"; then
+            npm run test:e2e
+          else
+            npx vitest run -c vitest.e2e.config.js tests/e2e/docs.e2e.js
+          fi
+
+      - name: Dry-run JSR
+        run: |
+          if [ -f scripts/jsr.mjs ]; then
+            node scripts/jsr.mjs
+            (cd build/jsr && npx --yes jsr publish --dry-run)
+          else
+            npx --yes jsr publish --dry-run --allow-dirty
+          fi
+
+      - name: Pack for npm
+        run: |
+          rm -f ./*.tgz
+          npm pack
+          rm -rf release-upload
+          mkdir -p release-upload
+          mv ./*.tgz release-upload/
+          if [ -d build/jsr ]; then
+            mkdir -p release-upload/jsr
+            cp -a build/jsr/. release-upload/jsr/
+          fi
+          ls -l release-upload
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: release
+          path: release-upload
+          if-no-files-found: error
+          retention-days: 30
+
+  npm:
+    name: Publish to npm
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write # trusted publishing and provenance
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+
+      - name: npm 11.5.1 or newer (trusted publishing)
+        run: npm install --global npm@11
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: release
+          path: ${{ runner.temp }}/release-artifact
+
+      - name: Publish
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          VERSION: ${{ needs.verify.outputs.version }}
+          NPM_TAG: ${{ needs.verify.outputs.npm-tag }}
+          PRIVATE: ${{ github.event.repository.private }}
+        run: |
+          tarball="$(find "${RUNNER_TEMP}/release-artifact" -maxdepth 1 -name '*.tgz' -print -quit)"
+          if [ -z "$tarball" ]; then
+            echo "::error::No npm tarball in the release artifact."
+            exit 1
+          fi
+          name="$(tar -xOzf "$tarball" package/package.json | node -p "JSON.parse(require('fs').readFileSync(0, 'utf8')).name")"
+          expect="@vemox/${GITHUB_REPOSITORY#*/}"
+          if [ "$name" != "$expect" ]; then
+            echo "::error::Tarball name is $name; expected $expect (linked repository $GITHUB_REPOSITORY)."
+            exit 1
+          fi
+          if npm view "$name@$VERSION" version > /dev/null 2>&1; then
+            echo "$name@$VERSION is already on npm."
+            exit 0
+          fi
+          # Trusted publishing needs no token. NPM_TOKEN is only for the first release.
+          if [ -n "${NPM_TOKEN}" ]; then
+            printf '%s\n' "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" > "$HOME/.npmrc"
+          fi
+          args=(npm publish "$tarball" --access public --tag "$NPM_TAG")
+          if [ "$PRIVATE" != "true" ]; then
+            args+=(--provenance)
+          fi
+          "${args[@]}"
+
+  jsr:
+    name: Publish to JSR
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write # JSR authenticates the linked repository vemox/<package>
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: release
+          path: ${{ runner.temp }}/release-artifact
+
+      - name: Publish
+        env:
+          NAME: ${{ needs.verify.outputs.name }}
+          VERSION: ${{ needs.verify.outputs.version }}
+          GITHUB_REF_NAME: ${{ needs.verify.outputs.version }}
+        run: |
+          code="$(curl -s -o /dev/null -w "%{http_code}" "https://jsr.io/${NAME}/${VERSION}_meta.json" || true)"
+          if [ "$code" = "200" ]; then
+            echo "$NAME@$VERSION is already on JSR (vemox/${NAME#@vemox/})."
+            exit 0
+          fi
+          # Outside the git checkout: a staged package has no gitignore and no dirty tree.
+          staged="${RUNNER_TEMP}/release-artifact/jsr"
+          if [ -f "$staged/deno.json" ] || [ -f "$staged/jsr.json" ]; then
+            cd "$staged"
+            npx --yes jsr publish
+          else
+            if [ -f scripts/prepare-release.mjs ]; then
+              node scripts/prepare-release.mjs
+            fi
+            npx --yes jsr publish --allow-dirty
+          fi
+
+  github:
+    name: GitHub release
+    needs: [verify, npm, jsr]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: release
+          path: ${{ runner.temp }}/release-artifact
+
+      - name: Release notes
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+          NAME: ${{ needs.verify.outputs.name }}
+        run: |
+          if [ -f CHANGELOG.md ]; then
+            awk -v v="$VERSION" '
+              /^## / { if (found) exit; if (index($0, v)) { found = 1; next } }
+              found { print }
+            ' CHANGELOG.md > notes.md
+          fi
+          if ! [ -s notes.md ]; then
+            printf 'Release %s of %s.\n' "$VERSION" "$NAME" > notes.md
+          fi
+          cat notes.md
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRERELEASE: ${{ needs.verify.outputs.prerelease }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            echo "Release $GITHUB_REF_NAME already exists."
+            exit 0
+          fi
+          args=(gh release create "$GITHUB_REF_NAME" "${RUNNER_TEMP}/release-artifact/"*.tgz --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md)
+          if [ "$PRERELEASE" = "true" ]; then
+            args+=(--prerelease)
+          fi
+          "${args[@]}"

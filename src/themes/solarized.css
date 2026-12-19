@@ -1,0 +1,48 @@
+/* Solarized (light). Optional: import "@vemox/vanilla-ui/themes/solarized.css", then registerTheme("solarized"). */
+[data-theme="solarized"] {
+  color-scheme: light;
+  --vui-subtle-strength: 10%;
+  --vui-state-mix: black;
+
+  --vui-primary: #1f6aa1;
+  --vui-primary-foreground: #ffffff;
+  --vui-secondary: #586e75;
+  --vui-secondary-foreground: #ffffff;
+  --vui-accent: #b02a6b;
+  --vui-accent-foreground: #ffffff;
+  --vui-neutral: #7a8a8a;
+
+  --vui-background: #fdf6e3;
+  --vui-foreground: #073642;
+  --vui-surface: #f5eedb;
+  --vui-surface-muted: #eee8d5;
+  --vui-surface-elevated: #fffaf0;
+  --vui-overlay: rgb(7 54 66 / 0.45);
+
+  --vui-text-muted: #4d6168;
+  --vui-text-subtle: #56696f;
+  --vui-text-inverse: #fdf6e3;
+  --vui-border: #d6cfba;
+  --vui-border-muted: #e6dfca;
+  --vui-border-strong: #7d8c8c;
+
+  --vui-success: #556d00;
+  --vui-success-foreground: #ffffff;
+  --vui-warning: #875700;
+  --vui-warning-foreground: #ffffff;
+  --vui-danger: #b02724;
+  --vui-danger-foreground: #ffffff;
+  --vui-info: #16716b;
+  --vui-info-foreground: #ffffff;
+  --vui-rating: #9a6a00;
+  --vui-focus-ring: #1f6aa1;
+
+  --vui-shadow-color: rgb(88 78 50);
+  --vui-shadow-sm: 0 1px 1px rgb(88 78 50 / 0.05), 0 1px 3px rgb(88 78 50 / 0.1);
+  --vui-shadow-md: 0 2px 4px -1px rgb(88 78 50 / 0.07), 0 10px 24px -6px rgb(88 78 50 / 0.16);
+  --vui-shadow-lg: 0 4px 8px -2px rgb(88 78 50 / 0.09), 0 22px 44px -12px rgb(88 78 50 / 0.24);
+  --vui-shadow-xl: 0 8px 16px -6px rgb(88 78 50 / 0.13), 0 40px 80px -20px rgb(88 78 50 / 0.34);
+  --vui-shadow-inset: inset 0 1px 2px rgb(88 78 50 / 0.06);
+  --vui-highlight: inset 0 1px 0 rgb(255 255 255 / 0.3);
+  --vui-sheen: linear-gradient(rgb(255 255 255 / 0.12), rgb(255 255 255 / 0));
+}

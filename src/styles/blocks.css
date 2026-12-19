@@ -1,0 +1,136 @@
+/* FilterBuilder, PivotTable, MediaPlayer, FilePreview, MediaGallery, Scheduler. */
+@layer components.blocks {
+  .vui-filter { @apply ui:min-w-0 ui:text-sm; }
+  .vui-filter__group { @apply ui:flex ui:flex-col ui:gap-2 ui:rounded-lg ui:border ui:border-solid ui:border-line ui:p-3; background: var(--vui-background); }
+  .vui-filter__group .vui-filter__group { background: var(--vui-surface); border-inline-start: 3px solid var(--vui-primary); }
+  .vui-filter__head { @apply ui:flex ui:items-center ui:justify-between ui:gap-2; }
+  .vui-filter__rules { @apply ui:m-0 ui:flex ui:list-none ui:flex-col ui:gap-2 ui:p-0; }
+  .vui-filter__rule { @apply ui:flex ui:flex-wrap ui:items-center ui:gap-2; animation: vui-rise var(--vui-duration-base) var(--vui-ease-out) backwards; }
+  .vui-filter :is(.vui-filter__select, .vui-filter__input) { @apply ui:min-w-0 ui:rounded-md ui:border ui:border-solid ui:px-2; height: var(--vui-height-md); border-color: var(--vui-border-strong); background: var(--vui-background); color: var(--vui-text); }
+  .vui-filter__rule > :is(.vui-filter__select, .vui-filter__input) { flex: 1 1 9rem; }
+  .vui-filter__head .vui-filter__select { @apply ui:font-medium; }
+  .vui-filter__and, .vui-filter__empty { @apply ui:m-0 ui:text-muted; }
+  .vui-filter__actions { @apply ui:flex ui:flex-wrap ui:gap-2; }
+  .vui-filter__add, .vui-filter__remove { @apply ui:inline-flex ui:cursor-pointer ui:items-center ui:justify-center ui:gap-1.5 ui:rounded-md ui:border ui:border-solid ui:border-line; min-height: var(--vui-height-sm); background: var(--vui-background); color: var(--vui-text); }
+  .vui-filter__add { @apply ui:px-3; }
+  .vui-filter__remove { width: var(--vui-height-sm); border-color: transparent; background: transparent; }
+  .vui-filter__add:hover, .vui-filter__remove:hover { background: var(--vui-surface-hover); }
+
+  .vui-pivot { @apply ui:overflow-auto ui:rounded-lg ui:border ui:border-solid ui:border-line; }
+  .vui-pivot__table { @apply ui:w-full ui:text-sm ui:tabular-nums; border-collapse: separate; border-spacing: 0; }
+  .vui-pivot__table :is(th, td) { @apply ui:whitespace-nowrap ui:px-3 ui:py-2; border-bottom: 1px solid var(--vui-border); }
+  .vui-pivot__table td { text-align: end; }
+  .vui-pivot__table thead th { position: sticky; top: 0; z-index: 1; background: var(--vui-surface); text-align: end; @apply ui:font-semibold; border-inline-start: 1px solid var(--vui-border); }
+  .vui-pivot__table thead tr:nth-child(2) th { top: 2.25rem; }
+  .vui-pivot__table thead th.vui-pivot__corner { text-align: start; left: 0; z-index: 2; border-inline-start: 0; vertical-align: bottom; }
+  .vui-pivot__table tbody th, .vui-pivot__table tfoot th { position: sticky; left: 0; background: var(--vui-background); text-align: start; padding-inline-start: calc(0.75rem + var(--vui-depth, 0) * 1.25rem); @apply ui:font-medium; border-inline-end: 1px solid var(--vui-border); }
+  .vui-pivot__table tr[data-group] :is(th, td) { background: var(--vui-surface); @apply ui:font-semibold; }
+  .vui-pivot__table tfoot :is(th, td) { background: var(--vui-surface); @apply ui:font-semibold; border-top: 1px solid var(--vui-border-strong); border-bottom: 0; }
+  .vui-pivot__table .vui-pivot__total { @apply ui:font-semibold; }
+  .vui-pivot__toggle { @apply ui:inline-flex ui:cursor-pointer ui:items-center ui:gap-1.5 ui:border-0 ui:bg-transparent ui:p-0; font: inherit; color: inherit; }
+  .vui-pivot__toggle svg { transition: rotate var(--vui-duration-fast); }
+  .vui-pivot__toggle[aria-expanded="false"] svg { rotate: -90deg; }
+  .vui-pivot__table .vui-pivot__empty { text-align: center; color: var(--vui-text-muted); }
+
+  .vui-player { @apply ui:flex ui:w-full ui:min-w-0 ui:flex-col ui:overflow-hidden ui:rounded-lg ui:border ui:border-solid ui:border-line ui:bg-surface; }
+  .vui-player__media { display: block; width: 100%; }
+  .vui-player video.vui-player__media { background: #000; aspect-ratio: 16 / 9; cursor: pointer; }
+  .vui-player audio.vui-player__media { display: none; }
+  .vui-player:fullscreen { border-radius: 0; background: #000; justify-content: center; }
+  .vui-player:fullscreen .vui-player__controls { background: var(--vui-surface); }
+  .vui-player__controls { @apply ui:flex ui:flex-wrap ui:items-center ui:gap-2 ui:px-2 ui:py-1.5; }
+  .vui-player__button { @apply ui:inline-flex ui:cursor-pointer ui:items-center ui:justify-center ui:rounded-full ui:border-0 ui:bg-transparent; width: 2.25rem; height: 2.25rem; color: var(--vui-text); }
+  .vui-player__button:hover { background: var(--vui-surface-hover); }
+  .vui-player__button[aria-pressed="true"] { background: color-mix(in oklab, var(--vui-primary) 18%, transparent); }
+  .vui-player__cc { @apply ui:text-xs ui:font-bold; }
+  .vui-player input[type="range"] { appearance: none; height: 1.5rem; background: transparent; cursor: pointer; }
+  .vui-player input[type="range"]::-webkit-slider-runnable-track { height: 0.3rem; border-radius: 1rem; background: linear-gradient(to right, var(--vui-primary) var(--vui-progress, 0%), var(--vui-border) var(--vui-progress, 0%)); }
+  .vui-player input[type="range"]::-webkit-slider-thumb { appearance: none; width: 0.85rem; height: 0.85rem; margin-top: -0.275rem; border-radius: 50%; border: 2px solid var(--vui-primary); background: var(--vui-background); }
+  .vui-player__seek { width: 100%; min-width: 0; margin: 0; }
+  .vui-player__volume { width: 5rem; }
+  .vui-player__time { @apply ui:text-xs ui:tabular-nums ui:text-muted; }
+  .vui-player__rate { @apply ui:rounded-sm ui:border ui:border-solid ui:border-line ui:px-1 ui:text-xs; height: 2rem; background: var(--vui-background); color: var(--vui-text); }
+  .vui-player__error { @apply ui:m-0 ui:px-3 ui:py-2 ui:text-sm; color: var(--vui-danger); }
+
+  .vui-preview { @apply ui:m-0 ui:flex ui:min-w-0 ui:flex-col ui:overflow-hidden ui:rounded-lg ui:border ui:border-solid ui:border-line; }
+  .vui-preview__body { @apply ui:flex ui:min-h-0 ui:flex-col ui:justify-center ui:overflow-auto; background: var(--vui-surface); }
+  .vui-preview__image { display: block; max-width: 100%; max-height: 24rem; margin: auto; object-fit: contain; }
+  .vui-preview__frame { width: 100%; height: 24rem; border: 0; }
+  .vui-preview__body > :is(.vui-code, .vui-player) { border: 0; border-radius: 0; }
+  .vui-preview__body > .vui-code { max-height: 20rem; overflow: auto; }
+  .vui-preview__card { @apply ui:flex ui:flex-col ui:items-center ui:gap-2 ui:p-6 ui:text-sm ui:text-muted; }
+  .vui-preview__card svg { width: 2.5rem; height: 2.5rem; }
+  .vui-preview__card p, .vui-preview__note { @apply ui:m-0; }
+  .vui-preview__note { @apply ui:px-3 ui:py-1 ui:text-xs ui:text-muted; }
+  .vui-preview__bar { @apply ui:flex ui:items-center ui:gap-3 ui:px-3 ui:py-2 ui:text-sm; border-top: 1px solid var(--vui-border); }
+  .vui-preview__name { @apply ui:min-w-0 ui:flex-1 ui:truncate ui:font-medium; }
+  .vui-preview__size { @apply ui:text-xs ui:text-muted ui:tabular-nums; }
+  .vui-preview__download { @apply ui:inline-flex ui:items-center ui:gap-1 ui:text-primary; }
+
+  .vui-gallery__grid { @apply ui:m-0 ui:grid ui:list-none ui:gap-2 ui:p-0; grid-template-columns: repeat(auto-fill, minmax(min(8rem, 100%), 1fr)); }
+  .vui-gallery__thumb { @apply ui:relative ui:block ui:w-full ui:cursor-pointer ui:overflow-hidden ui:rounded-md ui:border ui:border-solid ui:border-line ui:p-0; aspect-ratio: 4 / 3; background: var(--vui-surface); color: var(--vui-text-muted); }
+  .vui-gallery__thumb img { width: 100%; height: 100%; object-fit: cover; transition: scale var(--vui-duration-slow) var(--vui-ease-out); }
+  .vui-gallery__thumb:hover img { scale: 1.04; }
+  .vui-gallery__thumb:focus-visible { outline: 2px solid var(--vui-focus-ring); outline-offset: 2px; }
+  .vui-gallery__badge { @apply ui:absolute ui:flex ui:items-center ui:justify-center ui:rounded-full; inset: auto 0.375rem 0.375rem auto; width: 1.75rem; height: 1.75rem; background: rgb(0 0 0 / 0.65); color: #fff; }
+  .vui-gallery__viewer { @apply ui:flex ui:flex-col ui:gap-2; }
+  .vui-gallery__stage { @apply ui:flex ui:items-center ui:justify-center; min-height: 14rem; touch-action: pan-y; }
+  .vui-gallery__image { max-width: 100%; max-height: 62vh; object-fit: contain; animation: vui-fade var(--vui-duration-base) var(--vui-ease-out) backwards; }
+  .vui-gallery__caption { @apply ui:m-0 ui:text-center ui:text-sm ui:text-muted; }
+  .vui-gallery__bar { @apply ui:flex ui:items-center ui:justify-center ui:gap-4 ui:text-sm ui:tabular-nums; }
+  .vui-gallery__nav { @apply ui:inline-flex ui:cursor-pointer ui:items-center ui:justify-center ui:rounded-full ui:border ui:border-solid ui:border-line ui:bg-surface; width: 2.5rem; height: 2.5rem; color: var(--vui-text); }
+  .vui-gallery__nav:disabled { opacity: 0.4; cursor: default; }
+
+  .vui-scheduler { @apply ui:flex ui:min-w-0 ui:flex-col ui:overflow-hidden ui:rounded-lg ui:border ui:border-solid ui:border-line ui:text-sm; background: var(--vui-background); }
+  .vui-scheduler__bar { @apply ui:flex ui:flex-wrap ui:items-center ui:gap-2 ui:px-3 ui:py-2; border-bottom: 1px solid var(--vui-border); background: var(--vui-surface); }
+  .vui-scheduler__title { @apply ui:m-0 ui:flex-1 ui:text-base ui:font-semibold; min-width: 10rem; }
+  .vui-scheduler__button { @apply ui:inline-flex ui:cursor-pointer ui:items-center ui:justify-center ui:rounded-md ui:border ui:border-solid ui:border-line ui:px-2.5; min-width: var(--vui-height-sm); height: var(--vui-height-sm); background: var(--vui-background); color: var(--vui-text); }
+  .vui-scheduler__button:hover { background: var(--vui-surface-hover); }
+  .vui-scheduler__button[aria-pressed="true"] { background: var(--vui-primary); border-color: var(--vui-primary); color: var(--vui-primary-foreground); }
+  .vui-scheduler__views { @apply ui:flex ui:gap-1; }
+  .vui-scheduler__body { @apply ui:relative ui:overflow-x-auto; }
+  .vui-scheduler__month { @apply ui:w-full; table-layout: fixed; border-collapse: collapse; min-width: 34rem; }
+  .vui-scheduler__month th { @apply ui:py-1 ui:text-xs ui:font-medium ui:text-muted; }
+  .vui-scheduler__month td { @apply ui:p-1; height: 6.5rem; vertical-align: top; border: 1px solid var(--vui-border); }
+  .vui-scheduler__month tr :is(td:first-child) { border-inline-start: 0; }
+  .vui-scheduler__month tr :is(td:last-child) { border-inline-end: 0; }
+  .vui-scheduler__month td[data-outside] { background: var(--vui-surface); }
+  .vui-scheduler__daynumber { @apply ui:cursor-pointer ui:rounded-full ui:border-0 ui:bg-transparent ui:text-xs; min-width: 1.6rem; height: 1.6rem; color: var(--vui-text); }
+  .vui-scheduler__daynumber[aria-current="date"] { background: var(--vui-primary); color: var(--vui-primary-foreground); @apply ui:font-semibold; }
+  .vui-scheduler__list { @apply ui:m-0 ui:flex ui:list-none ui:flex-col ui:gap-0.5 ui:p-0; }
+  .vui-scheduler__more { @apply ui:cursor-pointer ui:border-0 ui:bg-transparent ui:p-0.5 ui:text-xs ui:font-medium ui:text-primary; }
+  .vui-scheduler__event { --vui-event: var(--vui-primary); @apply ui:relative ui:flex ui:w-full ui:min-w-0 ui:cursor-pointer ui:items-baseline ui:gap-1.5 ui:overflow-hidden ui:rounded-sm ui:border-0 ui:px-1.5 ui:py-0.5 ui:text-xs; box-shadow: inset 3px 0 0 var(--vui-event); background: color-mix(in oklab, var(--vui-event) 14%, var(--vui-background)); color: var(--vui-text); text-align: start; touch-action: none; }
+  .vui-scheduler__event:hover { background: color-mix(in oklab, var(--vui-event) 22%, var(--vui-background)); }
+  .vui-scheduler__event:focus-visible { outline: 2px solid var(--vui-focus-ring); outline-offset: 1px; z-index: 2; }
+  .vui-scheduler__event[data-color="success"] { --vui-event: var(--vui-success); }
+  .vui-scheduler__event[data-color="warning"] { --vui-event: var(--vui-warning); }
+  .vui-scheduler__event[data-color="danger"] { --vui-event: var(--vui-danger); }
+  .vui-scheduler__event[data-color="info"] { --vui-event: var(--vui-info); }
+  .vui-scheduler__event[data-dragging] { z-index: 5; box-shadow: inset 3px 0 0 var(--vui-event), var(--vui-shadow-lg); cursor: grabbing; }
+  .vui-scheduler__eventtitle { @apply ui:truncate ui:font-medium; }
+  .vui-scheduler__eventtime { @apply ui:truncate ui:text-muted; }
+  .vui-scheduler__column .vui-scheduler__event > span { max-width: 100%; }
+  .vui-scheduler__time-grid { min-width: calc(3.5rem + var(--vui-columns) * 5.5rem); }
+  .vui-scheduler__heads, .vui-scheduler__allday { display: grid; grid-template-columns: 3.5rem repeat(var(--vui-columns), minmax(0, 1fr)); border-bottom: 1px solid var(--vui-border); }
+  .vui-scheduler__head { @apply ui:py-1 ui:text-center ui:text-xs ui:font-medium ui:text-muted; }
+  .vui-scheduler__head[data-today] { @apply ui:text-primary ui:font-semibold; }
+  .vui-scheduler__alldaycell { @apply ui:flex ui:min-w-0 ui:flex-col ui:gap-0.5 ui:p-0.5; border-inline-start: 1px solid var(--vui-border); min-height: 1.75rem; }
+  .vui-scheduler__scroll { display: grid; grid-template-columns: 3.5rem repeat(var(--vui-columns), minmax(0, 1fr)); height: calc(var(--vui-slots) * 1.75rem); }
+  .vui-scheduler__gutter, .vui-scheduler__column { position: relative; }
+  .vui-scheduler__time { @apply ui:text-xs ui:text-muted ui:tabular-nums; text-align: end; padding-inline-end: 0.375rem; }
+  .vui-scheduler__gutter .vui-scheduler__time { position: absolute; inset-inline: 0; }
+  .vui-scheduler__column { border-inline-start: 1px solid var(--vui-border); cursor: pointer; background: repeating-linear-gradient(var(--vui-border) 0 1px, transparent 1px calc(200% / var(--vui-slots))); }
+  .vui-scheduler__column:focus-visible { outline: 2px solid var(--vui-focus-ring); outline-offset: -2px; }
+  .vui-scheduler__column .vui-scheduler__event { position: absolute; flex-direction: column; gap: 0; align-items: flex-start; border: 1px solid var(--vui-background); }
+  .vui-scheduler__column .vui-scheduler__event[data-short] { flex-direction: row; align-items: center; gap: 0.375rem; padding-block: 0; line-height: 1.1; }
+  .vui-scheduler__column .vui-scheduler__event[data-short] .vui-scheduler__eventtitle { flex: 0 1 auto; min-width: 0; }
+  .vui-scheduler__cursor { position: absolute; inset-inline: 0; background: color-mix(in oklab, var(--vui-primary) 18%, transparent); pointer-events: none; }
+  .vui-scheduler__cursor[hidden] { display: none; }
+  .vui-scheduler__resize { position: absolute; inset-inline: 0; bottom: 0; height: 0.5rem; cursor: ns-resize; }
+
+  .vui-filter, .vui-pivot, .vui-player, .vui-gallery, .vui-scheduler { width: 100%; }
+
+  @media (pointer: coarse) { .vui-player__button, .vui-scheduler__button { min-width: 2.75rem; height: 2.75rem; } }
+  @media (prefers-reduced-motion: reduce) { .vui-filter__rule, .vui-gallery__image { animation: none; } .vui-gallery__thumb img { transition: none; } }
+}
+@keyframes vui-fade { from { opacity: 0; } }
