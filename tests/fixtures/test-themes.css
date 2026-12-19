@@ -1,0 +1,56 @@
+/* Two themes that only the browser tests define, to check that an application can add a theme in its own CSS (helpers.useTestThemes). */
+[data-theme="ocean"] {
+  color-scheme: light;
+  --vui-subtle-strength: 10%;
+  --vui-state-mix: black;
+  --vui-primary: #0f766e; --vui-primary-foreground: #ffffff;
+  --vui-secondary: #3d5f5c; --vui-secondary-foreground: #ffffff;
+  --vui-accent: #0369a1; --vui-accent-foreground: #ffffff;
+  --vui-neutral: #5d7c79;
+  --vui-background: #f4fbfa; --vui-foreground: #0b2a2a;
+  --vui-surface: #e3f4f1; --vui-surface-muted: #ecf7f5; --vui-surface-elevated: #ffffff;
+  --vui-overlay: rgb(11 42 42 / 0.45);
+  --vui-text-muted: #386161; --vui-text-subtle: #3f6767; --vui-text-inverse: #ffffff;
+  --vui-border: #b4d8d3; --vui-border-muted: #cfe6e2; --vui-border-strong: #4a8b82;
+  --vui-success: #166534; --vui-success-foreground: #ffffff;
+  --vui-warning: #8a4b08; --vui-warning-foreground: #ffffff;
+  --vui-danger: #b91c1c; --vui-danger-foreground: #ffffff;
+  --vui-info: #0369a1; --vui-info-foreground: #ffffff;
+  --vui-rating: #b45309; --vui-focus-ring: #0f766e;
+  --vui-shadow-color: rgb(11 42 42);
+  --vui-shadow-sm: 0 1px 1px rgb(11 42 42 / 0.05), 0 1px 3px rgb(11 42 42 / 0.09);
+  --vui-shadow-md: 0 2px 4px -1px rgb(11 42 42 / 0.06), 0 10px 24px -6px rgb(11 42 42 / 0.14);
+  --vui-shadow-lg: 0 4px 8px -2px rgb(11 42 42 / 0.08), 0 22px 44px -12px rgb(11 42 42 / 0.22);
+  --vui-shadow-xl: 0 8px 16px -6px rgb(11 42 42 / 0.12), 0 40px 80px -20px rgb(11 42 42 / 0.34);
+  --vui-shadow-inset: inset 0 1px 2px rgb(11 42 42 / 0.05);
+  --vui-highlight: inset 0 1px 0 rgb(255 255 255 / 0.2);
+  --vui-sheen: linear-gradient(rgb(255 255 255 / 0.1), rgb(255 255 255 / 0));
+}
+
+[data-theme="sunset"] {
+  color-scheme: dark;
+  --vui-subtle-strength: 18%;
+  --vui-state-mix: white;
+  --vui-primary: #fb923c; --vui-primary-foreground: #1c1017;
+  --vui-secondary: #d9b3a3; --vui-secondary-foreground: #1c1017;
+  --vui-accent: #f472b6; --vui-accent-foreground: #1c1017;
+  --vui-neutral: #9b7385;
+  --vui-background: #1c1017; --vui-foreground: #fde9dc;
+  --vui-surface: #2a1722; --vui-surface-muted: #23131c; --vui-surface-elevated: #35202c;
+  --vui-overlay: rgb(10 4 8 / 0.7);
+  --vui-text-muted: #d9b3a3; --vui-text-subtle: #c9a293; --vui-text-inverse: #1c1017;
+  --vui-border: #5a3447; --vui-border-muted: #41263a; --vui-border-strong: #8a5a6e;
+  --vui-success: #4ade80; --vui-success-foreground: #052e16;
+  --vui-warning: #fbbf24; --vui-warning-foreground: #1f1300;
+  --vui-danger: #f87171; --vui-danger-foreground: #1f0606;
+  --vui-info: #38bdf8; --vui-info-foreground: #04131d;
+  --vui-rating: #fbbf24; --vui-focus-ring: #fb923c;
+  --vui-shadow-color: rgb(0 0 0);
+  --vui-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --vui-shadow-md: 0 4px 12px rgb(0 0 0 / 0.45);
+  --vui-shadow-lg: 0 4px 8px -2px rgb(0 0 0 / 0.4), 0 22px 44px -12px rgb(0 0 0 / 0.6);
+  --vui-shadow-xl: 0 8px 16px -6px rgb(0 0 0 / 0.5), 0 40px 80px -20px rgb(0 0 0 / 0.75);
+  --vui-shadow-inset: inset 0 1px 2px rgb(0 0 0 / 0.28);
+  --vui-highlight: inset 0 1px 0 rgb(255 255 255 / 0.08);
+  --vui-sheen: linear-gradient(rgb(255 255 255 / 0.05), rgb(255 255 255 / 0));
+}

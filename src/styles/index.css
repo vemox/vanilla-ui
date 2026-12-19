@@ -1,0 +1,78 @@
+@layer theme, base, components, utilities;
+/* Each component stylesheet is a sub-layer, so the cascade is the same whether the kit is loaded whole or as
+   per-component files in any order (scripts/split-css.mjs writes this order into every file). Within the components
+   layer a later sub-layer wins over an earlier one whatever the specificity. */
+@layer components.core, components.components, components.components-extra, components.showcase, components.table, components.editor, components.code, components.blocks, components.sidebar, components.themes, components.terminal, components.media, components.developer, components.motion, components.foundry;
+
+/* Tailwind v4, CSS-first (no tailwind.config.js). No preflight: a library must
+   not reset the host page. Prefix "ui" avoids clashes with a consumer's Tailwind. */
+@import "tailwindcss/theme.css" layer(theme) prefix(ui);
+@import "tailwindcss/utilities.css" layer(utilities) prefix(ui) source(none);
+@import "../themes/tokens.css";
+@import "../themes/light.css";
+@import "../themes/dark.css";
+@import "./base.css";
+@import "./core.css";
+@import "./components.css";
+@import "./components-extra.css";
+@import "./showcase.css";
+@import "./table.css";
+@import "./editor.css";
+@import "./code.css";
+@import "./blocks.css";
+@import "./sidebar.css";
+@import "./themes.css";
+@import "./terminal.css";
+@import "./media.css";
+@import "./developer.css";
+@import "./motion.css";
+@import "./foundry.css";
+@import "./everyday.css";
+/* Only the library's own files decide which utilities exist, whatever folder the build runs from (site, library). */
+@source "../";
+
+@theme inline {
+  --color-primary: var(--vui-primary);
+  --color-primary-fg: var(--vui-primary-foreground);
+  --color-text-subtle: var(--vui-text-subtle);
+  --color-surface-muted: var(--vui-surface-muted);
+  --color-primary-hover: var(--vui-primary-hover);
+  --color-primary-active: var(--vui-primary-active);
+  --color-primary-subtle: var(--vui-primary-subtle);
+  --color-neutral: var(--vui-neutral);
+  --color-secondary: var(--vui-secondary);
+  --color-secondary-fg: var(--vui-secondary-foreground);
+  --color-secondary-hover: var(--vui-secondary-hover);
+  --color-accent: var(--vui-accent);
+  --color-bg: var(--vui-background);
+  --color-surface: var(--vui-surface);
+  --color-surface-raised: var(--vui-surface-elevated);
+  --color-surface-hover: var(--vui-surface-hover);
+  --color-fg: var(--vui-text);
+  --color-muted: var(--vui-text-muted);
+  --color-inverse: var(--vui-text-inverse);
+  --color-line: var(--vui-border);
+  --color-line-strong: var(--vui-border-strong);
+  --color-success: var(--vui-success);
+  --color-warning: var(--vui-warning);
+  --color-rating: var(--vui-rating);
+  --color-danger: var(--vui-danger);
+  --color-danger-hover: var(--vui-danger-hover);
+  --color-info: var(--vui-info);
+  --color-success-subtle: var(--vui-success-subtle);
+  --color-warning-subtle: var(--vui-warning-subtle);
+  --color-danger-subtle: var(--vui-danger-subtle);
+  --color-info-subtle: var(--vui-info-subtle);
+  --color-ring: var(--vui-focus-ring);
+  --color-overlay: var(--vui-overlay);
+  --radius-sm: var(--vui-radius-sm);
+  --radius-md: var(--vui-radius-md);
+  --radius-lg: var(--vui-radius-lg);
+  --radius-xl: var(--vui-radius-xl);
+  --radius-full: var(--vui-radius-full);
+  --shadow-sm: var(--vui-shadow-sm);
+  --shadow-md: var(--vui-shadow-md);
+  --shadow-lg: var(--vui-shadow-lg);
+  --font-sans: var(--vui-font-sans);
+  --font-mono: var(--vui-font-mono);
+}

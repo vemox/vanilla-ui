@@ -1,0 +1,485 @@
+@layer components.foundry {
+  /* Night-foundry pieces: perspective floor, underline, and the mission's other new components.
+     New components here use logical properties (inline/block), so they follow dir="rtl". */
+
+  .vui-pgrid { position: relative; display: block; inline-size: 100%; block-size: 100%; min-block-size: 4rem; overflow: hidden; color: var(--vui-foreground); pointer-events: none; }
+  .vui-pgrid__canvas { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; display: block; }
+
+  .vui-phl { position: relative; display: inline-block; white-space: nowrap; }
+  .vui-phl__text { position: relative; z-index: 1; }
+  .vui-phl__line { position: absolute; inset-inline: -0.04em; inset-block-end: -0.12em; inline-size: calc(100% + 0.08em); block-size: 0.22em; overflow: visible; color: var(--vui-primary); }
+  .vui-phl__line path { fill: none; stroke: currentColor; stroke-width: 2.25px; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-dasharray: var(--vui-phl-length, 2000px); stroke-dashoffset: var(--vui-phl-length, 2000px); }
+  .vui-phl[data-drawn] .vui-phl__line path { stroke-dashoffset: 0; transition: stroke-dashoffset 900ms var(--vui-ease-out) 200ms; }
+  @media (prefers-reduced-motion: reduce) { .vui-phl .vui-phl__line path { transition: none; } }
+}
+
+@layer components.foundry {
+  /* InputGroup: the .vui-input frame (focus ring, invalid, disabled) with addon segments and an attached button. */
+  .vui-input-group { align-items: stretch; overflow: hidden; }
+  .vui-input-group__control { padding-inline: 0.75rem; }
+  .vui-input-group__addon { display: flex; flex: none; align-items: center; padding-inline: 0.75rem; color: var(--vui-text-muted); background: var(--vui-surface); white-space: nowrap; cursor: text; }
+  .vui-input-group__addon[data-side="start"] { border-inline-end: 1px solid var(--vui-border); }
+  .vui-input-group__addon[data-side="end"] { border-inline-start: 1px solid var(--vui-border); }
+  .vui-input-group__icon { display: flex; flex: none; align-items: center; padding-inline-start: 0.75rem; color: var(--vui-text-muted); cursor: text; }
+  .vui-input-group__icon + .vui-input-group__control { padding-inline-start: 0.5rem; }
+  .vui-input-group__action { display: flex; flex: none; border-inline-start: 1px solid var(--vui-border); }
+  .vui-input-group__action > :is(.vui-btn, button) { block-size: auto; min-block-size: 100%; border: 0; border-radius: 0; box-shadow: none; }
+  .vui-input-group[data-disabled="true"] :is(.vui-input-group__addon, .vui-input-group__icon) { cursor: not-allowed; }
+  /* focus on an attached button: the button's own outline shows it, so the frame does not ring as well */
+  .vui-input.vui-input-group:focus-within:not(:has(.vui-input__control:focus)) { border-color: var(--vui-border-strong); box-shadow: var(--vui-shadow-inset); }
+  /* disabled without the kit-wide opacity: the addon text has to keep its contrast */
+  .vui-input.vui-input-group[data-disabled="true"] { opacity: 1; background: var(--vui-surface-muted); }
+  .vui-input-group[data-disabled="true"] .vui-input-group__control { color: var(--vui-text-muted); }
+}
+
+@layer components.foundry {
+  /* PhoneInput: a country button as the first segment of the .vui-input frame. */
+  .vui-phone { align-items: stretch; }
+  .vui-phone__country {
+    display: inline-flex; flex: none; align-items: center; gap: 0.375rem; padding-inline: 0.75rem 0.625rem; border: 0; border-inline-end: 1px solid var(--vui-border);
+    border-start-start-radius: inherit; border-end-start-radius: inherit; background: var(--vui-surface); color: var(--vui-text); font: inherit; font-variant-numeric: tabular-nums; cursor: pointer;
+    transition: background-color var(--vui-duration-fast) var(--vui-ease);
+  }
+  .vui-phone__country:hover:not(:disabled) { background: var(--vui-surface-hover); }
+  /* the frame's ring already says the field has focus; the country segment shows which part by its tint, not a second outline */
+  .vui-phone__country:focus-visible { outline: none; background: var(--vui-surface-hover); }
+  .vui-phone__country:disabled { cursor: not-allowed; }
+  .vui-phone__code { font-weight: 500; white-space: nowrap; }
+  .vui-phone__list { inline-size: max-content; min-inline-size: 16rem; max-inline-size: calc(100vw - 1rem); max-block-size: 18rem; outline: none; }
+  .vui-phone__list .vui-option { box-sizing: border-box; min-block-size: 2.25rem; }
+  .vui-phone__dial { color: var(--vui-text-muted); font-variant-numeric: tabular-nums; }
+
+  /* CreditCardInput: number, brand, expiry and code as segments of one frame; below 22rem the number takes its own row. */
+  .vui-card-field { width: 100%; min-inline-size: 0; container-type: inline-size; }
+  .vui-card { align-items: stretch; flex-wrap: wrap; }
+  .vui-card > .vui-input__control { box-sizing: border-box; font-variant-numeric: tabular-nums; }
+  .vui-card__number { flex: 1 1 0; min-inline-size: 9rem; letter-spacing: 0.02em; }
+  .vui-card__expiry { flex: 0 0 5.25rem; text-align: center; }
+  .vui-card__cvc { flex: 0 0 4.5rem; text-align: center; }
+  .vui-card__sep { flex: none; inline-size: 1px; background: var(--vui-border); }
+  .vui-card__brand { display: flex; flex: none; align-items: center; padding-inline: 0.5rem 0.75rem; color: var(--vui-text-muted); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.02em; white-space: nowrap; }
+  .vui-card__brand:empty { display: none; }
+  @container (max-width: 21.99rem) {
+    .vui-card__number { flex-basis: 100%; min-inline-size: 0; border-block-end: 1px solid var(--vui-border); }
+    .vui-card__brand:empty + .vui-card__sep { display: none; }
+    .vui-card__expiry, .vui-card__cvc { flex: 1 1 0; min-inline-size: 0; }
+  }
+}
+
+@layer components.foundry {
+  /* GradientPicker: a strip with stop handles hanging off its lower edge, then the selected stop's colour and position. */
+  .vui-gradient__track { position: relative; block-size: 3.5rem; cursor: copy; touch-action: none; user-select: none; }
+  .vui-gradient__preview {
+    position: absolute; inset-inline: 0; inset-block-start: 0; box-sizing: border-box; block-size: 2.5rem;
+    border: 1px solid var(--vui-border); border-radius: var(--vui-radius-md);
+  }
+  .vui-gradient__handles { position: absolute; inset-inline: 0; inset-block-start: 1.75rem; block-size: 1.75rem; }
+  .vui-gradient__handle {
+    position: absolute; inset-block-start: 0; box-sizing: border-box; inline-size: 1rem; block-size: 1.75rem; margin: 0; margin-inline-start: -0.5rem; padding: 2px;
+    border: 1px solid var(--vui-border-strong); border-radius: var(--vui-radius-sm); background: var(--vui-background); cursor: grab;
+    transition: border-color var(--vui-duration-fast) var(--vui-ease), box-shadow var(--vui-duration-fast) var(--vui-ease);
+  }
+  .vui-gradient__handle:hover { border-color: var(--vui-text-muted); }
+  .vui-gradient__handle[data-selected="true"] { border-color: var(--vui-primary); box-shadow: 0 0 0 1px var(--vui-primary); }
+  .vui-gradient__handle:focus-visible { outline: 2px solid var(--vui-focus-ring); outline-offset: 2px; }
+  .vui-gradient__handle:active { cursor: grabbing; }
+  .vui-gradient__handle:disabled { cursor: not-allowed; }
+  .vui-gradient__swatch { display: block; inline-size: 100%; block-size: 100%; border-radius: 2px; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 12%, transparent); }
+  .vui-gradient__editor { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem 1rem; }
+  .vui-gradient__color { flex: 1 1 14rem; min-inline-size: 0; }
+  .vui-gradient__position { flex: none; }
+  .vui-gradient__buttons { display: flex; gap: 0.25rem; }
+  .vui-gradient[data-invalid="true"] .vui-gradient__preview { border-color: var(--vui-danger); }
+}
+
+@layer components.foundry {
+  /* ImagePicker: a listbox laid out as a grid of image tiles; the chosen ones get a primary hairline and a check. */
+  .vui-image-picker { inline-size: 100%; flex: 1 1 100%; min-inline-size: 0; }
+  .vui-image-picker__grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(min(var(--vui-image-picker-size, 7rem), 100%), 1fr)); gap: 0.75rem; outline: none;
+  }
+  .vui-image-picker__option { display: flex; min-inline-size: 0; flex-direction: column; gap: 0.375rem; border-radius: var(--vui-radius-md); cursor: pointer; outline: none; }
+  .vui-image-picker__frame {
+    position: relative; display: block; overflow: hidden; aspect-ratio: var(--vui-image-picker-ratio, 1 / 1); box-sizing: border-box;
+    border: 1px solid var(--vui-border); border-radius: var(--vui-radius-md); background: var(--vui-surface-muted);
+    transition: border-color var(--vui-duration-fast) var(--vui-ease), box-shadow var(--vui-duration-fast) var(--vui-ease);
+  }
+  .vui-image-picker__img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .vui-image-picker__img--missing { display: grid; place-items: center; color: var(--vui-text-muted); }
+  .vui-image-picker__check {
+    position: absolute; inset-block-start: 0.375rem; inset-inline-end: 0.375rem; display: grid; place-items: center; inline-size: 1.25rem; block-size: 1.25rem;
+    border-radius: var(--vui-radius-full); background: var(--vui-primary); color: var(--vui-primary-foreground); opacity: 0;
+    transition: opacity var(--vui-duration-fast) var(--vui-ease);
+  }
+  .vui-image-picker__label { overflow: hidden; color: var(--vui-text-muted); font-size: 0.8125rem; line-height: 1.25rem; text-overflow: ellipsis; white-space: nowrap; transition: color var(--vui-duration-fast) var(--vui-ease); }
+  .vui-image-picker__option:hover .vui-image-picker__frame { border-color: var(--vui-border-strong); }
+  .vui-image-picker__option[aria-selected="true"] .vui-image-picker__frame { border-color: var(--vui-primary); box-shadow: 0 0 0 1px var(--vui-primary); }
+  .vui-image-picker__option[aria-selected="true"] .vui-image-picker__check { opacity: 1; }
+  .vui-image-picker__option[aria-selected="true"] .vui-image-picker__label { color: var(--vui-text); }
+  .vui-image-picker__option:focus-visible .vui-image-picker__frame { outline: 2px solid var(--vui-focus-ring); outline-offset: 2px; }
+  .vui-image-picker__option[aria-disabled="true"] { cursor: not-allowed; opacity: 0.5; }
+  .vui-image-picker__grid[aria-invalid="true"] .vui-image-picker__frame { border-color: var(--vui-danger); }
+  @media (prefers-reduced-motion: reduce) { .vui-image-picker__frame, .vui-image-picker__check, .vui-image-picker__label { transition: none; } }
+}
+
+@layer components.foundry {
+  /* Item: media, text block, trailing node; a link or button row only changes its background on hover. */
+  .vui-item {
+    display: flex; align-items: center; gap: 0.75rem; box-sizing: border-box; inline-size: 100%; min-inline-size: 0; margin: 0; padding: 0.625rem 0.75rem;
+    border: 0; border-radius: var(--vui-radius-md); background: transparent; color: var(--vui-text); font: inherit; text-align: start; text-decoration: none;
+    transition: background-color var(--vui-duration-fast) var(--vui-ease);
+  }
+  .vui-item[data-size="sm"] { gap: 0.625rem; padding: 0.375rem 0.625rem; }
+  a.vui-item, button.vui-item { cursor: pointer; }
+  a.vui-item:hover, button.vui-item:hover:not(:disabled) { background: var(--vui-surface-hover); }
+  .vui-item:focus-visible { outline: 2px solid var(--vui-focus-ring); outline-offset: -2px; }
+  .vui-item[data-selected="true"] { background: var(--vui-primary-subtle); }
+  .vui-item:disabled, .vui-item[aria-disabled="true"] { cursor: not-allowed; opacity: 0.5; }
+  .vui-item__media { display: flex; flex: none; align-items: center; }
+  .vui-item__body { display: flex; flex: 1 1 auto; min-inline-size: 0; flex-direction: column; gap: 0.125rem; }
+  .vui-item__overline { color: var(--vui-text-muted); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.06em; line-height: 1rem; text-transform: uppercase; }
+  .vui-item__title { overflow: hidden; font-size: 0.875rem; font-weight: 500; line-height: 1.25rem; text-overflow: ellipsis; white-space: nowrap; }
+  .vui-item__description { color: var(--vui-text-muted); font-size: 0.8125rem; line-height: 1.25rem; }
+  .vui-item[data-size="sm"] .vui-item__description { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .vui-item__trailing { display: flex; flex: none; align-items: center; gap: 0.5rem; color: var(--vui-text-muted); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+
+  /* FeaturedIcon: subtle tone fill, full-strength glyph, hairline in the same tone. */
+  .vui-featured-icon {
+    --vui-fi-tone: var(--vui-text-muted); --vui-fi-fill: var(--vui-surface-muted);
+    display: inline-grid; flex: none; place-items: center; box-sizing: border-box; inline-size: 2.5rem; block-size: 2.5rem;
+    border: 1px solid color-mix(in srgb, var(--vui-fi-tone) 22%, transparent); border-radius: var(--vui-radius-md);
+    background: var(--vui-fi-fill); color: var(--vui-fi-tone);
+  }
+  .vui-featured-icon[data-size="sm"] { inline-size: 2rem; block-size: 2rem; border-radius: var(--vui-radius-sm); }
+  .vui-featured-icon[data-size="lg"] { inline-size: 3rem; block-size: 3rem; }
+  .vui-featured-icon[data-size="xl"] { inline-size: 3.5rem; block-size: 3.5rem; border-radius: var(--vui-radius-lg); }
+  .vui-featured-icon[data-tone="neutral"] { --vui-fi-tone: var(--vui-text); }
+  .vui-featured-icon[data-tone="primary"] { --vui-fi-tone: var(--vui-primary); --vui-fi-fill: var(--vui-primary-subtle); }
+  .vui-featured-icon[data-tone="success"] { --vui-fi-tone: var(--vui-success); --vui-fi-fill: var(--vui-success-subtle); }
+  .vui-featured-icon[data-tone="warning"] { --vui-fi-tone: var(--vui-warning); --vui-fi-fill: var(--vui-warning-subtle); }
+  .vui-featured-icon[data-tone="danger"] { --vui-fi-tone: var(--vui-danger); --vui-fi-fill: var(--vui-danger-subtle); }
+  .vui-featured-icon[data-tone="info"] { --vui-fi-tone: var(--vui-info); --vui-fi-fill: var(--vui-info-subtle); }
+  .vui-featured-icon[data-variant="outline"] { --vui-fi-fill: transparent; border-color: var(--vui-border); }
+
+  /* PageHeader: breadcrumbs, title row with actions at the end, description, tabs; actions wrap below on narrow containers. */
+  .vui-page-header { display: flex; flex-direction: column; gap: 0.75rem; min-inline-size: 0; container-type: inline-size; width: 100%; }
+  .vui-page-header__row { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.75rem 1.5rem; }
+  .vui-page-header__main { display: flex; flex: 1 1 20rem; min-inline-size: 0; flex-direction: column; gap: 0.375rem; }
+  .vui-page-header__heading { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
+  .vui-page-header__title { margin: 0; color: var(--vui-text); font-size: 1.75rem; font-weight: 600; letter-spacing: -0.02em; line-height: 2.25rem; text-wrap: balance; }
+  .vui-page-header[data-size="section"] { gap: 0.5rem; }
+  .vui-page-header[data-size="section"] .vui-page-header__title { font-size: 1.125rem; letter-spacing: -0.01em; line-height: 1.75rem; }
+  .vui-page-header__meta { display: flex; align-items: center; gap: 0.5rem; }
+  .vui-page-header__description { max-inline-size: 65ch; margin: 0; color: var(--vui-text-muted); font-size: 0.9375rem; line-height: 1.5rem; }
+  .vui-page-header[data-size="section"] .vui-page-header__description { font-size: 0.875rem; line-height: 1.25rem; }
+  .vui-page-header__actions { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+  .vui-page-header__tabs { margin-block-start: 0.25rem; }
+  @container (max-width: 31.99rem) { .vui-page-header__title { font-size: 1.375rem; line-height: 1.875rem; } }
+
+  /* FilterBar: filter buttons, then a row of active chips with Clear all. */
+  .vui-filter-bar { display: flex; flex-direction: column; gap: 0.5rem; min-inline-size: 0; }
+  .vui-filter-bar__buttons, .vui-filter-bar__chips { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+  .vui-filter-bar__chips[hidden] { display: none; }
+  .vui-filter-bar__button[data-active="true"] { border-color: var(--vui-primary); color: var(--vui-text); }
+  .vui-filter-bar__panel { min-inline-size: 12rem; max-inline-size: 20rem; }
+}
+
+@layer components.foundry {
+  /* Direction: a plain block wrapper; dir does the work. */
+  .vui-direction { display: block; inline-size: 100%; min-inline-size: 0; }
+
+  /* ResizablePanels: panes grow by their percent (flex-grow), 1px hairline separators with an 8px hit area. */
+  .vui-panels {
+    display: flex; box-sizing: border-box; inline-size: 100%; block-size: var(--vui-panels-height, 18rem); overflow: hidden;
+    border: 1px solid var(--vui-border); border-radius: var(--vui-radius-lg);
+  }
+  .vui-panels[data-orientation="vertical"] { flex-direction: column; }
+  .vui-panels__pane { flex: 1 1 0; min-inline-size: 0; min-block-size: 0; overflow: auto; box-sizing: border-box; padding: 0.75rem; }
+  .vui-panels__handle { position: relative; flex: none; inline-size: 0.5rem; cursor: col-resize; touch-action: none; outline: none; }
+  .vui-panels[data-orientation="vertical"] > .vui-panels__handle { inline-size: auto; block-size: 0.5rem; cursor: row-resize; }
+  .vui-panels__handle::before {
+    content: ""; position: absolute; inset-block: 0; inset-inline-start: calc(50% - 0.5px); inline-size: 1px; background: var(--vui-border);
+    transition: background-color var(--vui-duration-fast) var(--vui-ease);
+  }
+  .vui-panels[data-orientation="vertical"] > .vui-panels__handle::before { inset-inline: 0; inset-block-start: calc(50% - 0.5px); inline-size: auto; block-size: 1px; }
+  .vui-panels__handle:is(:hover, [data-dragging="true"])::before { background: var(--vui-primary); }
+  .vui-panels__handle:focus-visible { outline: 2px solid var(--vui-focus-ring); outline-offset: -2px; }
+  .vui-panels__handle:focus-visible::before { background: var(--vui-primary); }
+  @media (prefers-reduced-motion: reduce) { .vui-panels__handle::before { transition: none; } }
+
+  /* Prose: typography for one subtree of plain HTML. :where() keeps it at zero specificity so local rules win; it stops at
+     nested components ([data-vui]) and at .vui-not-prose. */
+  .vui-prose { --vui-prose-size: 1rem; --vui-prose-leading: 1.7; color: var(--vui-text); font-size: var(--vui-prose-size); line-height: var(--vui-prose-leading); overflow-wrap: break-word; }
+  .vui-prose[data-size="sm"] { --vui-prose-size: 0.875rem; --vui-prose-leading: 1.65; }
+  .vui-prose[data-size="lg"] { --vui-prose-size: 1.125rem; --vui-prose-leading: 1.75; }
+  .vui-prose[data-measure="true"] { max-inline-size: 68ch; }
+  .vui-prose :where(*:not(:where(.vui-prose [data-vui], .vui-prose [data-vui] *, .vui-not-prose, .vui-not-prose *))) { margin-block: 0; }
+  .vui-prose > :where(* + *) { margin-block-start: 1.1em; }
+  .vui-prose > :first-child { margin-block-start: 0; }
+  .vui-prose :where(h1, h2, h3, h4):not(:where(.vui-prose [data-vui] *, .vui-not-prose *)) { color: var(--vui-text); font-weight: 600; text-wrap: balance; }
+  .vui-prose :where(h1):not(:where(.vui-prose [data-vui] *, .vui-not-prose *)) { font-size: 2.1em; letter-spacing: -0.03em; line-height: 1.15; }
+  .vui-prose :where(h2):not(:where(.vui-prose [data-vui] *, .vui-not-prose *)) { margin-block-start: 1.9em; font-size: 1.45em; letter-spacing: -0.02em; line-height: 1.3; }
+  .vui-prose :where(h3):not(:where(.vui-prose [data-vui] *, .vui-not-prose *)) { margin-block-start: 1.6em; font-size: 1.15em; line-height: 1.4; }
+  .vui-prose :where(h4):not(:where(.vui-prose [data-vui] *, .vui-not-prose *)) { margin-block-start: 1.4em; font-size: 1em; line-height: 1.5; }
+  .vui-prose > :where(h2, h3, h4) + * { margin-block-start: 0.6em; }
+  .vui-prose :where(a):not(:where(.vui-prose [data-vui] *, .vui-not-prose *)) {
+    color: var(--vui-primary); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em;
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); transition: text-decoration-color var(--vui-duration-fast) var(--vui-ease);
+  }
+  .vui-prose :where(a):not(:where(.vui-prose [data-vui] *, .vui-not-prose *)):hover { text-decoration-color: currentColor; }
+  .vui-prose :where(strong, b):not(:where(.vui-prose [data-vui] *, .vui-not-prose *)) { font-weight: 600; }
+  .vui-prose :where(ul, ol):not(:where(.vui-prose [data-vui] *, .vui-not-prose *)) { padding-inline-start: 1.5em; }
+  .vui-prose :where(li):not(:where(.vui-prose [data-vui] *, .vui-not-prose *)) { padding-inline-start: 0.25em; }
+  .vui-prose :where(li + li, li > ul, li > ol):not(:where(.vui-prose [data-vui] *, .vui-not-prose *)) { margin-block-start: 0.4em; }
+  .vui-prose :where(ul > li)::marker { color: var(--vui-text-muted); }
+  .vui-prose :where(ol > li)::marker { color: var(--vui-text-muted); font-variant-numeric: tabular-nums; }
+  .vui-prose :where(blockquote, figure):not(:where(.vui-prose [data-vui] *, .vui-not-prose *)) { margin-inline: 0; }
+  .vui-prose :where(blockquote):not(:where(.vui-prose [data-vui] *, .vui-not-prose *)) { padding-inline-start: 1em; border-inline-start: 2px solid var(--vui-border-strong); color: var(--vui-text-muted); }
+  .vui-prose :where(hr):not(:where(.vui-prose [data-vui] *, .vui-not-prose *)) { margin-block: 2em; border: 0; border-block-start: 1px solid var(--vui-border); }
+  .vui-prose :where(code):not(:where(pre code, .vui-prose [data-vui] *, .vui-not-prose *)) {
+    padding: 0.1em 0.35em; border: 1px solid var(--vui-border); border-radius: var(--vui-radius-sm); background: var(--vui-surface-muted);
+    font-family: var(--vui-font-mono); font-size: 0.875em;
+  }
+  .vui-prose :where(pre):not(:where(.vui-prose [data-vui] *, .vui-not-prose *)) {
+    overflow-x: auto; padding: 0.9em 1.1em; border: 1px solid var(--vui-border); border-radius: var(--vui-radius-md); background: var(--vui-surface-muted);
+    font-family: var(--vui-font-mono); font-size: 0.85em; line-height: 1.6; tab-size: 2;
+  }
+  .vui-prose :where(kbd):not(:where(.vui-prose [data-vui] *, .vui-not-prose *)) {
+    padding: 0.05em 0.35em; border: 1px solid var(--vui-border-strong); border-block-end-width: 2px; border-radius: var(--vui-radius-sm);
+    font-family: var(--vui-font-mono); font-size: 0.8em;
+  }
+  .vui-prose :where(table):not(:where(.vui-prose [data-vui] *, .vui-not-prose *)) { inline-size: 100%; border-collapse: collapse; font-size: 0.9em; font-variant-numeric: tabular-nums; }
+  .vui-prose :where(th, td):not(:where(.vui-prose [data-vui] *, .vui-not-prose *)) { padding: 0.5em 0.75em; border-block-end: 1px solid var(--vui-border); text-align: start; vertical-align: top; }
+  .vui-prose :where(th):not(:where(.vui-prose [data-vui] *, .vui-not-prose *)) { color: var(--vui-text); font-weight: 600; border-block-end-color: var(--vui-border-strong); }
+  .vui-prose :where(img, video):not(:where(.vui-prose [data-vui] *, .vui-not-prose *)) { display: block; max-inline-size: 100%; block-size: auto; border-radius: var(--vui-radius-md); }
+  .vui-prose :where(figcaption):not(:where(.vui-prose [data-vui] *, .vui-not-prose *)) { margin-block-start: 0.6em; color: var(--vui-text-muted); font-size: 0.875em; }
+  .vui-prose :where(mark):not(:where(.vui-prose [data-vui] *, .vui-not-prose *)) { padding-inline: 0.15em; border-radius: 2px; background: var(--vui-warning-subtle); color: inherit; }
+  @media (prefers-reduced-motion: reduce) { .vui-prose :where(a) { transition: none; } }
+}
+
+@layer components.foundry {
+  /* Message: avatar column + main column; end-aligned messages mirror. Continued messages keep the avatar's space, drop the repeats. */
+  .vui-message { display: flex; align-items: flex-start; gap: 0.625rem; min-inline-size: 0; padding-block: 0.25rem; }
+  .vui-message[data-align="end"] { flex-direction: row-reverse; }
+  .vui-message__avatar { display: flex; flex: none; inline-size: 2rem; justify-content: center; }
+  .vui-message__avatar[hidden] { display: none; }
+  .vui-message[data-continued="true"] { padding-block-start: 0; }
+  .vui-message[data-continued="true"] .vui-message__avatar > * { visibility: hidden; }
+  .vui-message[data-continued="true"] .vui-message__meta { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .vui-message__main { display: flex; min-inline-size: 0; max-inline-size: min(36rem, 85%); flex-direction: column; gap: 0.25rem; }
+  .vui-message[data-align="end"] .vui-message__main { align-items: flex-end; }
+  .vui-message__meta { display: flex; align-items: baseline; gap: 0.5rem; padding-inline: 0.25rem; }
+  .vui-message[data-align="end"] .vui-message__meta { flex-direction: row-reverse; }
+  .vui-message__author { color: var(--vui-text); font-size: 0.8125rem; font-weight: 600; }
+  .vui-message__time, .vui-message__status { color: var(--vui-text-muted); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+  .vui-message__status { padding-inline: 0.25rem; }
+  .vui-message__body { display: flex; min-inline-size: 0; max-inline-size: 100%; flex-direction: column; gap: 0.375rem; }
+  .vui-message[data-align="end"] .vui-message__body { align-items: flex-end; }
+
+  /* Bubble: hairline surface; primary uses the accent. Long text clamps to --vui-bubble-lines. */
+  .vui-bubble {
+    display: flex; box-sizing: border-box; max-inline-size: 100%; flex-direction: column; align-items: flex-start; gap: 0.375rem; padding: 0.5rem 0.75rem;
+    border: 1px solid var(--vui-border); border-radius: var(--vui-radius-lg); background: var(--vui-surface); color: var(--vui-text);
+  }
+  .vui-bubble[data-variant="primary"] { border-color: var(--vui-primary); background: var(--vui-primary); color: var(--vui-primary-foreground); }
+  .vui-bubble__text { font-size: 0.875rem; line-height: 1.45; overflow-wrap: anywhere; white-space: pre-wrap; }
+  .vui-bubble[data-collapsed="true"] .vui-bubble__text { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: var(--vui-bubble-lines, 8); line-clamp: var(--vui-bubble-lines, 8); }
+  .vui-bubble__more {
+    margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 0.8125rem; font-weight: 600; cursor: pointer;
+    text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em;
+  }
+  .vui-bubble__more:focus-visible { border-radius: 2px; outline: 2px solid var(--vui-focus-ring); outline-offset: 2px; }
+  .vui-bubble__more[hidden], .vui-bubble__reactions[hidden] { display: none; }
+  .vui-bubble__reactions { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+
+  /* Attachment: preview or icon, name and details, progress, actions. Only the actions are buttons. */
+  .vui-attachment {
+    display: flex; box-sizing: border-box; inline-size: 100%; max-inline-size: 24rem; align-items: center; gap: 0.75rem; padding: 0.5rem;
+    border: 1px solid var(--vui-border); border-radius: var(--vui-radius-md); background: var(--vui-background); color: var(--vui-text);
+  }
+  .vui-attachment[data-state="error"] { border-color: var(--vui-danger); }
+  .vui-attachment__media {
+    display: grid; flex: none; place-items: center; overflow: hidden; inline-size: 2.75rem; block-size: 2.75rem; box-sizing: border-box;
+    border: 1px solid var(--vui-border); border-radius: var(--vui-radius-sm); background: var(--vui-surface-muted); color: var(--vui-text-muted);
+  }
+  .vui-attachment__media > img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .vui-attachment__info { display: flex; flex: 1 1 auto; min-inline-size: 0; flex-direction: column; gap: 0.125rem; }
+  .vui-attachment__name { overflow: hidden; font-size: 0.875rem; font-weight: 500; line-height: 1.25rem; text-overflow: ellipsis; white-space: nowrap; }
+  .vui-attachment__detail { color: var(--vui-text-muted); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+  .vui-attachment__progress { padding-block-start: 0.25rem; }
+  .vui-attachment__error { color: var(--vui-danger); font-size: 0.75rem; }
+  .vui-attachment__progress[hidden], .vui-attachment__error[hidden], .vui-attachment__actions[hidden] { display: none; }
+  .vui-attachment__actions { display: flex; flex: none; align-items: center; gap: 0.25rem; }
+
+  /* Marker: hairlines either side of a small label. */
+  .vui-marker { display: flex; align-items: center; gap: 0.75rem; padding-block: 0.5rem; color: var(--vui-text-muted); font-size: 0.75rem; font-weight: 500; }
+  .vui-marker__line { flex: 1 1 0; block-size: 1px; background: var(--vui-border); }
+  .vui-marker__text { display: inline-flex; flex: none; max-inline-size: 80%; align-items: center; gap: 0.375rem; text-align: center; }
+  .vui-marker[data-kind="status"] .vui-marker__line { opacity: 0.6; }
+}
+
+@layer components.foundry {
+  /* MessageScroller: a framed scrolling log with a jump button pinned to its bottom edge. */
+  .vui-scroller { position: relative; box-sizing: border-box; inline-size: 100%; min-inline-size: 0; }
+  .vui-scroller__viewport {
+    box-sizing: border-box; block-size: var(--vui-scroller-height, 24rem); overflow-y: auto; overscroll-behavior: contain;
+    border: 1px solid var(--vui-border); border-radius: var(--vui-radius-lg); background: var(--vui-background); outline: none;
+  }
+  .vui-scroller__viewport:focus-visible { outline: 2px solid var(--vui-focus-ring); outline-offset: 2px; }
+  .vui-scroller__content { display: flex; flex-direction: column; gap: 0.125rem; padding: 0.75rem; }
+  .vui-scroller__jump {
+    position: absolute; inset-block-end: 0.75rem; inset-inline-start: 50%; translate: -50% 0; display: inline-flex; align-items: center; gap: 0.375rem;
+    padding: 0.375rem 0.75rem; border: 1px solid var(--vui-border-strong); border-radius: var(--vui-radius-full); background: var(--vui-surface-elevated);
+    color: var(--vui-text); font: inherit; font-size: 0.8125rem; font-weight: 500; cursor: pointer; box-shadow: 0 4px 12px -6px color-mix(in srgb, var(--vui-text) 35%, transparent);
+    transition: border-color var(--vui-duration-fast) var(--vui-ease), opacity var(--vui-duration-fast) var(--vui-ease);
+  }
+  [dir="rtl"] .vui-scroller__jump { translate: 50% 0; }
+  .vui-scroller__jump:hover { border-color: var(--vui-primary); }
+  .vui-scroller__jump:focus-visible { outline: 2px solid var(--vui-focus-ring); outline-offset: 2px; }
+  .vui-scroller__jump[hidden], .vui-scroller__count[hidden] { display: none; }
+  .vui-scroller__count { padding-inline: 0.375rem; border-radius: var(--vui-radius-full); background: var(--vui-primary); color: var(--vui-primary-foreground); font-size: 0.6875rem; font-variant-numeric: tabular-nums; line-height: 1.125rem; }
+  @starting-style { .vui-scroller__jump { opacity: 0; } }
+
+  /* Trace: steps on a hairline rail; status by icon shape plus a word. */
+  .vui-trace { inline-size: 100%; min-inline-size: 0; font-size: 0.875rem; }
+  .vui-trace__list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+  .vui-trace__list .vui-trace__list { margin-inline-start: 1.375rem; padding-inline-start: 0.75rem; border-inline-start: 1px solid var(--vui-border); }
+  .vui-trace__step { min-inline-size: 0; }
+  .vui-trace__head {
+    display: flex; box-sizing: border-box; inline-size: 100%; align-items: center; gap: 0.5rem; margin: 0; padding: 0.375rem 0.5rem;
+    border: 0; border-radius: var(--vui-radius-sm); background: transparent; color: var(--vui-text); font: inherit; text-align: start;
+  }
+  button.vui-trace__head { cursor: pointer; transition: background-color var(--vui-duration-fast) var(--vui-ease); }
+  button.vui-trace__head:hover { background: var(--vui-surface-hover); }
+  button.vui-trace__head:focus-visible { outline: 2px solid var(--vui-focus-ring); outline-offset: -2px; }
+  .vui-trace__chevron { flex: none; inline-size: 14px; color: var(--vui-text-muted); transition: rotate var(--vui-duration-fast) var(--vui-ease); }
+  .vui-trace__head[aria-expanded="true"] > .vui-trace__chevron { rotate: 90deg; }
+  [dir="rtl"] .vui-trace__head[aria-expanded="false"] > .vui-trace__chevron { rotate: 180deg; }
+  .vui-trace__icon { display: grid; flex: none; place-items: center; inline-size: 1.25rem; block-size: 1.25rem; border-radius: var(--vui-radius-full); }
+  .vui-trace__step[data-status="pending"] > .vui-trace__head .vui-trace__icon { color: var(--vui-text-muted); }
+  .vui-trace__step[data-status="running"] > .vui-trace__head .vui-trace__icon { color: var(--vui-primary); }
+  .vui-trace__step[data-status="done"] > .vui-trace__head .vui-trace__icon { background: var(--vui-success-subtle); color: var(--vui-success); }
+  .vui-trace__step[data-status="error"] > .vui-trace__head .vui-trace__icon { background: var(--vui-danger-subtle); color: var(--vui-danger); }
+  .vui-trace__title { flex: 1 1 auto; min-inline-size: 0; overflow: hidden; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+  .vui-trace__step[data-status="pending"] > .vui-trace__head .vui-trace__title { color: var(--vui-text-muted); }
+  .vui-trace__status { flex: none; color: var(--vui-text-muted); font-size: 0.75rem; }
+  .vui-trace__step[data-status="error"] > .vui-trace__head .vui-trace__status { color: var(--vui-danger); font-weight: 600; }
+  .vui-trace__duration { flex: none; min-inline-size: 3.5rem; color: var(--vui-text-muted); font-size: 0.75rem; font-variant-numeric: tabular-nums; text-align: end; }
+  .vui-trace__panel { padding-block-end: 0.25rem; }
+  .vui-trace__panel[hidden] { display: none; }
+  .vui-trace__body {
+    margin-block: 0.125rem 0.375rem; margin-inline: 2.875rem 0.5rem; padding: 0.5rem 0.75rem; border: 1px solid var(--vui-border); border-radius: var(--vui-radius-md);
+    background: var(--vui-surface); color: var(--vui-text-muted); font-size: 0.8125rem; line-height: 1.5; overflow-wrap: anywhere; white-space: pre-wrap;
+  }
+  @media (prefers-reduced-motion: reduce) { .vui-trace__chevron, button.vui-trace__head, .vui-scroller__jump { transition: none; } }
+}
+
+@layer components.foundry {
+  /* QRCode: black modules on white with the quiet zone inside the SVG; readers need the contrast, so the theme does not invert it. */
+  .vui-qr { --vui-qr-dark: #000; --vui-qr-light: #fff; display: inline-block; inline-size: var(--vui-qr-size, 10rem); max-inline-size: 100%; line-height: 0; }
+  .vui-qr__svg { display: block; inline-size: 100%; block-size: auto; border-radius: var(--vui-radius-sm); }
+  .vui-qr__light { fill: var(--vui-qr-light); }
+  .vui-qr__dark { fill: var(--vui-qr-dark); }
+  .vui-qr[data-error="true"] { display: grid; aspect-ratio: 1; place-items: center; box-sizing: border-box; padding: 0.75rem; border: 1px dashed var(--vui-border-strong); border-radius: var(--vui-radius-md); color: var(--vui-text-muted); font-size: 0.8125rem; line-height: 1.3; text-align: center; }
+}
+
+@layer components.foundry {
+  /* Questionnaire: status line and hairline progress, one question, then Back / Skip / Next. */
+  .vui-questions { display: flex; box-sizing: border-box; inline-size: 100%; max-inline-size: 36rem; flex-direction: column; gap: 1.25rem; padding: 1.25rem; border: 1px solid var(--vui-border); border-radius: var(--vui-radius-lg); background: var(--vui-background); }
+  .vui-questions__head { display: flex; flex-direction: column; gap: 0.5rem; }
+  .vui-questions__status { margin: 0; color: var(--vui-text-muted); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; font-variant-numeric: tabular-nums; }
+  .vui-questions__stage { min-block-size: 8rem; }
+  .vui-questions__nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding-block-start: 1rem; border-block-start: 1px solid var(--vui-border); }
+  .vui-questions__nav > [hidden] { display: none; }
+  .vui-questions__done { margin: 0 0 0.75rem; font-size: 1rem; font-weight: 600; outline: none; }
+  .vui-questions__summary { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.25rem; margin: 0; }
+  .vui-questions__summary dt { margin-block-start: 0.5rem; color: var(--vui-text-muted); font-size: 0.8125rem; }
+  .vui-questions__summary dd { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin: 0; font-weight: 500; }
+  .vui-questions__summary [data-skipped] { color: var(--vui-text-muted); font-style: italic; font-weight: 400; }
+}
+
+@layer components.foundry {
+  /* BorderTrace: hairline frame; the travelling segment and its optional glow are SVG strokes over it. */
+  .vui-border-trace { position: relative; box-sizing: border-box; border: 1px solid var(--vui-border); border-radius: var(--vui-radius-lg); color: var(--vui-primary); }
+  .vui-border-trace__content { position: relative; color: var(--vui-text); }
+  .vui-border-trace__svg { position: absolute; inset: -1px; inline-size: calc(100% + 2px); block-size: calc(100% + 2px); overflow: visible; pointer-events: none; }
+  .vui-border-trace__run { stroke: currentColor; stroke-linecap: round; }
+  .vui-border-trace__glow { stroke: currentColor; stroke-linecap: round; opacity: 0.18; }
+
+  /* TextSwap: the word sits in a clipped box whose width eases between words. */
+  .vui-text-swap { display: inline-block; vertical-align: bottom; }
+  .vui-text-swap__visual { position: relative; display: inline-block; overflow: hidden; vertical-align: bottom; white-space: nowrap; padding-block: 0.08em; margin-block: -0.08em; }
+  .vui-text-swap__word { display: inline-block; }
+  .vui-text-swap__word--out { position: absolute; inset-inline-start: 0; inset-block-start: 0.08em; }
+
+  /* Lens: the disc is a clipped window onto a scaled copy of the image. */
+  .vui-lens { position: relative; display: inline-block; max-inline-size: 100%; border-radius: var(--vui-radius-md); line-height: 0; outline: none; cursor: crosshair; touch-action: none; }
+  .vui-lens:focus-visible { outline: 2px solid var(--vui-focus-ring); outline-offset: 3px; }
+  .vui-lens__img { display: block; max-inline-size: 100%; block-size: auto; border-radius: inherit; user-select: none; }
+  .vui-lens__disc {
+    position: absolute; inset-block-start: 0; left: 0; inline-size: var(--vui-lens-size, 160px); block-size: var(--vui-lens-size, 160px); overflow: hidden; pointer-events: none;
+    border: 1px solid color-mix(in srgb, var(--vui-background) 70%, transparent); border-radius: 50%; background: var(--vui-surface);
+    box-shadow: 0 0 0 1px var(--vui-border-strong), 0 10px 24px -12px color-mix(in srgb, var(--vui-text) 45%, transparent);
+  }
+  .vui-lens__disc[hidden] { display: none; }
+  .vui-lens__copy { position: absolute; inset-block-start: 0; left: 0; max-inline-size: none; transform-origin: 0 0; user-select: none; }
+
+  /* CardStack: the top card in flow, the next two as offset edges behind it. */
+  .vui-card-stack { display: flex; inline-size: 100%; max-inline-size: 26rem; flex-direction: column; gap: 1rem; outline: none; }
+  .vui-card-stack__pile { position: relative; display: grid; isolation: isolate; }
+  .vui-card-stack__pile::before, .vui-card-stack__pile::after {
+    content: ""; position: absolute; inset: 0; z-index: -1; box-sizing: border-box; border: 1px solid var(--vui-border); border-radius: var(--vui-radius-lg);
+    background: var(--vui-surface); visibility: hidden;
+  }
+  .vui-card-stack__pile::before { translate: 0 8px; scale: 0.96 1; }
+  .vui-card-stack__pile::after { z-index: -2; translate: 0 16px; scale: 0.92 1; opacity: 0.7; }
+  .vui-card-stack[data-behind="1"] .vui-card-stack__pile::before, .vui-card-stack[data-behind="2"] .vui-card-stack__pile::before,
+  .vui-card-stack[data-behind="2"] .vui-card-stack__pile::after { visibility: visible; }
+  .vui-card-stack__card {
+    grid-area: 1 / 1; box-sizing: border-box; min-inline-size: 0; padding: 1.25rem; border: 1px solid var(--vui-border); border-radius: var(--vui-radius-lg);
+    background: var(--vui-background); color: var(--vui-text);
+  }
+  .vui-card-stack__card[hidden] { display: none; }
+  .vui-card-stack__card--leaving { z-index: 1; pointer-events: none; }
+  .vui-card-stack__controls { display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin-block-start: 0.75rem; }
+  .vui-card-stack__status { min-inline-size: 4rem; color: var(--vui-text-muted); font-size: 0.8125rem; font-variant-numeric: tabular-nums; text-align: center; }
+  .vui-card-stack__button {
+    display: grid; place-items: center; inline-size: 2.25rem; block-size: 2.25rem; padding: 0; border: 1px solid var(--vui-border); border-radius: var(--vui-radius-full);
+    background: var(--vui-background); color: var(--vui-text); cursor: pointer; transition: border-color var(--vui-duration-fast) var(--vui-ease);
+  }
+  .vui-card-stack__button:hover:not(:disabled) { border-color: var(--vui-primary); }
+  .vui-card-stack__button:focus-visible { outline: 2px solid var(--vui-focus-ring); outline-offset: 2px; }
+  .vui-card-stack__button:disabled { cursor: not-allowed; opacity: 0.45; }
+  [dir="rtl"] .vui-card-stack__button .vui-icon { scale: -1 1; }
+
+  /* ScrollRail: a 1px track, a filled part and a bead at the scroll position. */
+  .vui-scroll-rail { position: relative; width: 9px; block-size: 100%; min-block-size: 3rem; flex: none; container-type: size; }
+  .vui-scroll-rail::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 4px; inline-size: 1px; background: var(--vui-border); }
+  .vui-scroll-rail__fill { position: absolute; inset-block-start: 0; inset-inline-start: 4px; inline-size: 1px; block-size: calc(var(--vui-rail-progress, 0) * (100% - 9px) + 4px); background: var(--vui-primary); }
+  .vui-scroll-rail__bead {
+    position: absolute; inset-block-start: 0; inset-inline-start: 0; box-sizing: border-box; inline-size: 9px; block-size: 9px; border: 1px solid var(--vui-primary); border-radius: 50%;
+    background: var(--vui-background); translate: 0 calc(var(--vui-rail-progress, 0) * (100cqb - 9px));
+  }
+  .vui-scroll-rail[data-glide="true"] .vui-scroll-rail__bead { transition: translate 160ms var(--vui-ease); }
+  .vui-scroll-rail[data-glide="true"] .vui-scroll-rail__fill { transition: block-size 160ms var(--vui-ease); }
+  .vui-scroll-rail[data-scrollable="false"] { opacity: 0.4; }
+  @media (prefers-reduced-motion: reduce) { .vui-card-stack__button { transition: none; } }
+}
+
+@layer components.foundry {
+  /* Forced colors (Windows High Contrast and similar): backgrounds become the system canvas, so hairlines drawn as backgrounds,
+     selection tints and colour data need system colours or must opt out. */
+  @media (forced-colors: active) {
+    .vui-panels__handle::before, .vui-scroll-rail::before, .vui-marker__line, .vui-card__sep { forced-color-adjust: none; background: CanvasText; }
+    .vui-panels__handle:is(:hover, :focus-visible, [data-dragging="true"])::before, .vui-scroll-rail__fill { forced-color-adjust: none; background: Highlight; }
+    .vui-scroll-rail__bead { border-color: Highlight; }
+    /* colour is the content here: the gradient strip and the stop swatches keep their real colours; the QR stays black on white */
+    .vui-gradient__preview, .vui-gradient__swatch, .vui-qr { forced-color-adjust: none; }
+    .vui-gradient__handle[data-selected="true"], .vui-image-picker__option[aria-selected="true"] .vui-image-picker__frame,
+    .vui-item[data-selected="true"] { outline: 2px solid Highlight; outline-offset: 1px; }
+    .vui-image-picker__check { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+    .vui-filter-bar__button[data-active="true"], .vui-bubble[data-variant="primary"], .vui-border-trace { border-color: Highlight; }
+    .vui-datatable__td[data-in-range], .vui-datatable__row:hover > .vui-datatable__td[data-in-range] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+    .vui-scroller__count { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  }
+}

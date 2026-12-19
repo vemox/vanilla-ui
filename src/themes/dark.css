@@ -1,0 +1,48 @@
+/* Dark theme. Chosen with setTheme("dark"), or by setTheme("system") when the system prefers dark. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --vui-subtle-strength: 18%;
+  --vui-state-mix: white;
+
+  --vui-primary: #818cf8;
+  --vui-primary-foreground: #0b1020;
+  --vui-secondary: #94a3b8;
+  --vui-secondary-foreground: #0b1020;
+  --vui-accent: #f472b6;
+  --vui-accent-foreground: #0b1120;
+  --vui-neutral: #94a3b8;
+
+  --vui-background: #0b1120;
+  --vui-foreground: #f1f5f9;
+  --vui-surface: #111a2e;
+  --vui-surface-muted: #0e1627;
+  --vui-surface-elevated: #17223b;
+  --vui-overlay: rgb(2 6 23 / 0.7);
+
+  --vui-text-muted: #a8b3c7;
+  --vui-text-subtle: #8f9ab0;
+  --vui-text-inverse: #0b1120;
+  --vui-border: #2c3a57;
+  --vui-border-muted: #1d2840;
+  --vui-border-strong: #5b6b8c;
+
+  --vui-success: #4ade80;
+  --vui-success-foreground: #052e16;
+  --vui-warning: #fbbf24;
+  --vui-warning-foreground: #1f1300;
+  --vui-danger: #f87171;
+  --vui-danger-foreground: #1f0606;
+  --vui-info: #38bdf8;
+  --vui-info-foreground: #04131d;
+  --vui-rating: #fbbf24;
+  --vui-focus-ring: #a5b4fc;
+
+  --vui-shadow-color: rgb(0 0 0);
+  --vui-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --vui-shadow-md: 0 4px 12px rgb(0 0 0 / 0.45);
+  --vui-shadow-lg: 0 4px 8px -2px rgb(0 0 0 / 0.4), 0 22px 44px -12px rgb(0 0 0 / 0.6);
+  --vui-shadow-xl: 0 8px 16px -6px rgb(0 0 0 / 0.5), 0 40px 80px -20px rgb(0 0 0 / 0.75);
+  --vui-shadow-inset: inset 0 1px 2px rgb(0 0 0 / 0.28);
+  --vui-highlight: inset 0 1px 0 rgb(255 255 255 / 0.09);
+  --vui-sheen: linear-gradient(rgb(255 255 255 / 0.06), rgb(255 255 255 / 0));
+}

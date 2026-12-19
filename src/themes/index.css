@@ -1,0 +1,7 @@
+/* Every theme that ships with the kit. Import single files instead to load fewer. */
+@import "./light.css";
+@import "./dark.css";
+@import "./nord.css";
+@import "./midnight.css";
+@import "./dracula.css";
+@import "./solarized.css";

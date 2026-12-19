@@ -1,0 +1,85 @@
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deployment at a time. A newer push waits instead of cancelling a deploy halfway.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and check the site
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+
+      - name: Install
+        run: npm install --no-package-lock --no-audit --no-fund
+
+      - name: Lint and test
+        run: |
+          npm run lint --if-present
+          npm run types:check --if-present
+          npm test
+
+      - name: Build the site
+        run: |
+          if node -e "process.exit(require('./package.json').scripts['build:site'] ? 0 : 1)"; then
+            npm run build:site
+          else
+            npm run site:build
+          fi
+
+      - name: Check the built site in Chromium
+        if: hashFiles('vitest.e2e.config.js') != ''
+        run: |
+          npx playwright-core install --with-deps chromium
+          npx vitest run -c vitest.e2e.config.js tests/e2e/docs.e2e.js
+
+      - name: Collect the site
+        id: site
+        run: |
+          if [ -d site/dist ]; then
+            echo "path=site/dist" >> "$GITHUB_OUTPUT"
+          else
+            mkdir -p _site
+            cp -R docs/index.html docs/assets _site/
+            if [ -f docs/API.md ]; then cp docs/API.md _site/; fi
+            if [ -f docs/MESSAGES.md ]; then cp docs/MESSAGES.md _site/; fi
+            echo "path=_site" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
+
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
+        with:
+          path: ${{ steps.site.outputs.path }}
+
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5

@@ -1,0 +1,53 @@
+/* Nord (dark). Optional: import "@vemox/vanilla-ui/themes/nord.css", then registerTheme("nord"). */
+[data-theme="nord"] {
+  color-scheme: dark;
+  --vui-subtle-strength: 16%;
+  --vui-state-mix: white;
+
+  --vui-primary: #88c0d0;
+  --vui-primary-foreground: #242933;
+  --vui-secondary: #81a1c1;
+  --vui-secondary-foreground: #242933;
+  --vui-accent: #b48ead;
+  --vui-accent-foreground: #242933;
+  --vui-neutral: #7b88a1;
+
+  --vui-background: #2e3440;
+  --vui-foreground: #eceff4;
+  --vui-surface: #353c4a;
+  --vui-surface-muted: #323846;
+  --vui-surface-elevated: #3b4252;
+  --vui-overlay: rgb(20 24 32 / 0.7);
+
+  --vui-text-muted: #c3cad8;
+  --vui-text-subtle: #aab3c5;
+  --vui-text-inverse: #2e3440;
+  --vui-border: #4c566a;
+  --vui-border-muted: #414858;
+  --vui-border-strong: #7f8ca6;
+
+  --vui-success: #b4cd9c;
+  --vui-success-foreground: #242933;
+  --vui-warning: #ebcb8b;
+  --vui-warning-foreground: #242933;
+  --vui-danger: #ef959d;
+  --vui-danger-foreground: #242933;
+  --vui-info: #8fbcbb;
+  --vui-info-foreground: #242933;
+  --vui-rating: #ebcb8b;
+  --vui-focus-ring: #88c0d0;
+
+  --vui-shadow-color: rgb(10 12 16);
+  --vui-shadow-sm: 0 1px 2px rgb(10 12 16 / 0.4);
+  --vui-shadow-md: 0 4px 12px rgb(10 12 16 / 0.45);
+  --vui-shadow-lg: 0 4px 8px -2px rgb(10 12 16 / 0.4), 0 22px 44px -12px rgb(10 12 16 / 0.6);
+  --vui-shadow-xl: 0 8px 16px -6px rgb(10 12 16 / 0.5), 0 40px 80px -20px rgb(10 12 16 / 0.75);
+  --vui-shadow-inset: inset 0 1px 2px rgb(10 12 16 / 0.28);
+  --vui-highlight: inset 0 1px 0 rgb(255 255 255 / 0.08);
+  --vui-sheen: linear-gradient(rgb(255 255 255 / 0.05), rgb(255 255 255 / 0));
+
+  /* syntax colours tuned for this background */
+  --vui-code-comment: #aab6ca;
+  --vui-code-keyword: #d9c8ff;
+  --vui-ansi-red: #ffa3a3;
+}

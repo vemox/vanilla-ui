@@ -1,0 +1,48 @@
+/* Midnight (dark). Optional: import "@vemox/vanilla-ui/themes/midnight.css", then registerTheme("midnight"). */
+[data-theme="midnight"] {
+  color-scheme: dark;
+  --vui-subtle-strength: 20%;
+  --vui-state-mix: white;
+
+  --vui-primary: #6d95ff;
+  --vui-primary-foreground: #050a18;
+  --vui-secondary: #8794ad;
+  --vui-secondary-foreground: #050a18;
+  --vui-accent: #22d3ee;
+  --vui-accent-foreground: #04121a;
+  --vui-neutral: #6b7891;
+
+  --vui-background: #05070d;
+  --vui-foreground: #e6ecf7;
+  --vui-surface: #0c111c;
+  --vui-surface-muted: #090d16;
+  --vui-surface-elevated: #121a29;
+  --vui-overlay: rgb(0 0 0 / 0.72);
+
+  --vui-text-muted: #9eabc4;
+  --vui-text-subtle: #8794ad;
+  --vui-text-inverse: #05070d;
+  --vui-border: #1f293b;
+  --vui-border-muted: #151c2a;
+  --vui-border-strong: #53627e;
+
+  --vui-success: #34d399;
+  --vui-success-foreground: #02140d;
+  --vui-warning: #fbbf24;
+  --vui-warning-foreground: #1a1200;
+  --vui-danger: #fb7185;
+  --vui-danger-foreground: #1d050a;
+  --vui-info: #38bdf8;
+  --vui-info-foreground: #03121b;
+  --vui-rating: #fbbf24;
+  --vui-focus-ring: #8fb0ff;
+
+  --vui-shadow-color: rgb(0 0 0);
+  --vui-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --vui-shadow-md: 0 4px 12px rgb(0 0 0 / 0.45);
+  --vui-shadow-lg: 0 4px 8px -2px rgb(0 0 0 / 0.4), 0 22px 44px -12px rgb(0 0 0 / 0.6);
+  --vui-shadow-xl: 0 8px 16px -6px rgb(0 0 0 / 0.5), 0 40px 80px -20px rgb(0 0 0 / 0.75);
+  --vui-shadow-inset: inset 0 1px 2px rgb(0 0 0 / 0.28);
+  --vui-highlight: inset 0 1px 0 rgb(255 255 255 / 0.08);
+  --vui-sheen: linear-gradient(rgb(255 255 255 / 0.05), rgb(255 255 255 / 0));
+}

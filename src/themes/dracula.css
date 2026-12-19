@@ -1,0 +1,51 @@
+/* Dracula (dark). Optional: import "@vemox/vanilla-ui/themes/dracula.css", then registerTheme("dracula"). */
+[data-theme="dracula"] {
+  color-scheme: dark;
+  --vui-subtle-strength: 16%;
+  --vui-state-mix: white;
+
+  --vui-primary: #bd93f9;
+  --vui-primary-foreground: #1e1f29;
+  --vui-secondary: #8be9fd;
+  --vui-secondary-foreground: #1e1f29;
+  --vui-accent: #ff79c6;
+  --vui-accent-foreground: #1e1f29;
+  --vui-neutral: #7c80a0;
+
+  --vui-background: #282a36;
+  --vui-foreground: #f8f8f2;
+  --vui-surface: #2f3241;
+  --vui-surface-muted: #2b2d3a;
+  --vui-surface-elevated: #383a4c;
+  --vui-overlay: rgb(15 16 22 / 0.72);
+
+  --vui-text-muted: #c5c8dc;
+  --vui-text-subtle: #aeb2cc;
+  --vui-text-inverse: #282a36;
+  --vui-border: #44475a;
+  --vui-border-muted: #363948;
+  --vui-border-strong: #80849f;
+
+  --vui-success: #50fa7b;
+  --vui-success-foreground: #13261a;
+  --vui-warning: #f1fa8c;
+  --vui-warning-foreground: #26281a;
+  --vui-danger: #ff7a7a;
+  --vui-danger-foreground: #2a1010;
+  --vui-info: #8be9fd;
+  --vui-info-foreground: #14262b;
+  --vui-rating: #f1fa8c;
+  --vui-focus-ring: #ff79c6;
+
+  --vui-shadow-color: rgb(8 8 12);
+  --vui-shadow-sm: 0 1px 2px rgb(8 8 12 / 0.4);
+  --vui-shadow-md: 0 4px 12px rgb(8 8 12 / 0.45);
+  --vui-shadow-lg: 0 4px 8px -2px rgb(8 8 12 / 0.4), 0 22px 44px -12px rgb(8 8 12 / 0.6);
+  --vui-shadow-xl: 0 8px 16px -6px rgb(8 8 12 / 0.5), 0 40px 80px -20px rgb(8 8 12 / 0.75);
+  --vui-shadow-inset: inset 0 1px 2px rgb(8 8 12 / 0.28);
+  --vui-highlight: inset 0 1px 0 rgb(255 255 255 / 0.08);
+  --vui-sheen: linear-gradient(rgb(255 255 255 / 0.05), rgb(255 255 255 / 0));
+
+  /* syntax colours tuned for this background */
+  --vui-code-comment: #aebbe0;
+}

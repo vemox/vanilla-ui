@@ -1,0 +1,1629 @@
+{
+  "name": "@vemox/vanilla-ui",
+  "version": "0.1.0",
+  "description": "300 framework-free UI components for the browser: plain JavaScript functions that return real DOM elements, with themes, accessibility and zero runtime dependencies.",
+  "keywords": [
+    "ui",
+    "components",
+    "component-library",
+    "vanilla-js",
+    "web-components",
+    "design-system",
+    "accessibility",
+    "a11y",
+    "themes",
+    "dark-mode",
+    "data-table",
+    "date-picker",
+    "rich-text-editor",
+    "no-framework",
+    "zero-dependencies",
+    "tailwindcss",
+    "esm"
+  ],
+  "homepage": "https://vemox.github.io/vanilla-ui/",
+  "bugs": {
+    "url": "https://github.com/vemox/vanilla-ui/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vemox/vanilla-ui.git"
+  },
+  "license": "Apache-2.0",
+  "author": "vemox",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./styles.css": "./dist/vanilla-ui.css",
+    "./styles/base.css": "./dist/styles/base.css",
+    "./themes.css": "./dist/themes/index.css",
+    "./themes/dark.css": "./dist/themes/dark.css",
+    "./themes/dracula.css": "./dist/themes/dracula.css",
+    "./themes/light.css": "./dist/themes/light.css",
+    "./themes/midnight.css": "./dist/themes/midnight.css",
+    "./themes/nord.css": "./dist/themes/nord.css",
+    "./themes/solarized.css": "./dist/themes/solarized.css",
+    "./accordion": {
+      "types": "./dist/types/entries/accordion.d.ts",
+      "import": "./dist/entries/accordion.js"
+    },
+    "./accordion/styles.css": "./dist/css/accordion.css",
+    "./action-bar": {
+      "types": "./dist/types/entries/action-bar.d.ts",
+      "import": "./dist/entries/action-bar.js"
+    },
+    "./action-bar/styles.css": "./dist/css/action-bar.css",
+    "./activity-item": {
+      "types": "./dist/types/entries/activity-item.d.ts",
+      "import": "./dist/entries/activity-item.js"
+    },
+    "./activity-item/styles.css": "./dist/css/activity-item.css",
+    "./address-fields": {
+      "types": "./dist/types/entries/address-fields.d.ts",
+      "import": "./dist/entries/address-fields.js"
+    },
+    "./address-fields/styles.css": "./dist/css/address-fields.css",
+    "./alert": {
+      "types": "./dist/types/entries/alert.d.ts",
+      "import": "./dist/entries/alert.js"
+    },
+    "./alert/styles.css": "./dist/css/alert.css",
+    "./alert-dialog": {
+      "types": "./dist/types/entries/alert-dialog.d.ts",
+      "import": "./dist/entries/alert-dialog.js"
+    },
+    "./alert-dialog/styles.css": "./dist/css/alert-dialog.css",
+    "./anchor-links": {
+      "types": "./dist/types/entries/anchor-links.d.ts",
+      "import": "./dist/entries/anchor-links.js"
+    },
+    "./anchor-links/styles.css": "./dist/css/anchor-links.css",
+    "./animated-number": {
+      "types": "./dist/types/entries/animated-number.d.ts",
+      "import": "./dist/entries/animated-number.js"
+    },
+    "./animated-number/styles.css": "./dist/css/animated-number.css",
+    "./announcement": {
+      "types": "./dist/types/entries/announcement.d.ts",
+      "import": "./dist/entries/announcement.js"
+    },
+    "./announcement/styles.css": "./dist/css/announcement.css",
+    "./app-bar": {
+      "types": "./dist/types/entries/app-bar.d.ts",
+      "import": "./dist/entries/app-bar.js"
+    },
+    "./app-bar/styles.css": "./dist/css/app-bar.css",
+    "./app-icon": {
+      "types": "./dist/types/entries/app-icon.d.ts",
+      "import": "./dist/entries/app-icon.js"
+    },
+    "./app-icon/styles.css": "./dist/css/app-icon.css",
+    "./app-shell": {
+      "types": "./dist/types/entries/app-shell.d.ts",
+      "import": "./dist/entries/app-shell.js"
+    },
+    "./app-shell/styles.css": "./dist/css/app-shell.css",
+    "./aspect-ratio": {
+      "types": "./dist/types/entries/aspect-ratio.d.ts",
+      "import": "./dist/entries/aspect-ratio.js"
+    },
+    "./aspect-ratio/styles.css": "./dist/css/aspect-ratio.css",
+    "./assignee-picker": {
+      "types": "./dist/types/entries/assignee-picker.d.ts",
+      "import": "./dist/entries/assignee-picker.js"
+    },
+    "./assignee-picker/styles.css": "./dist/css/assignee-picker.css",
+    "./async-button": {
+      "types": "./dist/types/entries/async-button.d.ts",
+      "import": "./dist/entries/async-button.js"
+    },
+    "./async-button/styles.css": "./dist/css/async-button.css",
+    "./attachment": {
+      "types": "./dist/types/entries/attachment.d.ts",
+      "import": "./dist/entries/attachment.js"
+    },
+    "./attachment/styles.css": "./dist/css/attachment.css",
+    "./audio-player": {
+      "types": "./dist/types/entries/audio-player.d.ts",
+      "import": "./dist/entries/audio-player.js"
+    },
+    "./audio-player/styles.css": "./dist/css/audio-player.css",
+    "./avatar": {
+      "types": "./dist/types/entries/avatar.d.ts",
+      "import": "./dist/entries/avatar.js"
+    },
+    "./avatar/styles.css": "./dist/css/avatar.css",
+    "./avatar-badge": {
+      "types": "./dist/types/entries/avatar-badge.d.ts",
+      "import": "./dist/entries/avatar-badge.js"
+    },
+    "./avatar-badge/styles.css": "./dist/css/avatar-badge.css",
+    "./avatar-group": {
+      "types": "./dist/types/entries/avatar-group.d.ts",
+      "import": "./dist/entries/avatar-group.js"
+    },
+    "./avatar-group/styles.css": "./dist/css/avatar-group.css",
+    "./back-to-top": {
+      "types": "./dist/types/entries/back-to-top.d.ts",
+      "import": "./dist/entries/back-to-top.js"
+    },
+    "./back-to-top/styles.css": "./dist/css/back-to-top.css",
+    "./badge": {
+      "types": "./dist/types/entries/badge.d.ts",
+      "import": "./dist/entries/badge.js"
+    },
+    "./badge/styles.css": "./dist/css/badge.css",
+    "./banner": {
+      "types": "./dist/types/entries/banner.d.ts",
+      "import": "./dist/entries/banner.js"
+    },
+    "./banner/styles.css": "./dist/css/banner.css",
+    "./beacon": {
+      "types": "./dist/types/entries/vui-beacon.d.ts",
+      "import": "./dist/entries/vui-beacon.js"
+    },
+    "./beacon/styles.css": "./dist/css/vui-beacon.css",
+    "./bleed": {
+      "types": "./dist/types/entries/bleed.d.ts",
+      "import": "./dist/entries/bleed.js"
+    },
+    "./bleed/styles.css": "./dist/css/bleed.css",
+    "./blockquote": {
+      "types": "./dist/types/entries/blockquote.d.ts",
+      "import": "./dist/entries/blockquote.js"
+    },
+    "./blockquote/styles.css": "./dist/css/blockquote.css",
+    "./border-trace": {
+      "types": "./dist/types/entries/border-trace.d.ts",
+      "import": "./dist/entries/border-trace.js"
+    },
+    "./border-trace/styles.css": "./dist/css/border-trace.css",
+    "./bottom-navigation": {
+      "types": "./dist/types/entries/bottom-navigation.d.ts",
+      "import": "./dist/entries/bottom-navigation.js"
+    },
+    "./bottom-navigation/styles.css": "./dist/css/bottom-navigation.css",
+    "./bottom-sheet": {
+      "types": "./dist/types/entries/bottom-sheet.d.ts",
+      "import": "./dist/entries/bottom-sheet.js"
+    },
+    "./bottom-sheet/styles.css": "./dist/css/bottom-sheet.css",
+    "./breadcrumbs": {
+      "types": "./dist/types/entries/breadcrumbs.d.ts",
+      "import": "./dist/entries/breadcrumbs.js"
+    },
+    "./breadcrumbs/styles.css": "./dist/css/breadcrumbs.css",
+    "./bubble": {
+      "types": "./dist/types/entries/bubble.d.ts",
+      "import": "./dist/entries/bubble.js"
+    },
+    "./bubble/styles.css": "./dist/css/bubble.css",
+    "./button": {
+      "types": "./dist/types/entries/button.d.ts",
+      "import": "./dist/entries/button.js"
+    },
+    "./button/styles.css": "./dist/css/button.css",
+    "./button-group": {
+      "types": "./dist/types/entries/button-group.d.ts",
+      "import": "./dist/entries/button-group.js"
+    },
+    "./button-group/styles.css": "./dist/css/button-group.css",
+    "./calendar": {
+      "types": "./dist/types/entries/calendar.d.ts",
+      "import": "./dist/entries/calendar.js"
+    },
+    "./calendar/styles.css": "./dist/css/calendar.css",
+    "./card": {
+      "types": "./dist/types/entries/card.d.ts",
+      "import": "./dist/entries/card.js"
+    },
+    "./card/styles.css": "./dist/css/card.css",
+    "./card-stack": {
+      "types": "./dist/types/entries/card-stack.d.ts",
+      "import": "./dist/entries/card-stack.js"
+    },
+    "./card-stack/styles.css": "./dist/css/card-stack.css",
+    "./carousel": {
+      "types": "./dist/types/entries/carousel.d.ts",
+      "import": "./dist/entries/carousel.js"
+    },
+    "./carousel/styles.css": "./dist/css/carousel.css",
+    "./cascader": {
+      "types": "./dist/types/entries/cascader.d.ts",
+      "import": "./dist/entries/cascader.js"
+    },
+    "./cascader/styles.css": "./dist/css/cascader.css",
+    "./center": {
+      "types": "./dist/types/entries/center.d.ts",
+      "import": "./dist/entries/center.js"
+    },
+    "./center/styles.css": "./dist/css/center.css",
+    "./changelog-list": {
+      "types": "./dist/types/entries/changelog-list.d.ts",
+      "import": "./dist/entries/changelog-list.js"
+    },
+    "./changelog-list/styles.css": "./dist/css/changelog-list.css",
+    "./chat-thread": {
+      "types": "./dist/types/entries/chat-thread.d.ts",
+      "import": "./dist/entries/chat-thread.js"
+    },
+    "./chat-thread/styles.css": "./dist/css/chat-thread.css",
+    "./checkbox": {
+      "types": "./dist/types/entries/checkbox.d.ts",
+      "import": "./dist/entries/checkbox.js"
+    },
+    "./checkbox/styles.css": "./dist/css/checkbox.css",
+    "./checkbox-card": {
+      "types": "./dist/types/entries/checkbox-card.d.ts",
+      "import": "./dist/entries/checkbox-card.js"
+    },
+    "./checkbox-card/styles.css": "./dist/css/checkbox-card.css",
+    "./checkbox-group": {
+      "types": "./dist/types/entries/checkbox-group.d.ts",
+      "import": "./dist/entries/checkbox-group.js"
+    },
+    "./checkbox-group/styles.css": "./dist/css/checkbox-group.css",
+    "./chip-group": {
+      "types": "./dist/types/entries/chip-group.d.ts",
+      "import": "./dist/entries/chip-group.js"
+    },
+    "./chip-group/styles.css": "./dist/css/chip-group.css",
+    "./clock": {
+      "types": "./dist/types/entries/clock.d.ts",
+      "import": "./dist/entries/clock.js"
+    },
+    "./clock/styles.css": "./dist/css/clock.css",
+    "./coachmark": {
+      "types": "./dist/types/entries/coachmark.d.ts",
+      "import": "./dist/entries/coachmark.js"
+    },
+    "./coachmark/styles.css": "./dist/css/coachmark.css",
+    "./code-block": {
+      "types": "./dist/types/entries/code-block.d.ts",
+      "import": "./dist/entries/code-block.js"
+    },
+    "./code-block/styles.css": "./dist/css/code-block.css",
+    "./code-editor": {
+      "types": "./dist/types/entries/code-editor.d.ts",
+      "import": "./dist/entries/code-editor.js"
+    },
+    "./code-editor/styles.css": "./dist/css/code-editor.css",
+    "./collapsible": {
+      "types": "./dist/types/entries/collapsible.d.ts",
+      "import": "./dist/entries/collapsible.js"
+    },
+    "./collapsible/styles.css": "./dist/css/collapsible.css",
+    "./color-input": {
+      "types": "./dist/types/entries/color-input.d.ts",
+      "import": "./dist/entries/color-input.js"
+    },
+    "./color-input/styles.css": "./dist/css/color-input.css",
+    "./color-swatch-picker": {
+      "types": "./dist/types/entries/color-swatch-picker.d.ts",
+      "import": "./dist/entries/color-swatch-picker.js"
+    },
+    "./color-swatch-picker/styles.css": "./dist/css/color-swatch-picker.css",
+    "./column-visibility": {
+      "types": "./dist/types/entries/column-visibility.d.ts",
+      "import": "./dist/entries/column-visibility.js"
+    },
+    "./column-visibility/styles.css": "./dist/css/column-visibility.css",
+    "./combobox": {
+      "types": "./dist/types/entries/combobox.d.ts",
+      "import": "./dist/entries/combobox.js"
+    },
+    "./combobox/styles.css": "./dist/css/combobox.css",
+    "./command-palette": {
+      "types": "./dist/types/entries/command-palette.d.ts",
+      "import": "./dist/entries/command-palette.js"
+    },
+    "./command-palette/styles.css": "./dist/css/command-palette.css",
+    "./comment": {
+      "types": "./dist/types/entries/comment.d.ts",
+      "import": "./dist/entries/comment.js"
+    },
+    "./comment/styles.css": "./dist/css/comment.css",
+    "./comment-thread": {
+      "types": "./dist/types/entries/comment-thread.d.ts",
+      "import": "./dist/entries/comment-thread.js"
+    },
+    "./comment-thread/styles.css": "./dist/css/comment-thread.css",
+    "./compare-slider": {
+      "types": "./dist/types/entries/compare-slider.d.ts",
+      "import": "./dist/entries/compare-slider.js"
+    },
+    "./compare-slider/styles.css": "./dist/css/compare-slider.css",
+    "./composer": {
+      "types": "./dist/types/entries/composer.d.ts",
+      "import": "./dist/entries/composer.js"
+    },
+    "./composer/styles.css": "./dist/css/composer.css",
+    "./config": {
+      "types": "./dist/types/entries/config.d.ts",
+      "import": "./dist/entries/config.js"
+    },
+    "./config/styles.css": "./dist/css/config.css",
+    "./confirm-field": {
+      "types": "./dist/types/entries/confirm-field.d.ts",
+      "import": "./dist/entries/confirm-field.js"
+    },
+    "./confirm-field/styles.css": "./dist/css/confirm-field.css",
+    "./confirm-popover": {
+      "types": "./dist/types/entries/confirm-popover.d.ts",
+      "import": "./dist/entries/confirm-popover.js"
+    },
+    "./confirm-popover/styles.css": "./dist/css/confirm-popover.css",
+    "./consent-banner": {
+      "types": "./dist/types/entries/consent-banner.d.ts",
+      "import": "./dist/entries/consent-banner.js"
+    },
+    "./consent-banner/styles.css": "./dist/css/consent-banner.css",
+    "./container": {
+      "types": "./dist/types/entries/container.d.ts",
+      "import": "./dist/entries/container.js"
+    },
+    "./container/styles.css": "./dist/css/container.css",
+    "./context-menu": {
+      "types": "./dist/types/entries/context-menu.d.ts",
+      "import": "./dist/entries/context-menu.js"
+    },
+    "./context-menu/styles.css": "./dist/css/context-menu.css",
+    "./cookie-notice": {
+      "types": "./dist/types/entries/vui-cookie-notice.d.ts",
+      "import": "./dist/entries/vui-cookie-notice.js"
+    },
+    "./cookie-notice/styles.css": "./dist/css/vui-cookie-notice.css",
+    "./copy-button": {
+      "types": "./dist/types/entries/copy-button.d.ts",
+      "import": "./dist/entries/copy-button.js"
+    },
+    "./copy-button/styles.css": "./dist/css/copy-button.css",
+    "./countdown": {
+      "types": "./dist/types/entries/countdown.d.ts",
+      "import": "./dist/entries/countdown.js"
+    },
+    "./countdown/styles.css": "./dist/css/countdown.css",
+    "./country-select": {
+      "types": "./dist/types/entries/country-select.d.ts",
+      "import": "./dist/entries/country-select.js"
+    },
+    "./country-select/styles.css": "./dist/css/country-select.css",
+    "./coupon-input": {
+      "types": "./dist/types/entries/coupon-input.d.ts",
+      "import": "./dist/entries/coupon-input.js"
+    },
+    "./coupon-input/styles.css": "./dist/css/coupon-input.css",
+    "./cover-image": {
+      "types": "./dist/types/entries/cover-image.d.ts",
+      "import": "./dist/entries/cover-image.js"
+    },
+    "./cover-image/styles.css": "./dist/css/cover-image.css",
+    "./credit-card-input": {
+      "types": "./dist/types/entries/credit-card-input.d.ts",
+      "import": "./dist/entries/credit-card-input.js"
+    },
+    "./credit-card-input/styles.css": "./dist/css/credit-card-input.css",
+    "./currency-input": {
+      "types": "./dist/types/entries/currency-input.d.ts",
+      "import": "./dist/entries/currency-input.js"
+    },
+    "./currency-input/styles.css": "./dist/css/currency-input.css",
+    "./data-inspector": {
+      "types": "./dist/types/entries/data-inspector.d.ts",
+      "import": "./dist/entries/data-inspector.js"
+    },
+    "./data-inspector/styles.css": "./dist/css/data-inspector.css",
+    "./data-table": {
+      "types": "./dist/types/entries/data-table.d.ts",
+      "import": "./dist/entries/data-table.js"
+    },
+    "./data-table/styles.css": "./dist/css/data-table.css",
+    "./date-input": {
+      "types": "./dist/types/entries/date-input.d.ts",
+      "import": "./dist/entries/date-input.js"
+    },
+    "./date-input/styles.css": "./dist/css/date-input.css",
+    "./date-picker": {
+      "types": "./dist/types/entries/date-picker.d.ts",
+      "import": "./dist/entries/date-picker.js"
+    },
+    "./date-picker/styles.css": "./dist/css/date-picker.css",
+    "./date-range-picker": {
+      "types": "./dist/types/entries/date-range-picker.d.ts",
+      "import": "./dist/entries/date-range-picker.js"
+    },
+    "./date-range-picker/styles.css": "./dist/css/date-range-picker.css",
+    "./date-time-input": {
+      "types": "./dist/types/entries/date-time-input.d.ts",
+      "import": "./dist/entries/date-time-input.js"
+    },
+    "./date-time-input/styles.css": "./dist/css/date-time-input.css",
+    "./date-time-picker": {
+      "types": "./dist/types/entries/date-time-picker.d.ts",
+      "import": "./dist/entries/date-time-picker.js"
+    },
+    "./date-time-picker/styles.css": "./dist/css/date-time-picker.css",
+    "./density-control": {
+      "types": "./dist/types/entries/density-control.d.ts",
+      "import": "./dist/entries/density-control.js"
+    },
+    "./density-control/styles.css": "./dist/css/density-control.css",
+    "./diff-viewer": {
+      "types": "./dist/types/entries/diff-viewer.d.ts",
+      "import": "./dist/entries/diff-viewer.js"
+    },
+    "./diff-viewer/styles.css": "./dist/css/diff-viewer.css",
+    "./direction": {
+      "types": "./dist/types/entries/direction.d.ts",
+      "import": "./dist/entries/direction.js"
+    },
+    "./direction/styles.css": "./dist/css/direction.css",
+    "./display-menu": {
+      "types": "./dist/types/entries/display-menu.d.ts",
+      "import": "./dist/entries/display-menu.js"
+    },
+    "./display-menu/styles.css": "./dist/css/display-menu.css",
+    "./divider": {
+      "types": "./dist/types/entries/divider.d.ts",
+      "import": "./dist/entries/divider.js"
+    },
+    "./divider/styles.css": "./dist/css/divider.css",
+    "./dock": {
+      "types": "./dist/types/entries/dock.d.ts",
+      "import": "./dist/entries/dock.js"
+    },
+    "./dock/styles.css": "./dist/css/dock.css",
+    "./dom": {
+      "types": "./dist/types/entries/dom.d.ts",
+      "import": "./dist/entries/dom.js"
+    },
+    "./dom/styles.css": "./dist/css/dom.css",
+    "./drawer": {
+      "types": "./dist/types/entries/drawer.d.ts",
+      "import": "./dist/entries/drawer.js"
+    },
+    "./drawer/styles.css": "./dist/css/drawer.css",
+    "./drop-zone": {
+      "types": "./dist/types/entries/drop-zone.d.ts",
+      "import": "./dist/entries/drop-zone.js"
+    },
+    "./drop-zone/styles.css": "./dist/css/drop-zone.css",
+    "./dropdown-menu": {
+      "types": "./dist/types/entries/dropdown-menu.d.ts",
+      "import": "./dist/entries/dropdown-menu.js"
+    },
+    "./dropdown-menu/styles.css": "./dist/css/dropdown-menu.css",
+    "./duration-input": {
+      "types": "./dist/types/entries/duration-input.d.ts",
+      "import": "./dist/entries/duration-input.js"
+    },
+    "./duration-input/styles.css": "./dist/css/duration-input.css",
+    "./email-input": {
+      "types": "./dist/types/entries/email-input.d.ts",
+      "import": "./dist/entries/email-input.js"
+    },
+    "./email-input/styles.css": "./dist/css/email-input.css",
+    "./emoji-picker": {
+      "types": "./dist/types/entries/emoji-picker.d.ts",
+      "import": "./dist/entries/emoji-picker.js"
+    },
+    "./emoji-picker/styles.css": "./dist/css/emoji-picker.css",
+    "./empty-search": {
+      "types": "./dist/types/entries/empty-search.d.ts",
+      "import": "./dist/entries/empty-search.js"
+    },
+    "./empty-search/styles.css": "./dist/css/empty-search.css",
+    "./empty-state": {
+      "types": "./dist/types/entries/empty-state.d.ts",
+      "import": "./dist/entries/empty-state.js"
+    },
+    "./empty-state/styles.css": "./dist/css/empty-state.css",
+    "./environment-variable-editor": {
+      "types": "./dist/types/entries/environment-variable-editor.d.ts",
+      "import": "./dist/entries/environment-variable-editor.js"
+    },
+    "./environment-variable-editor/styles.css": "./dist/css/environment-variable-editor.css",
+    "./error-state": {
+      "types": "./dist/types/entries/error-state.d.ts",
+      "import": "./dist/entries/error-state.js"
+    },
+    "./error-state/styles.css": "./dist/css/error-state.css",
+    "./error-summary": {
+      "types": "./dist/types/entries/error-summary.d.ts",
+      "import": "./dist/entries/error-summary.js"
+    },
+    "./error-summary/styles.css": "./dist/css/error-summary.css",
+    "./favorite-button": {
+      "types": "./dist/types/entries/favorite-button.d.ts",
+      "import": "./dist/entries/favorite-button.js"
+    },
+    "./favorite-button/styles.css": "./dist/css/favorite-button.css",
+    "./featured-icon": {
+      "types": "./dist/types/entries/featured-icon.d.ts",
+      "import": "./dist/entries/featured-icon.js"
+    },
+    "./featured-icon/styles.css": "./dist/css/featured-icon.css",
+    "./feed": {
+      "types": "./dist/types/entries/feed.d.ts",
+      "import": "./dist/entries/feed.js"
+    },
+    "./feed/styles.css": "./dist/css/feed.css",
+    "./field": {
+      "types": "./dist/types/entries/field.d.ts",
+      "import": "./dist/entries/field.js"
+    },
+    "./field/styles.css": "./dist/css/field.css",
+    "./figure": {
+      "types": "./dist/types/entries/figure.d.ts",
+      "import": "./dist/entries/figure.js"
+    },
+    "./figure/styles.css": "./dist/css/figure.css",
+    "./file-button": {
+      "types": "./dist/types/entries/file-button.d.ts",
+      "import": "./dist/entries/file-button.js"
+    },
+    "./file-button/styles.css": "./dist/css/file-button.css",
+    "./file-input": {
+      "types": "./dist/types/entries/file-input.d.ts",
+      "import": "./dist/entries/file-input.js"
+    },
+    "./file-input/styles.css": "./dist/css/file-input.css",
+    "./file-list": {
+      "types": "./dist/types/entries/file-list.d.ts",
+      "import": "./dist/entries/file-list.js"
+    },
+    "./file-list/styles.css": "./dist/css/file-list.css",
+    "./file-preview": {
+      "types": "./dist/types/entries/file-preview.d.ts",
+      "import": "./dist/entries/file-preview.js"
+    },
+    "./file-preview/styles.css": "./dist/css/file-preview.css",
+    "./filter-bar": {
+      "types": "./dist/types/entries/filter-bar.d.ts",
+      "import": "./dist/entries/filter-bar.js"
+    },
+    "./filter-bar/styles.css": "./dist/css/filter-bar.css",
+    "./filter-builder": {
+      "types": "./dist/types/entries/filter-builder.d.ts",
+      "import": "./dist/entries/filter-builder.js"
+    },
+    "./filter-builder/styles.css": "./dist/css/filter-builder.css",
+    "./flip-card": {
+      "types": "./dist/types/entries/flip-card.d.ts",
+      "import": "./dist/entries/flip-card.js"
+    },
+    "./flip-card/styles.css": "./dist/css/flip-card.css",
+    "./footer-bar": {
+      "types": "./dist/types/entries/footer-bar.d.ts",
+      "import": "./dist/entries/footer-bar.js"
+    },
+    "./footer-bar/styles.css": "./dist/css/footer-bar.css",
+    "./forbidden-state": {
+      "types": "./dist/types/entries/forbidden-state.d.ts",
+      "import": "./dist/entries/forbidden-state.js"
+    },
+    "./forbidden-state/styles.css": "./dist/css/forbidden-state.css",
+    "./form": {
+      "types": "./dist/types/entries/form.d.ts",
+      "import": "./dist/entries/form.js"
+    },
+    "./form/styles.css": "./dist/css/form.css",
+    "./form-dialog": {
+      "types": "./dist/types/entries/form-dialog.d.ts",
+      "import": "./dist/entries/form-dialog.js"
+    },
+    "./form-dialog/styles.css": "./dist/css/form-dialog.css",
+    "./form-section": {
+      "types": "./dist/types/entries/form-section.d.ts",
+      "import": "./dist/entries/form-section.js"
+    },
+    "./form-section/styles.css": "./dist/css/form-section.css",
+    "./forms": {
+      "types": "./dist/types/entries/forms.d.ts",
+      "import": "./dist/entries/forms.js"
+    },
+    "./forms/styles.css": "./dist/css/forms.css",
+    "./fullscreen-button": {
+      "types": "./dist/types/entries/fullscreen-button.d.ts",
+      "import": "./dist/entries/fullscreen-button.js"
+    },
+    "./fullscreen-button/styles.css": "./dist/css/fullscreen-button.css",
+    "./gradient-picker": {
+      "types": "./dist/types/entries/gradient-picker.d.ts",
+      "import": "./dist/entries/gradient-picker.js"
+    },
+    "./gradient-picker/styles.css": "./dist/css/gradient-picker.css",
+    "./grid": {
+      "types": "./dist/types/entries/grid.d.ts",
+      "import": "./dist/entries/grid.js"
+    },
+    "./grid/styles.css": "./dist/css/grid.css",
+    "./heading": {
+      "types": "./dist/types/entries/heading.d.ts",
+      "import": "./dist/entries/heading.js"
+    },
+    "./heading/styles.css": "./dist/css/heading.css",
+    "./hold-button": {
+      "types": "./dist/types/entries/hold-button.d.ts",
+      "import": "./dist/entries/hold-button.js"
+    },
+    "./hold-button/styles.css": "./dist/css/hold-button.css",
+    "./hotkey": {
+      "types": "./dist/types/entries/hotkey.d.ts",
+      "import": "./dist/entries/hotkey.js"
+    },
+    "./hotkey/styles.css": "./dist/css/hotkey.css",
+    "./hotspot": {
+      "types": "./dist/types/entries/hotspot.d.ts",
+      "import": "./dist/entries/hotspot.js"
+    },
+    "./hotspot/styles.css": "./dist/css/hotspot.css",
+    "./hover-card": {
+      "types": "./dist/types/entries/hover-card.d.ts",
+      "import": "./dist/entries/hover-card.js"
+    },
+    "./hover-card/styles.css": "./dist/css/hover-card.css",
+    "./i18n": {
+      "types": "./dist/types/entries/i18n.d.ts",
+      "import": "./dist/entries/i18n.js"
+    },
+    "./i18n/styles.css": "./dist/css/i18n.css",
+    "./iban-input": {
+      "types": "./dist/types/entries/iban-input.d.ts",
+      "import": "./dist/entries/iban-input.js"
+    },
+    "./iban-input/styles.css": "./dist/css/iban-input.css",
+    "./icon-button": {
+      "types": "./dist/types/entries/icon-button.d.ts",
+      "import": "./dist/entries/icon-button.js"
+    },
+    "./icon-button/styles.css": "./dist/css/icon-button.css",
+    "./image-cropper": {
+      "types": "./dist/types/entries/image-cropper.d.ts",
+      "import": "./dist/entries/image-cropper.js"
+    },
+    "./image-cropper/styles.css": "./dist/css/image-cropper.css",
+    "./image-picker": {
+      "types": "./dist/types/entries/image-picker.d.ts",
+      "import": "./dist/entries/image-picker.js"
+    },
+    "./image-picker/styles.css": "./dist/css/image-picker.css",
+    "./inbox-row": {
+      "types": "./dist/types/entries/inbox-row.d.ts",
+      "import": "./dist/entries/inbox-row.js"
+    },
+    "./inbox-row/styles.css": "./dist/css/inbox-row.css",
+    "./infinite-scroll": {
+      "types": "./dist/types/entries/infinite-scroll.d.ts",
+      "import": "./dist/entries/infinite-scroll.js"
+    },
+    "./infinite-scroll/styles.css": "./dist/css/infinite-scroll.css",
+    "./inline-edit": {
+      "types": "./dist/types/entries/inline-edit.d.ts",
+      "import": "./dist/entries/inline-edit.js"
+    },
+    "./inline-edit/styles.css": "./dist/css/inline-edit.css",
+    "./inline-message": {
+      "types": "./dist/types/entries/inline-message.d.ts",
+      "import": "./dist/entries/inline-message.js"
+    },
+    "./inline-message/styles.css": "./dist/css/inline-message.css",
+    "./input": {
+      "types": "./dist/types/entries/input.d.ts",
+      "import": "./dist/entries/input.js"
+    },
+    "./input/styles.css": "./dist/css/input.css",
+    "./input-group": {
+      "types": "./dist/types/entries/input-group.d.ts",
+      "import": "./dist/entries/input-group.js"
+    },
+    "./input-group/styles.css": "./dist/css/input-group.css",
+    "./invite-form": {
+      "types": "./dist/types/entries/invite-form.d.ts",
+      "import": "./dist/entries/invite-form.js"
+    },
+    "./invite-form/styles.css": "./dist/css/invite-form.css",
+    "./item": {
+      "types": "./dist/types/entries/item.d.ts",
+      "import": "./dist/entries/item.js"
+    },
+    "./item/styles.css": "./dist/css/item.css",
+    "./json-viewer": {
+      "types": "./dist/types/entries/json-viewer.d.ts",
+      "import": "./dist/entries/json-viewer.js"
+    },
+    "./json-viewer/styles.css": "./dist/css/json-viewer.css",
+    "./kanban": {
+      "types": "./dist/types/entries/kanban.d.ts",
+      "import": "./dist/entries/kanban.js"
+    },
+    "./kanban/styles.css": "./dist/css/kanban.css",
+    "./kbd": {
+      "types": "./dist/types/entries/kbd.d.ts",
+      "import": "./dist/entries/kbd.js"
+    },
+    "./kbd/styles.css": "./dist/css/kbd.css",
+    "./kbd-chord": {
+      "types": "./dist/types/entries/kbd-chord.d.ts",
+      "import": "./dist/entries/kbd-chord.js"
+    },
+    "./kbd-chord/styles.css": "./dist/css/kbd-chord.css",
+    "./key-value": {
+      "types": "./dist/types/entries/key-value.d.ts",
+      "import": "./dist/entries/key-value.js"
+    },
+    "./key-value/styles.css": "./dist/css/key-value.css",
+    "./legal-links": {
+      "types": "./dist/types/entries/legal-links.d.ts",
+      "import": "./dist/entries/legal-links.js"
+    },
+    "./legal-links/styles.css": "./dist/css/legal-links.css",
+    "./lens": {
+      "types": "./dist/types/entries/lens.d.ts",
+      "import": "./dist/entries/lens.js"
+    },
+    "./lens/styles.css": "./dist/css/lens.css",
+    "./license-badge": {
+      "types": "./dist/types/entries/license-badge.d.ts",
+      "import": "./dist/entries/license-badge.js"
+    },
+    "./license-badge/styles.css": "./dist/css/license-badge.css",
+    "./lightbox-image": {
+      "types": "./dist/types/entries/lightbox-image.d.ts",
+      "import": "./dist/entries/lightbox-image.js"
+    },
+    "./lightbox-image/styles.css": "./dist/css/lightbox-image.css",
+    "./likert": {
+      "types": "./dist/types/entries/likert.d.ts",
+      "import": "./dist/entries/likert.js"
+    },
+    "./likert/styles.css": "./dist/css/likert.css",
+    "./link": {
+      "types": "./dist/types/entries/link.d.ts",
+      "import": "./dist/entries/link.js"
+    },
+    "./link/styles.css": "./dist/css/link.css",
+    "./list": {
+      "types": "./dist/types/entries/list.d.ts",
+      "import": "./dist/entries/list.js"
+    },
+    "./list/styles.css": "./dist/css/list.css",
+    "./list-box": {
+      "types": "./dist/types/entries/list-box.d.ts",
+      "import": "./dist/entries/list-box.js"
+    },
+    "./list-box/styles.css": "./dist/css/list-box.css",
+    "./live-region": {
+      "types": "./dist/types/entries/live-region.d.ts",
+      "import": "./dist/entries/live-region.js"
+    },
+    "./live-region/styles.css": "./dist/css/live-region.css",
+    "./load-more": {
+      "types": "./dist/types/entries/load-more.d.ts",
+      "import": "./dist/entries/load-more.js"
+    },
+    "./load-more/styles.css": "./dist/css/load-more.css",
+    "./loading-overlay": {
+      "types": "./dist/types/entries/loading-overlay.d.ts",
+      "import": "./dist/entries/loading-overlay.js"
+    },
+    "./loading-overlay/styles.css": "./dist/css/loading-overlay.css",
+    "./locale-select": {
+      "types": "./dist/types/entries/locale-select.d.ts",
+      "import": "./dist/entries/locale-select.js"
+    },
+    "./locale-select/styles.css": "./dist/css/locale-select.css",
+    "./log-viewer": {
+      "types": "./dist/types/entries/log-viewer.d.ts",
+      "import": "./dist/entries/log-viewer.js"
+    },
+    "./log-viewer/styles.css": "./dist/css/log-viewer.css",
+    "./maintenance-state": {
+      "types": "./dist/types/entries/maintenance-state.d.ts",
+      "import": "./dist/entries/maintenance-state.js"
+    },
+    "./maintenance-state/styles.css": "./dist/css/maintenance-state.css",
+    "./mark": {
+      "types": "./dist/types/entries/mark.d.ts",
+      "import": "./dist/entries/mark.js"
+    },
+    "./mark/styles.css": "./dist/css/mark.css",
+    "./marker": {
+      "types": "./dist/types/entries/marker.d.ts",
+      "import": "./dist/entries/marker.js"
+    },
+    "./marker/styles.css": "./dist/css/marker.css",
+    "./marquee": {
+      "types": "./dist/types/entries/marquee.d.ts",
+      "import": "./dist/entries/marquee.js"
+    },
+    "./marquee/styles.css": "./dist/css/marquee.css",
+    "./masked-input": {
+      "types": "./dist/types/entries/masked-input.d.ts",
+      "import": "./dist/entries/masked-input.js"
+    },
+    "./masked-input/styles.css": "./dist/css/masked-input.css",
+    "./masonry": {
+      "types": "./dist/types/entries/masonry.d.ts",
+      "import": "./dist/entries/masonry.js"
+    },
+    "./masonry/styles.css": "./dist/css/masonry.css",
+    "./media-edit": {
+      "types": "./dist/types/entries/media-edit.d.ts",
+      "import": "./dist/entries/media-edit.js"
+    },
+    "./media-edit/styles.css": "./dist/css/media-edit.css",
+    "./media-gallery": {
+      "types": "./dist/types/entries/media-gallery.d.ts",
+      "import": "./dist/entries/media-gallery.js"
+    },
+    "./media-gallery/styles.css": "./dist/css/media-gallery.css",
+    "./media-player": {
+      "types": "./dist/types/entries/media-player.d.ts",
+      "import": "./dist/entries/media-player.js"
+    },
+    "./media-player/styles.css": "./dist/css/media-player.css",
+    "./media-queue": {
+      "types": "./dist/types/entries/media-queue.d.ts",
+      "import": "./dist/entries/media-queue.js"
+    },
+    "./media-queue/styles.css": "./dist/css/media-queue.css",
+    "./media-timeline": {
+      "types": "./dist/types/entries/media-timeline.d.ts",
+      "import": "./dist/entries/media-timeline.js"
+    },
+    "./media-timeline/styles.css": "./dist/css/media-timeline.css",
+    "./member-row": {
+      "types": "./dist/types/entries/member-row.d.ts",
+      "import": "./dist/entries/member-row.js"
+    },
+    "./member-row/styles.css": "./dist/css/member-row.css",
+    "./mention-input": {
+      "types": "./dist/types/entries/mention-input.d.ts",
+      "import": "./dist/entries/mention-input.js"
+    },
+    "./mention-input/styles.css": "./dist/css/mention-input.css",
+    "./menubar": {
+      "types": "./dist/types/entries/menubar.d.ts",
+      "import": "./dist/entries/menubar.js"
+    },
+    "./menubar/styles.css": "./dist/css/menubar.css",
+    "./message": {
+      "types": "./dist/types/entries/message.d.ts",
+      "import": "./dist/entries/message.js"
+    },
+    "./message/styles.css": "./dist/css/message.css",
+    "./message-scroller": {
+      "types": "./dist/types/entries/message-scroller.d.ts",
+      "import": "./dist/entries/message-scroller.js"
+    },
+    "./message-scroller/styles.css": "./dist/css/message-scroller.css",
+    "./meter": {
+      "types": "./dist/types/entries/meter.d.ts",
+      "import": "./dist/entries/meter.js"
+    },
+    "./meter/styles.css": "./dist/css/meter.css",
+    "./modal": {
+      "types": "./dist/types/entries/modal.d.ts",
+      "import": "./dist/entries/modal.js"
+    },
+    "./modal/styles.css": "./dist/css/modal.css",
+    "./month-picker": {
+      "types": "./dist/types/entries/month-picker.d.ts",
+      "import": "./dist/entries/month-picker.js"
+    },
+    "./month-picker/styles.css": "./dist/css/month-picker.css",
+    "./motion": {
+      "types": "./dist/types/entries/motion.d.ts",
+      "import": "./dist/entries/motion.js"
+    },
+    "./motion/styles.css": "./dist/css/motion.css",
+    "./multi-select": {
+      "types": "./dist/types/entries/multi-select.d.ts",
+      "import": "./dist/entries/multi-select.js"
+    },
+    "./multi-select/styles.css": "./dist/css/multi-select.css",
+    "./native-select": {
+      "types": "./dist/types/entries/native-select.d.ts",
+      "import": "./dist/entries/native-select.js"
+    },
+    "./native-select/styles.css": "./dist/css/native-select.css",
+    "./navbar": {
+      "types": "./dist/types/entries/navbar.d.ts",
+      "import": "./dist/entries/navbar.js"
+    },
+    "./navbar/styles.css": "./dist/css/navbar.css",
+    "./navigation-menu": {
+      "types": "./dist/types/entries/navigation-menu.d.ts",
+      "import": "./dist/entries/navigation-menu.js"
+    },
+    "./navigation-menu/styles.css": "./dist/css/navigation-menu.css",
+    "./not-found-state": {
+      "types": "./dist/types/entries/not-found-state.d.ts",
+      "import": "./dist/entries/not-found-state.js"
+    },
+    "./not-found-state/styles.css": "./dist/css/not-found-state.css",
+    "./note": {
+      "types": "./dist/types/entries/note.d.ts",
+      "import": "./dist/entries/note.js"
+    },
+    "./note/styles.css": "./dist/css/note.css",
+    "./notification-center": {
+      "types": "./dist/types/entries/notification-center.d.ts",
+      "import": "./dist/entries/notification-center.js"
+    },
+    "./notification-center/styles.css": "./dist/css/notification-center.css",
+    "./notification-item": {
+      "types": "./dist/types/entries/notification-item.d.ts",
+      "import": "./dist/entries/notification-item.js"
+    },
+    "./notification-item/styles.css": "./dist/css/notification-item.css",
+    "./number-input": {
+      "types": "./dist/types/entries/number-input.d.ts",
+      "import": "./dist/entries/number-input.js"
+    },
+    "./number-input/styles.css": "./dist/css/number-input.css",
+    "./number-stepper": {
+      "types": "./dist/types/entries/number-stepper.d.ts",
+      "import": "./dist/entries/number-stepper.js"
+    },
+    "./number-stepper/styles.css": "./dist/css/number-stepper.css",
+    "./offline-banner": {
+      "types": "./dist/types/entries/offline-banner.d.ts",
+      "import": "./dist/entries/offline-banner.js"
+    },
+    "./offline-banner/styles.css": "./dist/css/offline-banner.css",
+    "./otp-input": {
+      "types": "./dist/types/entries/otp-input.d.ts",
+      "import": "./dist/entries/otp-input.js"
+    },
+    "./otp-input/styles.css": "./dist/css/otp-input.css",
+    "./overflow-menu": {
+      "types": "./dist/types/entries/overflow-menu.d.ts",
+      "import": "./dist/entries/overflow-menu.js"
+    },
+    "./overflow-menu/styles.css": "./dist/css/overflow-menu.css",
+    "./page-header": {
+      "types": "./dist/types/entries/page-header.d.ts",
+      "import": "./dist/entries/page-header.js"
+    },
+    "./page-header/styles.css": "./dist/css/page-header.css",
+    "./pagination": {
+      "types": "./dist/types/entries/pagination.d.ts",
+      "import": "./dist/entries/pagination.js"
+    },
+    "./pagination/styles.css": "./dist/css/pagination.css",
+    "./panel": {
+      "types": "./dist/types/entries/panel.d.ts",
+      "import": "./dist/entries/panel.js"
+    },
+    "./panel/styles.css": "./dist/css/panel.css",
+    "./password-input": {
+      "types": "./dist/types/entries/password-input.d.ts",
+      "import": "./dist/entries/password-input.js"
+    },
+    "./password-input/styles.css": "./dist/css/password-input.css",
+    "./password-strength-input": {
+      "types": "./dist/types/entries/password-strength-input.d.ts",
+      "import": "./dist/entries/password-strength-input.js"
+    },
+    "./password-strength-input/styles.css": "./dist/css/password-strength-input.css",
+    "./perspective-grid": {
+      "types": "./dist/types/entries/perspective-grid.d.ts",
+      "import": "./dist/entries/perspective-grid.js"
+    },
+    "./perspective-grid/styles.css": "./dist/css/perspective-grid.css",
+    "./phone-input": {
+      "types": "./dist/types/entries/phone-input.d.ts",
+      "import": "./dist/entries/phone-input.js"
+    },
+    "./phone-input/styles.css": "./dist/css/phone-input.css",
+    "./pivot-table": {
+      "types": "./dist/types/entries/pivot-table.d.ts",
+      "import": "./dist/entries/pivot-table.js"
+    },
+    "./pivot-table/styles.css": "./dist/css/pivot-table.css",
+    "./plan-picker": {
+      "types": "./dist/types/entries/plan-picker.d.ts",
+      "import": "./dist/entries/plan-picker.js"
+    },
+    "./plan-picker/styles.css": "./dist/css/plan-picker.css",
+    "./playback-rate": {
+      "types": "./dist/types/entries/playback-rate.d.ts",
+      "import": "./dist/entries/playback-rate.js"
+    },
+    "./playback-rate/styles.css": "./dist/css/playback-rate.css",
+    "./pointer-highlight": {
+      "types": "./dist/types/entries/pointer-highlight.d.ts",
+      "import": "./dist/entries/pointer-highlight.js"
+    },
+    "./pointer-highlight/styles.css": "./dist/css/pointer-highlight.css",
+    "./poll": {
+      "types": "./dist/types/entries/poll.d.ts",
+      "import": "./dist/entries/poll.js"
+    },
+    "./poll/styles.css": "./dist/css/poll.css",
+    "./popover": {
+      "types": "./dist/types/entries/popover.d.ts",
+      "import": "./dist/entries/popover.js"
+    },
+    "./popover/styles.css": "./dist/css/popover.css",
+    "./postal-code-input": {
+      "types": "./dist/types/entries/postal-code-input.d.ts",
+      "import": "./dist/entries/postal-code-input.js"
+    },
+    "./postal-code-input/styles.css": "./dist/css/postal-code-input.css",
+    "./presence": {
+      "types": "./dist/types/entries/presence.d.ts",
+      "import": "./dist/entries/presence.js"
+    },
+    "./presence/styles.css": "./dist/css/presence.css",
+    "./price": {
+      "types": "./dist/types/entries/price.d.ts",
+      "import": "./dist/entries/price.js"
+    },
+    "./price/styles.css": "./dist/css/price.css",
+    "./pricing-card": {
+      "types": "./dist/types/entries/pricing-card.d.ts",
+      "import": "./dist/entries/pricing-card.js"
+    },
+    "./pricing-card/styles.css": "./dist/css/pricing-card.css",
+    "./progress-bar": {
+      "types": "./dist/types/entries/progress-bar.d.ts",
+      "import": "./dist/entries/progress-bar.js"
+    },
+    "./progress-bar/styles.css": "./dist/css/progress-bar.css",
+    "./progress-ring": {
+      "types": "./dist/types/entries/progress-ring.d.ts",
+      "import": "./dist/entries/progress-ring.js"
+    },
+    "./progress-ring/styles.css": "./dist/css/progress-ring.css",
+    "./prompt-dialog": {
+      "types": "./dist/types/entries/prompt-dialog.d.ts",
+      "import": "./dist/entries/prompt-dialog.js"
+    },
+    "./prompt-dialog/styles.css": "./dist/css/prompt-dialog.css",
+    "./property-table": {
+      "types": "./dist/types/entries/property-table.d.ts",
+      "import": "./dist/entries/property-table.js"
+    },
+    "./property-table/styles.css": "./dist/css/property-table.css",
+    "./prose": {
+      "types": "./dist/types/entries/prose.d.ts",
+      "import": "./dist/entries/prose.js"
+    },
+    "./prose/styles.css": "./dist/css/prose.css",
+    "./qr-code": {
+      "types": "./dist/types/entries/qr-code.d.ts",
+      "import": "./dist/entries/qr-code.js"
+    },
+    "./qr-code/styles.css": "./dist/css/qr-code.css",
+    "./questionnaire": {
+      "types": "./dist/types/entries/questionnaire.d.ts",
+      "import": "./dist/entries/questionnaire.js"
+    },
+    "./questionnaire/styles.css": "./dist/css/questionnaire.css",
+    "./radio-cards": {
+      "types": "./dist/types/entries/radio-cards.d.ts",
+      "import": "./dist/entries/radio-cards.js"
+    },
+    "./radio-cards/styles.css": "./dist/css/radio-cards.css",
+    "./radio-group": {
+      "types": "./dist/types/entries/radio-group.d.ts",
+      "import": "./dist/entries/radio-group.js"
+    },
+    "./radio-group/styles.css": "./dist/css/radio-group.css",
+    "./range-slider": {
+      "types": "./dist/types/entries/range-slider.d.ts",
+      "import": "./dist/entries/range-slider.js"
+    },
+    "./range-slider/styles.css": "./dist/css/range-slider.css",
+    "./ranking-list": {
+      "types": "./dist/types/entries/ranking-list.d.ts",
+      "import": "./dist/entries/ranking-list.js"
+    },
+    "./ranking-list/styles.css": "./dist/css/ranking-list.css",
+    "./rating": {
+      "types": "./dist/types/entries/rating.d.ts",
+      "import": "./dist/entries/rating.js"
+    },
+    "./rating/styles.css": "./dist/css/rating.css",
+    "./reaction-bar": {
+      "types": "./dist/types/entries/reaction-bar.d.ts",
+      "import": "./dist/entries/reaction-bar.js"
+    },
+    "./reaction-bar/styles.css": "./dist/css/reaction-bar.css",
+    "./read-receipt": {
+      "types": "./dist/types/entries/read-receipt.d.ts",
+      "import": "./dist/entries/read-receipt.js"
+    },
+    "./read-receipt/styles.css": "./dist/css/read-receipt.css",
+    "./relative-time": {
+      "types": "./dist/types/entries/relative-time.d.ts",
+      "import": "./dist/entries/relative-time.js"
+    },
+    "./relative-time/styles.css": "./dist/css/relative-time.css",
+    "./resizable-panels": {
+      "types": "./dist/types/entries/resizable-panels.d.ts",
+      "import": "./dist/entries/resizable-panels.js"
+    },
+    "./resizable-panels/styles.css": "./dist/css/resizable-panels.css",
+    "./retry-action": {
+      "types": "./dist/types/entries/retry-action.d.ts",
+      "import": "./dist/entries/retry-action.js"
+    },
+    "./retry-action/styles.css": "./dist/css/retry-action.css",
+    "./reveal": {
+      "types": "./dist/types/entries/reveal.d.ts",
+      "import": "./dist/entries/reveal.js"
+    },
+    "./reveal/styles.css": "./dist/css/reveal.css",
+    "./rich-text-editor": {
+      "types": "./dist/types/entries/rich-text-editor.d.ts",
+      "import": "./dist/entries/rich-text-editor.js"
+    },
+    "./rich-text-editor/styles.css": "./dist/css/rich-text-editor.css",
+    "./save-status": {
+      "types": "./dist/types/entries/save-status.d.ts",
+      "import": "./dist/entries/save-status.js"
+    },
+    "./save-status/styles.css": "./dist/css/save-status.css",
+    "./saved-view-menu": {
+      "types": "./dist/types/entries/saved-view-menu.d.ts",
+      "import": "./dist/entries/saved-view-menu.js"
+    },
+    "./saved-view-menu/styles.css": "./dist/css/saved-view-menu.css",
+    "./scheduler": {
+      "types": "./dist/types/entries/scheduler.d.ts",
+      "import": "./dist/entries/scheduler.js"
+    },
+    "./scheduler/styles.css": "./dist/css/scheduler.css",
+    "./scroll-area": {
+      "types": "./dist/types/entries/scroll-area.d.ts",
+      "import": "./dist/entries/scroll-area.js"
+    },
+    "./scroll-area/styles.css": "./dist/css/scroll-area.css",
+    "./scroll-progress": {
+      "types": "./dist/types/entries/scroll-progress.d.ts",
+      "import": "./dist/entries/scroll-progress.js"
+    },
+    "./scroll-progress/styles.css": "./dist/css/scroll-progress.css",
+    "./scroll-rail": {
+      "types": "./dist/types/entries/scroll-rail.d.ts",
+      "import": "./dist/entries/scroll-rail.js"
+    },
+    "./scroll-rail/styles.css": "./dist/css/scroll-rail.css",
+    "./scroll-shadow": {
+      "types": "./dist/types/entries/scroll-shadow.d.ts",
+      "import": "./dist/entries/scroll-shadow.js"
+    },
+    "./scroll-shadow/styles.css": "./dist/css/scroll-shadow.css",
+    "./search-highlight": {
+      "types": "./dist/types/entries/search-highlight.d.ts",
+      "import": "./dist/entries/search-highlight.js"
+    },
+    "./search-highlight/styles.css": "./dist/css/search-highlight.css",
+    "./search-input": {
+      "types": "./dist/types/entries/search-input.d.ts",
+      "import": "./dist/entries/search-input.js"
+    },
+    "./search-input/styles.css": "./dist/css/search-input.css",
+    "./seat-counter": {
+      "types": "./dist/types/entries/seat-counter.d.ts",
+      "import": "./dist/entries/seat-counter.js"
+    },
+    "./seat-counter/styles.css": "./dist/css/seat-counter.css",
+    "./segmented-control": {
+      "types": "./dist/types/entries/segmented-control.d.ts",
+      "import": "./dist/entries/segmented-control.js"
+    },
+    "./segmented-control/styles.css": "./dist/css/segmented-control.css",
+    "./select": {
+      "types": "./dist/types/entries/select.d.ts",
+      "import": "./dist/entries/select.js"
+    },
+    "./select/styles.css": "./dist/css/select.css",
+    "./selection-bar": {
+      "types": "./dist/types/entries/selection-bar.d.ts",
+      "import": "./dist/entries/selection-bar.js"
+    },
+    "./selection-bar/styles.css": "./dist/css/selection-bar.css",
+    "./shortcut-hint": {
+      "types": "./dist/types/entries/shortcut-hint.d.ts",
+      "import": "./dist/entries/shortcut-hint.js"
+    },
+    "./shortcut-hint/styles.css": "./dist/css/shortcut-hint.css",
+    "./sidebar": {
+      "types": "./dist/types/entries/sidebar.d.ts",
+      "import": "./dist/entries/sidebar.js"
+    },
+    "./sidebar/styles.css": "./dist/css/sidebar.css",
+    "./signature-pad": {
+      "types": "./dist/types/entries/signature-pad.d.ts",
+      "import": "./dist/entries/signature-pad.js"
+    },
+    "./signature-pad/styles.css": "./dist/css/signature-pad.css",
+    "./skeleton": {
+      "types": "./dist/types/entries/skeleton.d.ts",
+      "import": "./dist/entries/skeleton.js"
+    },
+    "./skeleton/styles.css": "./dist/css/skeleton.css",
+    "./skeleton-table": {
+      "types": "./dist/types/entries/skeleton-table.d.ts",
+      "import": "./dist/entries/skeleton-table.js"
+    },
+    "./skeleton-table/styles.css": "./dist/css/skeleton-table.css",
+    "./skip-link": {
+      "types": "./dist/types/entries/skip-link.d.ts",
+      "import": "./dist/entries/skip-link.js"
+    },
+    "./skip-link/styles.css": "./dist/css/skip-link.css",
+    "./slider": {
+      "types": "./dist/types/entries/slider.d.ts",
+      "import": "./dist/entries/slider.js"
+    },
+    "./slider/styles.css": "./dist/css/slider.css",
+    "./slug-input": {
+      "types": "./dist/types/entries/slug-input.d.ts",
+      "import": "./dist/entries/slug-input.js"
+    },
+    "./slug-input/styles.css": "./dist/css/slug-input.css",
+    "./sort-menu": {
+      "types": "./dist/types/entries/sort-menu.d.ts",
+      "import": "./dist/entries/sort-menu.js"
+    },
+    "./sort-menu/styles.css": "./dist/css/sort-menu.css",
+    "./sortable-list": {
+      "types": "./dist/types/entries/sortable-list.d.ts",
+      "import": "./dist/entries/sortable-list.js"
+    },
+    "./sortable-list/styles.css": "./dist/css/sortable-list.css",
+    "./spacer": {
+      "types": "./dist/types/entries/spacer.d.ts",
+      "import": "./dist/entries/spacer.js"
+    },
+    "./spacer/styles.css": "./dist/css/spacer.css",
+    "./speed-dial": {
+      "types": "./dist/types/entries/speed-dial.d.ts",
+      "import": "./dist/entries/speed-dial.js"
+    },
+    "./speed-dial/styles.css": "./dist/css/speed-dial.css",
+    "./spinner": {
+      "types": "./dist/types/entries/spinner.d.ts",
+      "import": "./dist/entries/spinner.js"
+    },
+    "./spinner/styles.css": "./dist/css/spinner.css",
+    "./split-button": {
+      "types": "./dist/types/entries/split-button.d.ts",
+      "import": "./dist/entries/split-button.js"
+    },
+    "./split-button/styles.css": "./dist/css/split-button.css",
+    "./split-pane": {
+      "types": "./dist/types/entries/split-pane.d.ts",
+      "import": "./dist/entries/split-pane.js"
+    },
+    "./split-pane/styles.css": "./dist/css/split-pane.css",
+    "./spotlight-card": {
+      "types": "./dist/types/entries/spotlight-card.d.ts",
+      "import": "./dist/entries/spotlight-card.js"
+    },
+    "./spotlight-card/styles.css": "./dist/css/spotlight-card.css",
+    "./stack": {
+      "types": "./dist/types/entries/stack.d.ts",
+      "import": "./dist/entries/stack.js"
+    },
+    "./stack/styles.css": "./dist/css/stack.css",
+    "./stat": {
+      "types": "./dist/types/entries/stat.d.ts",
+      "import": "./dist/entries/stat.js"
+    },
+    "./stat/styles.css": "./dist/css/stat.css",
+    "./status-indicator": {
+      "types": "./dist/types/entries/status-indicator.d.ts",
+      "import": "./dist/entries/status-indicator.js"
+    },
+    "./status-indicator/styles.css": "./dist/css/status-indicator.css",
+    "./stepper": {
+      "types": "./dist/types/entries/stepper.d.ts",
+      "import": "./dist/entries/stepper.js"
+    },
+    "./stepper/styles.css": "./dist/css/stepper.css",
+    "./sticky": {
+      "types": "./dist/types/entries/sticky.d.ts",
+      "import": "./dist/entries/sticky.js"
+    },
+    "./sticky/styles.css": "./dist/css/sticky.css",
+    "./stopwatch": {
+      "types": "./dist/types/entries/stopwatch.d.ts",
+      "import": "./dist/entries/stopwatch.js"
+    },
+    "./stopwatch/styles.css": "./dist/css/stopwatch.css",
+    "./success-check": {
+      "types": "./dist/types/entries/success-check.d.ts",
+      "import": "./dist/entries/success-check.js"
+    },
+    "./success-check/styles.css": "./dist/css/success-check.css",
+    "./success-state": {
+      "types": "./dist/types/entries/success-state.d.ts",
+      "import": "./dist/entries/success-state.js"
+    },
+    "./success-state/styles.css": "./dist/css/success-state.css",
+    "./switch": {
+      "types": "./dist/types/entries/switch.d.ts",
+      "import": "./dist/entries/switch.js"
+    },
+    "./switch/styles.css": "./dist/css/switch.css",
+    "./switch-group": {
+      "types": "./dist/types/entries/switch-group.d.ts",
+      "import": "./dist/entries/switch-group.js"
+    },
+    "./switch-group/styles.css": "./dist/css/switch-group.css",
+    "./table": {
+      "types": "./dist/types/entries/table.d.ts",
+      "import": "./dist/entries/table.js"
+    },
+    "./table/styles.css": "./dist/css/table.css",
+    "./table-of-contents": {
+      "types": "./dist/types/entries/table-of-contents.d.ts",
+      "import": "./dist/entries/table-of-contents.js"
+    },
+    "./table-of-contents/styles.css": "./dist/css/table-of-contents.css",
+    "./tabs": {
+      "types": "./dist/types/entries/tabs.d.ts",
+      "import": "./dist/entries/tabs.js"
+    },
+    "./tabs/styles.css": "./dist/css/tabs.css",
+    "./tag": {
+      "types": "./dist/types/entries/tag.d.ts",
+      "import": "./dist/entries/tag.js"
+    },
+    "./tag/styles.css": "./dist/css/tag.css",
+    "./tag-input": {
+      "types": "./dist/types/entries/tag-input.d.ts",
+      "import": "./dist/entries/tag-input.js"
+    },
+    "./tag-input/styles.css": "./dist/css/tag-input.css",
+    "./tel-input": {
+      "types": "./dist/types/entries/tel-input.d.ts",
+      "import": "./dist/entries/tel-input.js"
+    },
+    "./tel-input/styles.css": "./dist/css/tel-input.css",
+    "./terminal": {
+      "types": "./dist/types/entries/terminal.d.ts",
+      "import": "./dist/entries/terminal.js"
+    },
+    "./terminal/styles.css": "./dist/css/terminal.css",
+    "./text": {
+      "types": "./dist/types/entries/text.d.ts",
+      "import": "./dist/entries/text.js"
+    },
+    "./text/styles.css": "./dist/css/text.css",
+    "./text-swap": {
+      "types": "./dist/types/entries/text-swap.d.ts",
+      "import": "./dist/entries/text-swap.js"
+    },
+    "./text-swap/styles.css": "./dist/css/text-swap.css",
+    "./textarea": {
+      "types": "./dist/types/entries/textarea.d.ts",
+      "import": "./dist/entries/textarea.js"
+    },
+    "./textarea/styles.css": "./dist/css/textarea.css",
+    "./theme": {
+      "types": "./dist/types/entries/theme.d.ts",
+      "import": "./dist/entries/theme.js"
+    },
+    "./theme/styles.css": "./dist/css/theme.css",
+    "./theme-switcher": {
+      "types": "./dist/types/entries/theme-switcher.d.ts",
+      "import": "./dist/entries/theme-switcher.js"
+    },
+    "./theme-switcher/styles.css": "./dist/css/theme-switcher.css",
+    "./theme-toggle": {
+      "types": "./dist/types/entries/theme-toggle.d.ts",
+      "import": "./dist/entries/theme-toggle.js"
+    },
+    "./theme-toggle/styles.css": "./dist/css/theme-toggle.css",
+    "./time-input": {
+      "types": "./dist/types/entries/time-input.d.ts",
+      "import": "./dist/entries/time-input.js"
+    },
+    "./time-input/styles.css": "./dist/css/time-input.css",
+    "./time-picker": {
+      "types": "./dist/types/entries/time-picker.d.ts",
+      "import": "./dist/entries/time-picker.js"
+    },
+    "./time-picker/styles.css": "./dist/css/time-picker.css",
+    "./timeline": {
+      "types": "./dist/types/entries/timeline.d.ts",
+      "import": "./dist/entries/timeline.js"
+    },
+    "./timeline/styles.css": "./dist/css/timeline.css",
+    "./timezone-select": {
+      "types": "./dist/types/entries/timezone-select.d.ts",
+      "import": "./dist/entries/timezone-select.js"
+    },
+    "./timezone-select/styles.css": "./dist/css/timezone-select.css",
+    "./toaster": {
+      "types": "./dist/types/entries/toaster.d.ts",
+      "import": "./dist/entries/toaster.js"
+    },
+    "./toaster/styles.css": "./dist/css/toaster.css",
+    "./toggle-button": {
+      "types": "./dist/types/entries/toggle-button.d.ts",
+      "import": "./dist/entries/toggle-button.js"
+    },
+    "./toggle-button/styles.css": "./dist/css/toggle-button.css",
+    "./toggle-group": {
+      "types": "./dist/types/entries/toggle-group.d.ts",
+      "import": "./dist/entries/toggle-group.js"
+    },
+    "./toggle-group/styles.css": "./dist/css/toggle-group.css",
+    "./toolbar": {
+      "types": "./dist/types/entries/toolbar.d.ts",
+      "import": "./dist/entries/toolbar.js"
+    },
+    "./toolbar/styles.css": "./dist/css/toolbar.css",
+    "./tooltip": {
+      "types": "./dist/types/entries/tooltip.d.ts",
+      "import": "./dist/entries/tooltip.js"
+    },
+    "./tooltip/styles.css": "./dist/css/tooltip.css",
+    "./tour": {
+      "types": "./dist/types/entries/tour.d.ts",
+      "import": "./dist/entries/tour.js"
+    },
+    "./tour/styles.css": "./dist/css/tour.css",
+    "./trace": {
+      "types": "./dist/types/entries/trace.d.ts",
+      "import": "./dist/entries/trace.js"
+    },
+    "./trace/styles.css": "./dist/css/trace.css",
+    "./transfer-list": {
+      "types": "./dist/types/entries/transfer-list.d.ts",
+      "import": "./dist/entries/transfer-list.js"
+    },
+    "./transfer-list/styles.css": "./dist/css/transfer-list.css",
+    "./tree-select": {
+      "types": "./dist/types/entries/tree-select.d.ts",
+      "import": "./dist/entries/tree-select.js"
+    },
+    "./tree-select/styles.css": "./dist/css/tree-select.css",
+    "./tree-table": {
+      "types": "./dist/types/entries/tree-table.d.ts",
+      "import": "./dist/entries/tree-table.js"
+    },
+    "./tree-table/styles.css": "./dist/css/tree-table.css",
+    "./tree-view": {
+      "types": "./dist/types/entries/tree-view.d.ts",
+      "import": "./dist/entries/tree-view.js"
+    },
+    "./tree-view/styles.css": "./dist/css/tree-view.css",
+    "./truncate": {
+      "types": "./dist/types/entries/truncate.d.ts",
+      "import": "./dist/entries/truncate.js"
+    },
+    "./truncate/styles.css": "./dist/css/truncate.css",
+    "./typing-indicator": {
+      "types": "./dist/types/entries/typing-indicator.d.ts",
+      "import": "./dist/entries/typing-indicator.js"
+    },
+    "./typing-indicator/styles.css": "./dist/css/typing-indicator.css",
+    "./unsaved-guard": {
+      "types": "./dist/types/entries/unsaved-guard.d.ts",
+      "import": "./dist/entries/unsaved-guard.js"
+    },
+    "./unsaved-guard/styles.css": "./dist/css/unsaved-guard.css",
+    "./uploader": {
+      "types": "./dist/types/entries/uploader.d.ts",
+      "import": "./dist/entries/uploader.js"
+    },
+    "./uploader/styles.css": "./dist/css/uploader.css",
+    "./url-input": {
+      "types": "./dist/types/entries/url-input.d.ts",
+      "import": "./dist/entries/url-input.js"
+    },
+    "./url-input/styles.css": "./dist/css/url-input.css",
+    "./usage-bar": {
+      "types": "./dist/types/entries/usage-bar.d.ts",
+      "import": "./dist/entries/usage-bar.js"
+    },
+    "./usage-bar/styles.css": "./dist/css/usage-bar.css",
+    "./user-card": {
+      "types": "./dist/types/entries/user-card.d.ts",
+      "import": "./dist/entries/user-card.js"
+    },
+    "./user-card/styles.css": "./dist/css/user-card.css",
+    "./username-input": {
+      "types": "./dist/types/entries/username-input.d.ts",
+      "import": "./dist/entries/username-input.js"
+    },
+    "./username-input/styles.css": "./dist/css/username-input.css",
+    "./version-badge": {
+      "types": "./dist/types/entries/version-badge.d.ts",
+      "import": "./dist/entries/version-badge.js"
+    },
+    "./version-badge/styles.css": "./dist/css/version-badge.css",
+    "./video-player": {
+      "types": "./dist/types/entries/video-player.d.ts",
+      "import": "./dist/entries/video-player.js"
+    },
+    "./video-player/styles.css": "./dist/css/video-player.css",
+    "./view-switcher": {
+      "types": "./dist/types/entries/view-switcher.d.ts",
+      "import": "./dist/entries/view-switcher.js"
+    },
+    "./view-switcher/styles.css": "./dist/css/view-switcher.css",
+    "./virtual-list": {
+      "types": "./dist/types/entries/virtual-list.d.ts",
+      "import": "./dist/entries/virtual-list.js"
+    },
+    "./virtual-list/styles.css": "./dist/css/virtual-list.css",
+    "./visually-hidden": {
+      "types": "./dist/types/entries/visually-hidden.d.ts",
+      "import": "./dist/entries/visually-hidden.js"
+    },
+    "./visually-hidden/styles.css": "./dist/css/visually-hidden.css",
+    "./volume-control": {
+      "types": "./dist/types/entries/volume-control.d.ts",
+      "import": "./dist/entries/volume-control.js"
+    },
+    "./volume-control/styles.css": "./dist/css/volume-control.css",
+    "./wizard": {
+      "types": "./dist/types/entries/wizard.d.ts",
+      "import": "./dist/entries/wizard.js"
+    },
+    "./wizard/styles.css": "./dist/css/wizard.css",
+    "./wrap": {
+      "types": "./dist/types/entries/wrap.d.ts",
+      "import": "./dist/entries/wrap.js"
+    },
+    "./wrap/styles.css": "./dist/css/wrap.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "!dist/type-check",
+    "CHANGELOG.md"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "node scripts/entries.mjs && vite build && tsc -p tsconfig.types.json && node scripts/strip-style-import.mjs && node scripts/split-css.mjs",
+    "types:check": "tsc -p tsconfig.types.json && node scripts/strip-style-import.mjs && node scripts/check-types.mjs",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "npm run build && npm run build:site && vitest run -c vitest.e2e.config.js",
+    "lint": "eslint .",
+    "docs": "node scripts/api-docs.mjs && node scripts/messages.mjs && npm run build:site",
+    "entries": "node scripts/entries.mjs",
+    "test:package": "npm run build && node scripts/check-package.mjs",
+    "build:site": "vite build --mode site && node scripts/site-html.mjs",
+    "jsr": "node scripts/jsr.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@tailwindcss/vite": "^4.3.4",
+    "axe-core": "^4.14.1",
+    "eslint": "^10.14.0",
+    "globals": "^17.14.0",
+    "jsdom": "^30.1.3",
+    "playwright-core": "^1.64.1",
+    "tailwindcss": "^4.3.4",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.0"
+  }
+}

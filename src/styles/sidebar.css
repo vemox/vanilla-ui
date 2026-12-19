@@ -1,0 +1,69 @@
+/* Sidebar: nested navigation, icon rail, fly-out menus and the off-canvas drawer. */
+@layer components.sidebar {
+  .vui-sidebar { --vui-sidebar-width: 16rem; --vui-sidebar-rail: 4rem; display: flex; flex-direction: column; box-sizing: border-box; width: var(--vui-sidebar-width); max-width: 100%; min-height: 0; overflow: hidden; border: 1px solid var(--vui-border); border-radius: var(--vui-radius-xl); background: var(--vui-surface); font-size: var(--vui-text-sm); color: var(--vui-text); transition: width var(--vui-duration-slow) var(--vui-ease-out); }
+  .vui-sidebar[data-collapsed="true"] { width: var(--vui-sidebar-rail); }
+  .vui-sidebar[data-mobile] { display: none; }
+  .vui-sidebar__panel { display: flex; min-height: 0; flex: 1; flex-direction: column; }
+  .vui-sidebar__header { display: flex; align-items: center; gap: 0.25rem; padding: 0.5rem; }
+  .vui-sidebar__brand { min-width: 0; flex: 1; overflow: hidden; white-space: nowrap; padding-inline: 0.25rem; font-weight: var(--vui-weight-semibold); }
+  .vui-sidebar__footer { border-top: 1px solid var(--vui-border); padding: 0.625rem 1rem; color: var(--vui-text-muted); font-size: var(--vui-text-xs); }
+  .vui-sidebar__scroll { min-height: 0; flex: 1; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: 0 0.5rem 0.5rem; scrollbar-width: thin; }
+  .vui-sidebar__list { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+  .vui-sidebar__list--nested { margin-inline-start: 1.25rem; border-inline-start: 1px solid var(--vui-border); padding-inline-start: 0.375rem; padding-block: 2px; }
+
+  [data-vui] .vui-sidebar__item { position: relative; display: flex; box-sizing: border-box; width: 100%; min-height: 2.5rem; align-items: center; gap: 0.625rem; margin: 0; border: 0; border-radius: var(--vui-radius-md); background: transparent; padding: 0.25rem 0.625rem; color: var(--vui-text-muted); font: inherit; text-align: start; text-decoration: none; cursor: pointer; transition: background-color var(--vui-duration-fast) var(--vui-ease), color var(--vui-duration-fast) var(--vui-ease); }
+  [data-vui] .vui-sidebar__item:hover { background: var(--vui-surface-hover); color: var(--vui-text); }
+  [data-vui] .vui-sidebar__item:focus-visible { outline: 2px solid var(--vui-focus-ring); outline-offset: -2px; }
+  [data-vui] .vui-sidebar__item[data-active-parent] { color: var(--vui-text); }
+  [data-vui] .vui-sidebar__item[aria-current="page"] { background: var(--vui-primary-subtle); color: var(--vui-text); font-weight: var(--vui-weight-semibold); }
+  [data-vui] .vui-sidebar__item::before { content: ""; position: absolute; inset-inline-start: 0; top: 0.5rem; bottom: 0.5rem; width: 3px; border-radius: 9999px; background: var(--vui-primary); opacity: 0; scale: 1 0.2; transition: opacity var(--vui-duration-base) var(--vui-ease), scale var(--vui-duration-spring) var(--vui-ease-spring); }
+  [data-vui] .vui-sidebar__item[aria-current="page"]::before { opacity: 1; scale: 1; }
+  [data-vui] .vui-sidebar__item:is(:disabled, [aria-disabled="true"]) { cursor: not-allowed; opacity: 0.5; background: transparent; }
+
+  .vui-sidebar__icon { display: inline-flex; width: 1.5rem; flex: none; justify-content: center; font-size: 1rem; }
+  .vui-sidebar__text { display: flex; min-width: 0; flex: 1; flex-direction: column; }
+  .vui-sidebar__label, .vui-sidebar__desc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .vui-sidebar__desc { font-size: var(--vui-text-xs); font-weight: var(--vui-weight-normal); color: var(--vui-text-muted); }
+  .vui-sidebar__badge { flex: none; border: 1px solid var(--vui-border); border-radius: 9999px; background: var(--vui-background); padding: 0 0.4375rem; font-size: var(--vui-text-xs); font-variant-numeric: tabular-nums; line-height: 1.5; }
+  .vui-sidebar__status { width: 0.5rem; height: 0.5rem; flex: none; border-radius: 9999px; background: var(--vui-info); }
+  .vui-sidebar__status[data-status="success"] { background: var(--vui-success); }
+  .vui-sidebar__status[data-status="warning"] { background: var(--vui-warning); }
+  .vui-sidebar__status[data-status="error"] { background: var(--vui-danger); }
+  .vui-sidebar__chevron { display: inline-flex; flex: none; transition: rotate var(--vui-duration-slow) var(--vui-ease-out); }
+  [aria-expanded="true"] > .vui-sidebar__chevron { rotate: 90deg; }
+
+  /* Height animates through a grid track, so nothing has to be measured; closed regions are inert. */
+  .vui-sidebar__region { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows var(--vui-duration-slow) var(--vui-ease-out), opacity var(--vui-duration-base) var(--vui-ease), visibility var(--vui-duration-slow); }
+  [aria-expanded="true"] + .vui-sidebar__region { grid-template-rows: 1fr; opacity: 1; visibility: visible; }
+  .vui-sidebar__clip { min-height: 0; overflow: hidden; }
+  .vui-sidebar[data-stagger] .vui-sidebar__list--nested > li { opacity: 0; translate: 0 -0.25rem; transition: opacity var(--vui-duration-base) var(--vui-ease), translate var(--vui-duration-slow) var(--vui-ease-out); }
+  .vui-sidebar[data-stagger] [aria-expanded="true"] + .vui-sidebar__region > .vui-sidebar__clip > .vui-sidebar__list > li { opacity: 1; translate: 0; transition-delay: calc(var(--vui-stagger, 0) * 30ms); }
+
+  .vui-sidebar__separator { margin: 0.375rem 0.25rem; border-top: 1px solid var(--vui-border); }
+  .vui-sidebar__heading { overflow: hidden; white-space: nowrap; padding: 0.75rem 0.625rem 0.25rem; color: var(--vui-text-muted); font-size: var(--vui-text-xs); font-weight: var(--vui-weight-semibold); letter-spacing: 0.04em; text-transform: uppercase; }
+  .vui-sidebar__custom { padding: 0.25rem; }
+
+  [data-vui] button.vui-sidebar__toggle, button.vui-sidebar-trigger { display: inline-flex; min-width: 2.5rem; min-height: 2.5rem; flex: none; align-items: center; justify-content: center; border: 0; border-radius: var(--vui-radius-md); background: transparent; color: inherit; font-size: 1.125rem; cursor: pointer; }
+  [data-vui] button.vui-sidebar__toggle:hover, button.vui-sidebar-trigger:hover { background: var(--vui-surface-hover); }
+  [data-vui] button.vui-sidebar__toggle:focus-visible, button.vui-sidebar-trigger:focus-visible { outline: 2px solid var(--vui-focus-ring); outline-offset: -2px; }
+  [data-vui] button.vui-sidebar__pin[aria-pressed="true"] { color: var(--vui-primary); }
+
+  /* rail: keep the names for assistive technology, show only icons */
+  .vui-sidebar[data-collapsed="true"] :is(.vui-sidebar__text, .vui-sidebar__badge, .vui-sidebar__chevron, .vui-sidebar__heading) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .vui-sidebar[data-collapsed="true"] :is(.vui-sidebar__brand, .vui-sidebar__region, .vui-sidebar__custom, .vui-sidebar__pin) { display: none; }
+  .vui-sidebar[data-collapsed="true"] .vui-sidebar__header { justify-content: center; }
+  .vui-sidebar[data-collapsed="true"] .vui-sidebar__footer { overflow: hidden; }
+  [data-vui].vui-sidebar[data-collapsed="true"] .vui-sidebar__item { justify-content: center; padding-inline: 0; }
+  [data-vui].vui-sidebar[data-collapsed="true"] .vui-sidebar__status { position: absolute; top: 0.375rem; inset-inline-end: 0.375rem; }
+
+  .vui-sidebar-flyout { box-sizing: border-box; z-index: var(--vui-z-dropdown); width: 15rem; overflow: auto; border: 1px solid var(--vui-border); border-radius: var(--vui-radius-lg); background: var(--vui-surface-elevated); box-shadow: var(--vui-shadow-lg); padding: 0.375rem; color: var(--vui-text); font-family: var(--vui-font-sans); font-size: var(--vui-text-sm); opacity: 1; translate: 0; transition: opacity var(--vui-duration-base) var(--vui-ease), translate var(--vui-duration-base) var(--vui-ease-out); }
+  @starting-style { .vui-sidebar-flyout { opacity: 0; translate: -0.375rem 0; } }
+  .vui-sidebar-flyout__title { margin: 0; padding: 0.25rem 0.625rem 0.375rem; color: var(--vui-text-muted); font-size: var(--vui-text-xs); font-weight: var(--vui-weight-semibold); }
+  [data-vui] .vui-sidebar-flyout__title + ul { margin: 0; }
+  .vui-sidebar__tip { pointer-events: none; }
+
+  .vui-sidebar-drawer .vui-dialog__body { display: flex; min-height: 0; flex: 1; flex-direction: column; padding: 0; }
+  [data-vui] .vui-sidebar-drawer button.vui-sidebar__toggle { display: none; }
+  .vui-sidebar-drawer .vui-dialog__header { justify-content: flex-end; padding: 0.375rem 0.5rem 0; }
+  .vui-drawer.vui-sidebar-drawer { width: min(20rem, 85vw); max-width: none; }
+}

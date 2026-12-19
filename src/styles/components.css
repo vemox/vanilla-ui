@@ -1,0 +1,164 @@
+/* Component classes for the newer components. Imported by index.css; layer order: theme, base, components, utilities. */
+@layer components.components {
+  /* shared control shell, popup, option, chip */
+  .vui-control { @apply ui:relative ui:flex ui:w-full ui:min-h-10 ui:items-center ui:rounded-md ui:border ui:border-solid ui:border-line-strong ui:bg-bg ui:text-sm ui:text-fg; box-shadow: var(--vui-shadow-inset); }
+  /* one ring (border + soft shadow on the field's radius), danger when invalid; no outline on top of it */
+  .vui-control:focus-within, [data-vui] input.vui-control:focus, input.vui-control:focus { border-color: var(--vui-focus-ring); box-shadow: 0 0 0 3px color-mix(in oklab, var(--vui-focus-ring) 24%, transparent); outline: none; }
+  :is(.vui-control[data-invalid="true"], .vui-control:has([aria-invalid="true"])):focus-within, input.vui-control[aria-invalid="true"]:focus { border-color: var(--vui-danger); box-shadow: 0 0 0 3px color-mix(in oklab, var(--vui-danger) 24%, transparent); }
+  [data-vui] input.vui-control, input.vui-control { @apply ui:border ui:border-solid ui:border-line-strong ui:bg-bg ui:px-3 ui:py-2 ui:aria-[invalid=true]:border-danger ui:disabled:opacity-60; }
+  .vui-control__chevron { @apply ui:pointer-events-none ui:absolute ui:right-3 ui:inline-flex ui:text-muted; }
+  .vui-combobox { @apply ui:flex-wrap ui:gap-1.5 ui:py-1 ui:ps-2 ui:pe-8; }
+  [data-vui] input.vui-combobox__input { @apply ui:min-w-24 ui:flex-1 ui:border-0 ui:bg-transparent ui:px-1 ui:py-1 ui:outline-none; }
+  .vui-popup { @apply ui:flex ui:flex-col ui:overflow-hidden ui:rounded-lg ui:border ui:border-solid ui:border-line ui:bg-surface-raised ui:font-sans ui:text-sm ui:text-fg; box-sizing: border-box; z-index: var(--vui-z-dropdown); box-shadow: var(--vui-highlight), var(--vui-shadow-lg); }
+  .vui-popup.vui-popover { @apply ui:block; overflow: auto; }
+  .vui-popup.vui-popover[hidden] { display: none; }
+  ul.vui-popup.vui-listbox, .vui-popup .vui-listbox { @apply ui:p-1; }
+  .vui-listbox { @apply ui:m-0 ui:min-h-0 ui:list-none ui:overflow-auto ui:p-0; }
+  /* a pop-up that scrolls keeps the wheel: at its end the page underneath does not start scrolling (applies only to elements that scroll) */
+  .vui-popup, .vui-popup :where(*), .vui-listbox, .vui-sidebar-flyout { overscroll-behavior: contain; }
+  .vui-listbox__status { @apply ui:m-0 ui:px-3 ui:py-2 ui:text-muted; }
+  .vui-option { @apply ui:flex ui:shrink-0 ui:cursor-pointer ui:items-center ui:justify-between ui:gap-3 ui:rounded-md ui:px-3 ui:py-2 ui:data-[active=true]:bg-primary-subtle ui:aria-disabled:cursor-not-allowed ui:aria-disabled:opacity-50; transition: background-color var(--vui-duration-fast) var(--vui-ease); }
+  .vui-option__check { @apply ui:invisible ui:text-primary; }
+  .vui-option[aria-selected="true"] .vui-option__check { @apply ui:visible; }
+  .vui-chips { @apply ui:contents ui:list-none; }
+  .vui-chip { @apply ui:inline-flex ui:max-w-full ui:items-center ui:gap-1 ui:rounded-full ui:bg-primary-subtle ui:py-0.5 ui:ps-2.5 ui:pe-1 ui:text-sm ui:text-fg; }
+  .vui-chip { min-height: 1.75rem; }
+  .vui-chip:not(:has(button)) { @apply ui:pe-1.5; }
+  .vui-chip__label { @apply ui:truncate ui:pe-1; }
+  [data-vui] button.vui-chip__remove, button.vui-chip__remove { @apply ui:inline-flex ui:size-6 ui:shrink-0 ui:cursor-pointer ui:items-center ui:justify-center ui:rounded-full ui:border-0 ui:bg-transparent ui:p-0 ui:text-xs ui:text-fg ui:hover:bg-surface-hover ui:focus-visible:outline-2 ui:focus-visible:outline-ring; }
+
+  .vui-otp { @apply ui:m-0 ui:flex ui:min-w-0 ui:flex-col ui:gap-1.5 ui:border-0 ui:p-0; }
+  .vui-otp__label { @apply ui:mb-1.5 ui:p-0 ui:text-sm ui:font-medium; }
+  .vui-otp__row { @apply ui:flex ui:gap-2; }
+  [data-vui] input.vui-otp__box { @apply ui:h-12 ui:w-full ui:max-w-11 ui:rounded-md ui:border ui:border-solid ui:border-line-strong ui:bg-bg ui:p-0 ui:text-center ui:text-lg ui:tabular-nums ui:focus-visible:outline-2 ui:focus-visible:outline-offset-2 ui:focus-visible:outline-ring; }
+
+  .vui-inline { @apply ui:flex ui:flex-col ui:gap-1; }
+  [data-vui] button.vui-inline__view { @apply ui:inline-flex ui:min-h-10 ui:cursor-pointer ui:items-center ui:gap-2 ui:self-start ui:rounded-md ui:px-2 ui:text-left ui:hover:bg-surface-hover ui:focus-visible:outline-2 ui:focus-visible:outline-ring; }
+  .vui-inline__text--empty, .vui-inline__icon { @apply ui:text-muted; }
+  .vui-inline__editor { @apply ui:m-0 ui:flex ui:flex-wrap ui:items-center ui:gap-2; }
+  [data-vui] input.vui-inline__input { @apply ui:w-auto ui:min-w-0 ui:flex-1; }
+
+  /* navigation */
+  .vui-breadcrumbs__list { @apply ui:flex ui:list-none ui:flex-wrap ui:items-center ui:p-0 ui:text-sm; }
+  .vui-breadcrumbs__list li { @apply ui:flex ui:items-center; }
+  .vui-breadcrumbs__list li + li::before { content: "/" / ""; @apply ui:px-2 ui:text-muted; }
+  .vui-breadcrumbs__list :is(a, span, button) { @apply ui:inline-flex ui:min-h-8 ui:items-center ui:rounded-sm ui:px-1 ui:focus-visible:outline-2 ui:focus-visible:outline-ring; }
+  .vui-breadcrumbs__list a { @apply ui:text-muted ui:underline; }
+  .vui-breadcrumbs__list [aria-current] { @apply ui:font-medium; }
+  [data-vui] button.vui-breadcrumbs__more { @apply ui:cursor-pointer; }
+
+  .vui-navmenu__list { @apply ui:flex ui:list-none ui:flex-wrap ui:gap-1 ui:p-0; }
+  .vui-navmenu__group { @apply ui:relative; }
+  [data-vui] .vui-navmenu__link { @apply ui:flex ui:min-h-10 ui:w-full ui:cursor-pointer ui:items-center ui:gap-1 ui:whitespace-nowrap ui:rounded-md ui:px-3 ui:text-sm ui:font-medium ui:text-fg ui:no-underline ui:hover:bg-surface-hover ui:focus-visible:outline-2 ui:focus-visible:outline-ring ui:aria-[current=page]:bg-primary-subtle; }
+  .vui-navmenu__panel { @apply ui:fixed ui:m-0 ui:min-w-48 ui:list-none ui:rounded-lg ui:border ui:border-solid ui:border-line ui:bg-surface-raised ui:p-1; z-index: var(--vui-z-dropdown); box-shadow: var(--vui-highlight), var(--vui-shadow-lg); }
+
+  .vui-stepper__list { @apply ui:flex ui:list-none ui:gap-4 ui:p-0; }
+  .vui-stepper[data-orientation="vertical"] .vui-stepper__list { @apply ui:flex-col; }
+  .vui-stepper__step { @apply ui:min-w-0 ui:flex-1; }
+  [data-vui] .vui-stepper__body { @apply ui:flex ui:items-start ui:gap-2 ui:rounded-md ui:text-left ui:text-sm ui:focus-visible:outline-2 ui:focus-visible:outline-offset-2 ui:focus-visible:outline-ring; }
+  [data-vui] button.vui-stepper__body { @apply ui:cursor-pointer; }
+  .vui-stepper__marker { @apply ui:flex ui:size-7 ui:shrink-0 ui:items-center ui:justify-center ui:rounded-full ui:border-2 ui:border-solid ui:border-line-strong ui:text-xs ui:font-semibold ui:tabular-nums; transition: background-color var(--vui-duration-base) var(--vui-ease), border-color var(--vui-duration-base) var(--vui-ease), box-shadow var(--vui-duration-base) var(--vui-ease); }
+  .vui-stepper__step[data-state="current"] .vui-stepper__marker { @apply ui:border-primary ui:text-primary; box-shadow: 0 0 0 4px color-mix(in oklab, var(--vui-primary) 16%, transparent); }
+  .vui-stepper__step[data-state="complete"] .vui-stepper__marker { @apply ui:border-primary ui:bg-primary ui:text-primary-fg; }
+  .vui-stepper__text { @apply ui:flex ui:min-w-0 ui:flex-col ui:pt-0.5; }
+  .vui-stepper__label { @apply ui:font-medium; }
+  .vui-stepper__description { @apply ui:text-muted; }
+  @media (max-width: 30rem) { .vui-stepper__list { @apply ui:flex-col; } }
+
+
+  dialog.vui-palette { @apply ui:mt-[12dvh]; }
+  .vui-palette [data-part="body"] { @apply ui:flex ui:flex-col ui:gap-2 ui:p-2; }
+  [data-vui] input.vui-palette__input { @apply ui:w-full ui:rounded-md ui:border ui:border-solid ui:border-line-strong ui:px-3 ui:py-2.5 ui:text-base ui:focus-visible:outline-2 ui:focus-visible:outline-ring; }
+  .vui-palette__list { @apply ui:max-h-80 ui:overflow-auto; }
+  .vui-palette__list .vui-option { @apply ui:rounded-md ui:aria-selected:bg-primary-subtle; }
+  .vui-palette__group { @apply ui:px-3 ui:pb-1 ui:pt-3 ui:text-xs ui:font-semibold ui:text-muted; }
+  .vui-kbd { @apply ui:rounded-sm ui:border ui:border-solid ui:border-line ui:px-1.5 ui:font-mono ui:text-xs ui:text-muted; }
+
+  /* layout */
+  .vui-panel { @apply ui:w-full ui:overflow-hidden ui:rounded-xl ui:border ui:border-solid ui:border-line ui:bg-surface-raised; box-shadow: var(--vui-highlight), var(--vui-shadow-sm); }
+  .vui-panel__header { @apply ui:flex ui:flex-wrap ui:items-start ui:justify-between ui:gap-3 ui:border-0 ui:border-b ui:border-solid ui:border-line ui:px-4 ui:py-3; }
+  .vui-panel__title { @apply ui:text-base ui:font-semibold; }
+  .vui-panel__description { @apply ui:text-sm ui:text-muted; }
+  .vui-panel__actions { @apply ui:flex ui:gap-2; }
+  .vui-panel__body { @apply ui:p-4; }
+  .vui-container { @apply ui:mx-auto ui:w-full ui:px-4; max-width: 72rem; }
+  .vui-container[data-size="sm"] { max-width: 40rem; }
+  .vui-container[data-size="md"] { max-width: 56rem; }
+  .vui-container[data-size="xl"] { max-width: 90rem; }
+  .vui-container[data-size="full"] { max-width: none; }
+  .vui-stack { @apply ui:flex ui:w-full ui:min-w-0; gap: var(--vui-gap); }
+  .vui-grid { @apply ui:grid ui:w-full ui:min-w-0; gap: var(--vui-gap); }
+  .vui-divider { @apply ui:flex ui:w-full ui:items-center ui:gap-3 ui:text-xs ui:text-muted; }
+  .vui-divider::before, .vui-divider::after { content: ""; @apply ui:h-px ui:flex-1 ui:bg-line; }
+  .vui-divider:empty { @apply ui:gap-0; }
+  .vui-divider[aria-orientation="vertical"] { @apply ui:w-px ui:self-stretch ui:bg-line; min-height: 1.5rem; }
+  .vui-divider[aria-orientation="vertical"]::before, .vui-divider[aria-orientation="vertical"]::after { display: none; }
+  .vui-scroll { @apply ui:relative ui:w-full ui:overflow-auto ui:rounded-md ui:border ui:border-solid ui:border-line ui:p-3 ui:focus-visible:outline-2 ui:focus-visible:outline-ring; }
+  .vui-ratio { @apply ui:relative ui:w-full ui:overflow-hidden ui:rounded-md; }
+  .vui-ratio > * { @apply ui:absolute ui:inset-0 ui:size-full ui:object-cover; }
+  .vui-collapsible { @apply ui:w-full ui:rounded-md ui:border ui:border-solid ui:border-line; }
+  .vui-collapsible__summary { @apply ui:min-h-10 ui:cursor-pointer ui:rounded-md ui:px-3 ui:py-2 ui:font-medium ui:focus-visible:outline-2 ui:focus-visible:outline-ring; }
+  .vui-collapsible__body { @apply ui:px-3 ui:pb-3; }
+  .vui-split { @apply ui:flex ui:w-full ui:overflow-hidden ui:rounded-lg ui:border ui:border-solid ui:border-line; }
+  .vui-split__pane { @apply ui:min-h-0 ui:min-w-0 ui:flex-1 ui:overflow-auto ui:p-3; }
+  .vui-split__pane:first-child { flex: 0 0 var(--vui-split); }
+  /* An 8px grab area drawn as a 1px rule; it turns primary (colour only) on hover, focus and while dragging. */
+  .vui-split__handle { @apply ui:relative ui:w-2 ui:shrink-0 ui:cursor-col-resize ui:bg-transparent ui:focus-visible:outline-2 ui:focus-visible:outline-ring; outline-offset: -2px; touch-action: none; }
+  .vui-split__handle::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: calc(50% - 0.5px); width: 1px; background: var(--vui-border); transition: background-color var(--vui-duration-fast) var(--vui-ease); }
+  .vui-split__handle:is(:hover, :focus-visible, [data-dragging="true"])::before { background: var(--vui-primary); }
+  .vui-split[data-orientation="vertical"] { @apply ui:flex-col; }
+  .vui-split[data-orientation="vertical"] > .vui-split__handle { @apply ui:h-2 ui:w-full ui:cursor-row-resize; }
+  .vui-split[data-orientation="vertical"] > .vui-split__handle::before { inset-block: auto; inset-block-start: calc(50% - 0.5px); inset-inline: 0; width: auto; height: 1px; }
+
+  /* content and states */
+  .vui-skeleton { @apply ui:flex ui:w-full ui:flex-col ui:gap-2; }
+  .vui-skeleton__bar { @apply ui:block ui:h-4 ui:w-full ui:rounded-sm; background: linear-gradient(100deg, var(--vui-skeleton) 35%, color-mix(in oklab, var(--vui-skeleton), transparent 55%) 50%, var(--vui-skeleton) 65%) 0 0 / 250% 100%; animation: vui-shimmer 1.6s linear infinite; }
+  @media (prefers-reduced-motion: reduce) { .vui-skeleton__bar { animation: none; } }
+  .vui-skeleton__bar[data-shape="circle"] { @apply ui:size-10 ui:rounded-full; }
+  .vui-skeleton__bar[data-shape="rect"] { @apply ui:h-32 ui:rounded-md; }
+  .vui-state { @apply ui:flex ui:w-full ui:flex-col ui:items-center ui:gap-2 ui:rounded-lg ui:border ui:border-dashed ui:border-line-strong ui:px-4 ui:py-8 ui:text-center; }
+  .vui-state__mark { @apply ui:flex ui:size-10 ui:items-center ui:justify-center ui:rounded-full ui:bg-surface-hover ui:text-lg ui:font-bold; }
+  .vui-state[data-kind="error-state"] .vui-state__mark { @apply ui:bg-danger-subtle ui:text-danger; }
+  .vui-state[data-kind="success-state"] .vui-state__mark { @apply ui:bg-success-subtle ui:text-success; }
+  .vui-state__title { @apply ui:text-base ui:font-semibold; }
+  .vui-state__description { @apply ui:max-w-prose ui:text-sm ui:text-muted; }
+  .vui-state__action { @apply ui:mt-2 ui:flex ui:gap-2; }
+  .vui-avatar { @apply ui:inline-flex ui:size-10 ui:shrink-0 ui:items-center ui:justify-center ui:overflow-hidden ui:rounded-full ui:bg-primary-subtle ui:font-sans ui:text-sm ui:font-semibold ui:text-fg; }
+  .vui-avatar[data-size="sm"] { @apply ui:size-8 ui:text-xs; }
+  .vui-avatar[data-size="lg"] { @apply ui:size-14 ui:text-lg; }
+  .vui-avatar img { @apply ui:size-full ui:object-cover; }
+  .vui-avatars { @apply ui:flex; }
+  .vui-avatars > * { @apply ui:ring-2 ui:ring-bg; }
+  .vui-avatars > * + * { margin-inline-start: -0.5rem; }
+  .vui-lightbox { @apply ui:flex ui:max-w-xs ui:flex-col ui:gap-1 ui:text-sm ui:text-muted; }
+  .vui-lightbox__trigger img { transition: scale var(--vui-duration-slow) var(--vui-ease-out); }
+  .vui-lightbox__trigger:hover img { scale: 1.04; }
+  [data-vui] button.vui-lightbox__trigger { @apply ui:block ui:cursor-zoom-in ui:overflow-hidden ui:rounded-md ui:focus-visible:outline-2 ui:focus-visible:outline-offset-2 ui:focus-visible:outline-ring; }
+  .vui-lightbox__trigger img { @apply ui:block ui:h-auto ui:w-full; }
+  .vui-lightbox__full { @apply ui:mx-auto ui:block ui:max-h-[70dvh] ui:max-w-full; }
+  .vui-list { @apply ui:w-full ui:list-none ui:overflow-hidden ui:rounded-lg ui:border ui:border-solid ui:border-line ui:p-0; }
+  .vui-list > li + li { border-top: 1px solid var(--vui-border); }
+  [data-vui] .vui-list__row, .vui-list__row { @apply ui:flex ui:w-full ui:min-h-12 ui:items-center ui:gap-3 ui:px-3 ui:py-2 ui:text-left ui:text-sm ui:text-fg ui:no-underline; }
+  [data-vui] :is(a, button).vui-list__row { @apply ui:cursor-pointer ui:hover:bg-surface-hover ui:focus-visible:outline-2 ui:focus-visible:-outline-offset-2 ui:focus-visible:outline-ring; }
+  .vui-list__text { @apply ui:flex ui:min-w-0 ui:flex-1 ui:flex-col; }
+  .vui-list__title { @apply ui:font-medium; }
+  .vui-list__description, .vui-list__meta { @apply ui:text-muted; }
+  .vui-code { @apply ui:w-full ui:min-w-0 ui:overflow-hidden ui:rounded-lg ui:border ui:border-solid ui:border-line ui:bg-surface; }
+  .vui-code__bar { @apply ui:flex ui:items-center ui:justify-between ui:gap-3 ui:border-0 ui:border-b ui:border-solid ui:border-line ui:px-3 ui:py-1 ui:text-xs ui:text-muted; }
+  .vui-code__status { @apply ui:flex-1 ui:text-right; }
+  .vui-code pre { @apply ui:overflow-auto ui:p-3 ui:font-mono ui:text-sm ui:focus-visible:outline-2 ui:focus-visible:-outline-offset-2 ui:focus-visible:outline-ring; }
+  .vui-kv { @apply ui:m-0 ui:flex ui:w-full ui:flex-col ui:text-sm; }
+  .vui-kv__row { @apply ui:flex ui:flex-wrap ui:justify-between ui:gap-x-4 ui:border-0 ui:border-b ui:border-solid ui:border-line ui:py-2; }
+  .vui-kv dt { @apply ui:text-muted; }
+  .vui-kv dd { @apply ui:m-0 ui:font-medium; }
+  .vui-kv[data-layout="stacked"] .vui-kv__row { @apply ui:flex-col; }
+  .vui-notice { @apply ui:flex ui:w-full ui:items-start ui:gap-3 ui:rounded-lg ui:border ui:border-solid ui:border-line ui:bg-surface-raised ui:p-3 ui:text-sm; }
+  .vui-notice[data-unread="true"] { @apply ui:bg-primary-subtle; }
+  .vui-notice__dot { @apply ui:mt-1.5 ui:size-2 ui:shrink-0 ui:rounded-full ui:bg-primary; }
+  .vui-notice__body { @apply ui:min-w-0 ui:flex-1; }
+  .vui-notice__title { @apply ui:font-semibold; }
+  .vui-notice__time { @apply ui:text-xs ui:text-muted; }
+  .vui-notice__actions { @apply ui:flex ui:items-center ui:gap-2; }
+
+  /* rich text */
+}

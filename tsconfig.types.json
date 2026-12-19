@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "target": "es2023", "module": "esnext", "moduleResolution": "bundler", "lib": ["es2023", "dom", "dom.iterable"],
+    "allowJs": true, "checkJs": false, "declaration": true, "emitDeclarationOnly": true, "strict": false, "skipLibCheck": true,
+    "rootDir": "src", "outDir": "dist/types", "types": []
+  },
+  "include": ["src/**/*.js"]
+}
