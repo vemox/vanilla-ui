@@ -423,7 +423,7 @@
   .vui-inbox-row__star:focus-visible, .vui-inbox-row__open:focus-visible { outline: 2px solid var(--vui-focus-ring); outline-offset: -2px; }
   .vui-inbox-row__open { display: flex; flex: 1 1 auto; align-items: center; gap: 0.75rem; min-inline-size: 0; block-size: 100%; padding: 0.5rem; border: 0; border-radius: var(--vui-radius-sm); background: none; color: var(--vui-text); font: inherit; font-size: var(--vui-text-sm); text-align: start; text-decoration: none; cursor: pointer; }
   .vui-inbox-row__open:hover { background: var(--vui-surface-hover); }
-  .vui-inbox-row__from { flex: 0 0 9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .vui-inbox-row__from { flex: 0 1 9rem; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .vui-inbox-row__text { flex: 1 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .vui-inbox-row__preview { color: var(--vui-text-muted); }
   .vui-inbox-row__attach { display: inline-flex; flex: none; color: var(--vui-text-muted); }
