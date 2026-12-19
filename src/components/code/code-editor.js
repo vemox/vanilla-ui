@@ -475,6 +475,9 @@ export function CodeEditor(options = {}) {
     const end = toDoc(input.selectionEnd);
     if (start === selection.start && end === selection.end) return;
     selection = { start, end };
+    // Follow the caret ourselves (Ctrl+End, PageDown, arrows): not every browser scrolls a caret inside
+    // an overflow-hidden textarea into view through the outer scroller, and only drawn lines exist.
+    scrollToOffset(selection.end);
     render();
   }
 
