@@ -427,7 +427,8 @@
   .vui-inbox-row__text { flex: 1 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .vui-inbox-row__preview { color: var(--vui-text-muted); }
   .vui-inbox-row__attach { display: inline-flex; flex: none; color: var(--vui-text-muted); }
-  .vui-inbox-row__open time { flex: none; color: var(--vui-text-muted); font-size: var(--vui-text-xs); font-variant-numeric: tabular-nums; }
+  /* the time gives way last: sender and subject shrink first; it only ends in "…" where nothing else is left */
+  .vui-inbox-row__open time { flex: 0 0.001 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--vui-text-muted); font-size: var(--vui-text-xs); font-variant-numeric: tabular-nums; }
   .vui-inbox-row[data-unread="true"] :is(.vui-inbox-row__from, .vui-inbox-row__subject, time) { color: var(--vui-text); font-weight: var(--vui-weight-semibold); }
   @media (max-width: 30rem) { .vui-inbox-row__from { flex-basis: 6rem; } .vui-inbox-row__preview { display: none; } }
 

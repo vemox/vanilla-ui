@@ -17,6 +17,10 @@ import { createTokenCache, getLanguage, isLanguageLoaded, languageWords, listLan
 const HISTORY_LIMIT = 300;
 /** Above this many lines only the lines on screen are drawn (when lines do not wrap). */
 const WINDOW_AFTER = 1500;
+/** Edits up to this many characters reach the text area as a native edit; larger ones replace its value. */
+const INCREMENTAL_LIMIT = 20_000;
+/** Characters that may take more than one monospace cell: East Asian wide and full-width forms, emoji (surrogates). */
+const WIDE = /[\u1100-\u115F\u2E80-\uA4CF\uAC00-\uD7A3\uF900-\uFAFF\uFE30-\uFE4F\uFF00-\uFF60\uFFE0-\uFFE6\uD800-\uDBFF]/;
 const MAX_HIGHLIGHT = 2_000_000;
 const MAX_FOLD_LINES = 30_000;
 const isMac = () => /Mac|iPhone|iPad/.test(navigator.platform);
@@ -76,6 +80,8 @@ export function CodeEditor(options = {}) {
   const folded = new Set();
   let visible = [];
   let visibleText = "";
+  /** Whether the text has characters wider than one cell, which the character count cannot size. */
+  let wide = false;
   let docStarts = [];
   let visibleStarts = [];
   let selection = { start: 0, end: 0 };
@@ -84,6 +90,8 @@ export function CodeEditor(options = {}) {
   let wrap = Boolean(props.wrap);
   let fontSize = props.fontSize;
   let composing = false;
+  /** True while writeInput edits the text area: its own beforeinput/input events are not typing. */
+  let writing = false;
   let tabLeaves = false;
   let ready = Promise.resolve();
   let form = null;
@@ -230,6 +238,7 @@ export function CodeEditor(options = {}) {
     docStarts = starts(lines, (line) => line.length);
     visibleStarts = starts(visible, (i) => lines[i].length);
     visibleText = folded.size ? visible.map((i) => lines[i]).join("\n") : text;
+    wide = WIDE.test(visibleText);
   }
 
   /** Unfold whatever hides the line of `offset`. */
@@ -352,16 +361,56 @@ export function CodeEditor(options = {}) {
       if (line.includes("\t")) length += (line.split("\t").length - 1) * (tab - 1);
       if (length > longest) longest = length;
     }
-    content.style.minWidth = `calc(var(--vui-ce-gutter) + ${longest}ch + 3rem)`;
-    // characters wider than one cell (CJK, emoji) need more room than the count says
-    const overflow = input.scrollWidth - input.clientWidth;
-    if (overflow > 0) content.style.minWidth = `${content.offsetWidth + overflow}px`;
-    input.scrollLeft = 0;
+    // in steps of 8 characters: typing at the end of the longest line must not resize (and so re-lay out) the
+    // whole text area on every key
+    content.style.minWidth = `calc(var(--vui-ce-gutter) + ${Math.ceil(longest / 8) * 8}ch + 3rem)`;
+    // characters wider than one cell (CJK, emoji) need more room than the count says; measuring forces a layout,
+    // so only when there are such characters
+    // (without them the text area is always wide enough, so it never scrolls inside itself)
+    if (wide) {
+      const overflow = input.scrollWidth - input.clientWidth;
+      if (overflow > 0) content.style.minWidth = `${content.offsetWidth + overflow}px`;
+      input.scrollLeft = 0;
+    }
+  }
+
+  /**
+   * Change the text area to `next`, touching only the part that differs. Replacing `value` makes the browser lay out
+   * and shape every line again (tens of milliseconds at 5000 lines, far more on slow machines); a native edit of the
+   * changed range lays out only that line. Falls back to `value` when a native edit is not possible or did not land.
+   */
+  function writeInput(next) {
+    const old = input.value;
+    if (old === next) return;
+    if (document.activeElement === input && !composing && !input.readOnly && !input.disabled && typeof document.execCommand === "function") {
+      const limit = Math.min(old.length, next.length);
+      let head = 0;
+      while (head < limit && old.charCodeAt(head) === next.charCodeAt(head)) head += 1;
+      let tail = 0;
+      while (tail < limit - head && old.charCodeAt(old.length - 1 - tail) === next.charCodeAt(next.length - 1 - tail)) tail += 1;
+      // never split a surrogate pair
+      if (head > 0 && /[\uD800-\uDBFF]/.test(old[head - 1])) head -= 1;
+      if (tail > 0 && /[\uDC00-\uDFFF]/.test(old[old.length - tail])) tail -= 1;
+      const insert = next.slice(head, next.length - tail);
+      if (insert.length + (old.length - tail - head) <= INCREMENTAL_LIMIT) {
+        writing = true;
+        try {
+          input.setSelectionRange(head, old.length - tail);
+          document.execCommand(insert ? "insertText" : "delete", false, insert);
+        } catch {
+          // not supported here: the value assignment below does it
+        } finally {
+          writing = false;
+        }
+        if (input.value === next) return;
+      }
+    }
+    input.value = next;
   }
 
   /** Put the state into the text area and redraw. */
   function paint() {
-    if (input.value !== visibleText) input.value = visibleText;
+    if (input.value !== visibleText) writeInput(visibleText);
     const start = toVisible(selection.start);
     const end = toVisible(selection.end);
     if (input.selectionStart !== start || input.selectionEnd !== end) input.setSelectionRange(start, end);
@@ -691,11 +740,11 @@ export function CodeEditor(options = {}) {
   }
 
   /* ---- events ---- */
-  listen(disposer, input, "input", () => { if (!composing) absorb(); });
+  listen(disposer, input, "input", () => { if (!composing && !writing) absorb(); });
   listen(disposer, input, "compositionstart", () => { composing = true; closeSuggest(); });
   listen(disposer, input, "compositionend", () => { composing = false; absorb(); });
   listen(disposer, input, "beforeinput", (event) => {
-    if (composing || event.isComposing) return;
+    if (writing || composing || event.isComposing) return;
     const type = event.inputType;
     if (type === "historyUndo" || type === "historyRedo") {
       event.preventDefault();
