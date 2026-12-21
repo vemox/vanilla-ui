@@ -8,6 +8,7 @@ Call one, get a real DOM element back. No framework, no virtual DOM, no dependen
 [![npm](https://img.shields.io/npm/v/%40vemox%2Fvanilla-ui?color=4f46e5&label=npm)](https://www.npmjs.com/package/@vemox/vanilla-ui)
 [![JSR](https://img.shields.io/jsr/v/%40vemox/vanilla-ui?color=4f46e5&label=jsr)](https://jsr.io/@vemox/vanilla-ui)
 [![Apache-2.0 license](https://img.shields.io/badge/license-Apache--2.0-4f46e5)](LICENSE)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?style=flat&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/p1mo)
 
 [Live docs](https://vemox.github.io/vanilla-ui/) · [Components](https://vemox.github.io/vanilla-ui/#/components/button) · [API reference](docs/API.md) · [Changelog](CHANGELOG.md)
 
