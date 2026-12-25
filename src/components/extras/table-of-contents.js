@@ -27,7 +27,14 @@ export function TableOfContents({ target, levels = "h2, h3", label = msg("On thi
     visible.clear();
     headings = [...target.querySelectorAll(levels)];
     for (const heading of headings) heading.id ||= uid("section");
-    list.replaceChildren(...headings.map((heading) => h("li", { "data-level": heading.tagName.slice(1) }, h("a", { href: `#${heading.id}` }, heading.textContent))));
+    // indent by depth below the highest level present, so a list that starts at h3 is not pushed in
+    const top = Math.min(...headings.map((heading) => Number(heading.tagName.slice(1))));
+    list.replaceChildren(...headings.map((heading) => {
+      const level = Number(heading.tagName.slice(1));
+      const item = h("li", { "data-level": String(level) }, h("a", { href: `#${heading.id}` }, heading.textContent));
+      item.style.setProperty("--vui-toc-depth", String(level - top));
+      return item;
+    }));
     mark(headings[0]);
     if (typeof IntersectionObserver !== "function") return;
     observer = new IntersectionObserver((records) => {

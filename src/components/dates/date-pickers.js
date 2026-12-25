@@ -16,6 +16,9 @@ const browserLocale = () => (typeof navigator === "undefined" ? "en-US" : naviga
 
 const calendarIcon = () => AppIcon({ name: "calendar" });
 
+/** The calendar opens under the whole field, edge to edge with it, not under the small button inside. */
+const fieldBox = (trigger) => ({ getBoundingClientRect: () => (trigger.closest(".vui-input") ?? trigger).getBoundingClientRect() });
+
 /** Set a native input's value and fire the events a user edit would (so listeners, forms and validation react normally). */
 function userEdit(control, value) {
   control.value = value;
@@ -46,7 +49,7 @@ export function DatePicker(options = {}) {
     calendar.setValue(model.parseISODate(value) ? value : null);
   };
   const popover = Popover({
-    trigger, content: calendar, label: calendarLabel, placement: "bottom-end", padded: false, autoFocus: false,
+    trigger, anchor: fieldBox(trigger), offset: 4, content: calendar, label: calendarLabel, placement: "bottom-end", padded: false, autoFocus: false,
     onOpenChange(open) {
       if (!open) return;
       syncCalendar();
@@ -66,7 +69,12 @@ export function DatePicker(options = {}) {
   calendar.update({ onChange: (iso) => { picked = iso; userEdit(field.control, iso); picked = null; syncCalendar(); popover.close(); } });
   field.control.addEventListener("input", () => { if (popover.isOpen()) syncCalendar(); });
   Object.defineProperties(field, { calendar: { value: calendar }, popover: { value: popover } });
-  field.openCalendar = () => popover.open();
+  // the calendar button follows the field: no calendar for a value that cannot be changed
+  const followField = () => { trigger.update({ disabled: Boolean(field.control.disabled || field.control.readOnly) }); };
+  followField();
+  const baseUpdate = field.update;
+  field.update = function update(patch) { baseUpdate.call(field, patch); followField(); };
+  field.openCalendar = () => { if (!trigger.disabled) popover.open(); };
   field.closeCalendar = () => popover.close();
   const baseDestroy = field.destroy;
   field.destroy = function destroy() {
@@ -105,7 +113,7 @@ export function DateRangePicker(options = {}) {
   const calendar = Calendar({ mode: "range", locale: props.locale, firstDay: props.firstDay, min: props.min, max: props.max, disabledDates: props.disabledDates, isDateDisabled: props.isDateDisabled,
     minLength: props.minLength, maxLength: props.maxLength, bordered: false, label: msg("{label} calendar", { label: props.label ?? msg("Date range") }), today: props.today });
   const trigger = IconButton({ icon: calendarIcon(), label: msg("Choose date range"), variant: "ghost", size: "sm", className: "vui-input__action" });
-  const popover = Popover({ trigger, content: calendar, label: msg("Choose date range"), placement: "bottom-end", padded: false, autoFocus: false,
+  const popover = Popover({ trigger, anchor: fieldBox(trigger), offset: 4, content: calendar, label: msg("Choose date range"), placement: "bottom-end", padded: false, autoFocus: false,
     onOpenChange(open) { if (open) { syncCalendar(); calendar.focusDate(model.parseISODate(state.get().start) ? state.get().start : undefined); } } });
   const baseInput = (label, which, extra = {}) => DateInput({ label, name: props.name ? `${props.name}-${which}` : undefined, min: props.min, max: props.max, disabled: props.disabled, required: props.required,
     className: "vui-daterange__input", onInput: (_value, event) => fromInputs(event), ...extra });
@@ -116,6 +124,7 @@ export function DateRangePicker(options = {}) {
 
   const legend = h("legend", { class: "vui-choice__legend" });
   const messages = createMessages(id, { description: props.description });
+  trigger.update({ disabled: Boolean(props.disabled) });
   const row = h("div", { class: "vui-daterange__row" }, startInput, endInput);
   const root = h("fieldset", { id, class: cx("vui-choice vui-daterange", props.className) }, legend, row, messages.descEl);
   messages.bind(root, { invalid: false });
@@ -209,6 +218,7 @@ export function DateRangePicker(options = {}) {
       Object.assign(props, patch);
       startInput.update({ label: props.startLabel, min: props.min, max: props.max, disabled: props.disabled, required: props.required });
       endInput.update({ label: props.endLabel, min: props.min, max: props.max, disabled: props.disabled, required: props.required });
+      trigger.update({ disabled: Boolean(props.disabled) });
       calendar.update({ min: props.min, max: props.max, locale: props.locale, minLength: props.minLength, maxLength: props.maxLength });
       sync();
     },

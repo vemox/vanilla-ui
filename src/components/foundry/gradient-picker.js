@@ -74,9 +74,9 @@ export function GradientPicker(options = {}) {
   const handles = h("div", { class: "vui-gradient__handles", role: "group", "aria-label": msg("Stops") });
   const track = h("div", { class: "vui-gradient__track" }, preview, handles);
   const hidden = props.name ? h("input", { type: "hidden", name: props.name }) : null;
-  const position = NumberStepper({ label: msg("Position (%)"), min: 0, max: 100, step: 1, className: "vui-gradient__position",
+  const position = NumberStepper({ label: msg("Position (%)"), min: 0, max: 100, step: 1, disabled: props.disabled, className: "vui-gradient__position",
     onChange: (value, event) => { if (value !== null && stops[selected]) { stops[selected].offset = clamp(value, 0, 100); commit(event); } } });
-  const color = ColorInput({ label: msg("Stop colour"), className: "vui-gradient__color",
+  const color = ColorInput({ label: msg("Stop colour"), disabled: props.disabled, className: "vui-gradient__color",
     onInput: (value, event) => { if (value && stops[selected]) { stops[selected].color = value; commit(event, false); } },
     onChange: (value, event) => { if (value && stops[selected]) { stops[selected].color = value; commit(event); } } });
   const add = Button({ label: msg("Add stop"), variant: "secondary", size: "sm", iconStart: "plus", className: "vui-gradient__add" });

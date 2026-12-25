@@ -332,6 +332,7 @@ export function CodeEditor(options = {}) {
         row.fold.setAttribute("aria-label", row.fold.title);
       }
       row.toggleAttribute("data-current", line === current && !props.disabled);
+      row.querySelector(".vui-ce__fold").disabled = Boolean(props.disabled);
       row.toggleAttribute("data-highlight", highlighted.has(line));
       next.push(row);
     }

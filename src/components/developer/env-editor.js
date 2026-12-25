@@ -49,7 +49,7 @@ export function EnvironmentVariableEditor(options) {
   let rows = props.variables.map(make);
   const listNode = h("ul", { class: "vui-env__list", "aria-label": props.label });
   const status = h("p", { class: "vui-env__status", role: "status" });
-  const include = h("input", { type: "checkbox", class: "vui-env__include" });
+  const include = h("input", { type: "checkbox", class: "vui-checkbox vui-env__include" });
 
   function problems() {
     const seen = new Map();

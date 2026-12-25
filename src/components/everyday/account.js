@@ -376,7 +376,7 @@ export function PlanPicker(options) {
         ...(p === "yearly" && save > 0 ? [h("span", { class: "vui-plans__save" }, msg("save {percent}%", { percent: save }))] : []));
     }));
     const cards = h("div", { class: "vui-plans__cards", role: "radiogroup", "aria-label": props.label }, ...props.plans.map((p) => {
-      const input = h("input", { type: "radio", name, value: p.id, class: "vui-plans__input" });
+      const input = h("input", { type: "radio", name, value: p.id, class: "vui-radio vui-plans__input" });
       input.checked = p.id === plan;
       input.addEventListener("change", () => { plan = p.id; root.querySelectorAll(".vui-plans__card").forEach((c) => { c.dataset.checked = String(c.querySelector("input").checked); }); emit(); });
       const amount = period === "yearly" && p.yearly != null ? p.yearly / 12 : p.monthly;

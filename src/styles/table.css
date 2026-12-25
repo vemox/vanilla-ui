@@ -52,6 +52,7 @@
   .vui-datatable__groupbutton { @apply ui:inline-flex ui:cursor-pointer ui:items-center ui:gap-2 ui:rounded-sm ui:border-0 ui:bg-transparent ui:px-1 ui:py-1 ui:font-sans ui:text-sm ui:font-semibold ui:text-fg ui:focus-visible:outline-2 ui:focus-visible:outline-ring; position: sticky; inset-inline-start: 0.75rem; }
   .vui-datatable__groupbutton > .vui-icon { transition: rotate var(--vui-duration-base) var(--vui-ease-out); }
   .vui-datatable__count { @apply ui:rounded-full ui:border ui:border-solid ui:border-line ui:bg-surface-raised ui:px-2 ui:text-xs ui:font-medium ui:text-muted ui:tabular-nums; }
+  .vui-datatable__tree :is(.vui-datatable__toggle, .vui-datatable__leaf) { margin-block: -0.25rem; }
   .vui-datatable__tree { @apply ui:inline-flex ui:items-center ui:gap-1.5 ui:align-middle; }
   .vui-datatable__leaf { width: 1.75rem; height: 1.75rem; flex: none; }
   .vui-datatable__detail > .vui-datatable__td { @apply ui:bg-surface ui:px-5 ui:py-4; animation: vui-rise var(--vui-duration-base) var(--vui-ease-out) backwards; }

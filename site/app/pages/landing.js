@@ -7,6 +7,8 @@
  */
 import pkg from "virtual:vui-pkg";
 import { destroyWithin } from "../examples.js";
+import { createMenu } from "../header.js";
+import { schemeSwitch } from "../scheme.js";
 
 /** Published to npm and JSR under the same name. */
 const INSTALL = `npm install ${pkg.name}`;
@@ -59,26 +61,28 @@ function teamPlate(lib) {
       tabs));
 }
 
-/** The floating pill navigation. At narrow widths the text links move into a menu. */
+/** The floating navigation. At narrow widths the text links move into a menu. */
 function pillNav(lib, catalog, openSearch) {
-  const { h, IconButton, ThemeToggle, DropdownMenu, Button } = lib;
-  const links = [
-    ["Components", catalog.byName.get("Button").href],
-    ["Guides", "#/guides/install"],
-    ["Icons", "#/icons"],
-    ["Themes", "#/guides/theming"],
-  ];
+  const { h, AppIcon, IconButton, DropdownMenu, Button } = lib;
+  const first = catalog.byName.get("Button").href;
+  const siteMenu = createMenu(lib, catalog, { className: "lf-nav__links" });
   const menuButton = IconButton({ icon: "menu", label: "Menu", variant: "ghost", className: "lf-nav__menu" });
-  const menu = DropdownMenu({ trigger: menuButton, label: "Site sections", items: links.map(([label, href]) => ({ id: href, label })),
+  const small = DropdownMenu({ trigger: menuButton, label: "Site sections",
+    items: [["Components", first, "grid"], ["Guides", "#/guides/install", "file-text"], ["Icons", "#/icons", "star"], ["Theme studio", "#/studio", "palette"]].map(([label, href, icon]) => ({ id: href, label, icon })),
     onSelect: (item) => { location.hash = item.id; } });
-  return h("nav", { class: "lf-nav", "aria-label": "Site" },
+  const nav = h("nav", { class: "lf-nav", "aria-label": "Site" },
     h("a", { class: "lf-mark", href: "#/", "aria-label": "vanilla-ui, home" }, h("span", { class: "site-brand__mark", "aria-hidden": "true" }), h("span", { class: "lf-mark__name" }, "vanilla-ui")),
-    h("ul", { class: "lf-nav__links", role: "list" }, links.map(([label, href]) => h("li", {}, h("a", { href }, label)))),
+    h("a", { class: "hd-version", href: `${pkg.repository}/releases`, rel: "noreferrer", "aria-label": `v${pkg.version}, release notes` }, `v${pkg.version}`),
+    siteMenu.list,
     h("div", { class: "lf-nav__tools" },
       IconButton({ icon: "search", label: "Search the documentation", variant: "ghost", className: "lf-nav__search", onClick: openSearch }),
-      h("span", { class: "lf-nav__theme" }, ThemeToggle({ variant: "ghost", iconOnly: true })),
-      menu,
-      Button({ label: "Browse components", href: catalog.byName.get("Button").href, size: "sm", className: "lf-nav__cta" })));
+      h("a", { class: "hd-source", href: pkg.repository, rel: "noreferrer", "aria-label": "Source on GitHub", title: "Source on GitHub" }, AppIcon({ name: "code", size: 18 })),
+      h("span", { class: "lf-nav__theme" }, schemeSwitch(lib)),
+      small,
+      Button({ label: "Browse components", href: first, size: "sm", className: "lf-nav__cta" })),
+    siteMenu.panel);
+  nav.stop = siteMenu.destroy;
+  return nav;
 }
 
 /** Plus-ticks and 2px squares at fixed spots; they brighten when the pointer comes within ~140px. */
@@ -176,7 +180,7 @@ export function landingPage(ctx) {
     head("03", "Install", `Version ${pkg.version} on npm and JSR. The npm package carries the stylesheets; from JSR, load them from a CDN.`),
     CodeBlock({ code: `${INSTALL}\n\n# or from JSR (JavaScript only)\nnpx jsr add ${pkg.name}`, language: "bash", label: "Install commands" }),
     h("div", { class: "lf-install" },
-      h("div", {}, h("h3", {}, "Root entry"), CodeBlock({ language: "javascript", label: "Root import", code: `import { Button, toast } from "@vemox/vanilla-ui";\nimport "@vemox/vanilla-ui/styles.css";\n\ndocument.body.append(\n  Button({ label: "Save", onClick: () => toast({ title: "Saved" }) }),\n);` })),
+      h("div", {}, h("h3", {}, "Root entry"), CodeBlock({ language: "javascript", label: "Root import", code: `import { Button, toast } from "@vemox/vanilla-ui";\nimport "@vemox/vanilla-ui/styles.css";\n\ndocument.body.append(Button({\n  label: "Save",\n  onClick: () => toast({ title: "Saved" }),\n}));` })),
       h("div", {}, h("h3", {}, "One component"), Tabs({ label: "Per-component import", tabs: [
         { id: "button", label: "Button", content: CodeBlock({ language: "javascript", label: "Button import", code: `import { Button } from "@vemox/vanilla-ui/${button.id}";\nimport "@vemox/vanilla-ui/styles/base.css";\nimport "@vemox/vanilla-ui/${button.id}/styles.css";` }) },
         { id: "table", label: "DataTable", content: CodeBlock({ language: "javascript", label: "DataTable import", code: `import { DataTable } from "@vemox/vanilla-ui/data-table";\nimport "@vemox/vanilla-ui/styles/base.css";\nimport "@vemox/vanilla-ui/data-table/styles.css";` }) },
@@ -245,6 +249,6 @@ export function landingPage(ctx) {
   return {
     node, sections: [], title: "vanilla-ui", rail: false,
     ready: () => { layout(); animateTrace(); },
-    destroy: () => { for (const fn of cleanups) fn(); for (const a of traceAnimations) a.cancel(); destroyWithin(nav); nav.remove(); },
+    destroy: () => { for (const fn of cleanups) fn(); for (const a of traceAnimations) a.cancel(); destroyWithin(nav); nav.stop(); nav.remove(); },
   };
 }

@@ -52,7 +52,7 @@ describe("CSS-only themes", () => {
 
   it("system follows the operating system live and stays selected", async () => {
     const page = await open({ colorScheme: "dark" });
-    await page.evaluate(() => window.vui.setTheme("system"));
+    await page.evaluate(() => { window.vui.initTheme(); window.vui.setTheme("system"); }); // the kit's own store; the site keeps only light or dark
     const state = () => page.evaluate(() => [document.documentElement.dataset.theme, document.documentElement.dataset.themeMode, window.vui.getTheme().mode]);
     expect(await state()).toEqual(["dark", "system", "system"]);
     await page.emulateMedia({ colorScheme: "light" });
@@ -100,7 +100,7 @@ describe("CSS-only themes", () => {
   it("ThemeSwitcher offers themes as they are registered and unregistered", async () => {
     const page = await open({ colorScheme: "light" });
     await useTestThemes(page); // "ocean" and "sunset", which the tests add themselves
-    const switcher = page.locator(".vui-themes").first();
+    const switcher = page.locator(".site-stage .vui-themes").first(); // the demo: the one in the bar is limited to light and dark
     const offered = () => switcher.evaluate((el) => [...el.querySelectorAll("[data-value]"), ...el.querySelectorAll(".vui-themes__more option")].map((n) => n.dataset?.value ?? n.value).filter(Boolean));
     const initial = await offered();
     expect(initial).toEqual(expect.arrayContaining(["light", "dark", "system", "nord", "ocean"]));

@@ -168,7 +168,7 @@ export function Select(options = {}) {
     keepNativeMenuOff(disposer, list);
     list.style.zIndex = "var(--vui-z-dropdown)";
     shell.append(button, hidden, h("span", { class: "vui-select__chevron", "aria-hidden": "true" }));
-    const floating = createFloating({ anchor: button, floating: list, placement: "bottom-start", offset: 4, matchWidth: true, constrainHeight: true });
+    const floating = createFloating({ anchor: shell, floating: list, placement: "bottom-start", offset: 4, matchWidth: true, constrainHeight: true });
     let live = null;
     let active = -1;
     let typed = "";

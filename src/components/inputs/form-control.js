@@ -25,7 +25,19 @@ export function formControl({ props, name, root, control, disposer, messages, re
     || validate(state.get(), [...(props.required ? [rules.required(props.requiredMessage)] : []), ...(props.rules ?? [])])
     || check?.(state.get()) || "";
   const showError = (message) => messages.setError(message);
-  const paint = () => render(state.get());
+
+  /** Controls this helper switched off, so that `update({ disabled: false })` gives back exactly those. @type {Set<HTMLInputElement>} */
+  const held = new Set();
+  const release = () => { for (const el of held) el.disabled = false; held.clear(); };
+  /** `disabled` covers every control of the field (steppers, clear buttons, second inputs), also those a render just made. */
+  const hold = () => {
+    if (!props.disabled) return;
+    for (const el of root.querySelectorAll("input, select, textarea, button")) {
+      const field = /** @type {HTMLInputElement} */ (el);
+      if (!field.disabled) { field.disabled = true; held.add(field); }
+    }
+  };
+  const paint = () => { release(); render(state.get()); hold(); };
 
   /** A change made by the user. Controlled components revert unless the app calls setValue(). */
   function commit(next, event) {
@@ -49,6 +61,8 @@ export function formControl({ props, name, root, control, disposer, messages, re
     clearError() { externalError = ""; showError(""); },
     focus: (options) => control.focus(options),
   };
+  const { update } = /** @type {any} */ (api);
+  if (update) /** @type {any} */ (api).update = (patch) => { release(); const result = update(patch); hold(); return result; };
   // defineProperties keeps getters in `api` live; the cast keeps its members in the element's type
   const members = /** @type {typeof base & A} */ (Object.defineProperties(base, Object.getOwnPropertyDescriptors(api)));
   const element = defineComponent(root, name, disposer, members);

@@ -9,6 +9,8 @@ Call one, get a real DOM element back. No framework, no virtual DOM, no dependen
 [![JSR](https://img.shields.io/jsr/v/%40vemox/vanilla-ui?color=4f46e5&label=jsr)](https://jsr.io/@vemox/vanilla-ui)
 [![Apache-2.0 license](https://img.shields.io/badge/license-Apache--2.0-4f46e5)](LICENSE)
 
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?style=flat&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/p1mo)
+
 [Live docs](https://vemox.github.io/vanilla-ui/) · [Components](https://vemox.github.io/vanilla-ui/#/components/button) · [API reference](docs/API.md) · [Changelog](CHANGELOG.md)
 
 <picture>
@@ -35,7 +37,7 @@ import "@vemox/vanilla-ui/styles.css";
 JSR ships the JavaScript and its types only, so with JSR load the stylesheet from a CDN:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@vemox/vanilla-ui@0.1.0/dist/vanilla-ui.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@vemox/vanilla-ui@0.1.1/dist/vanilla-ui.css">
 ```
 
 <details>
@@ -44,9 +46,9 @@ JSR ships the JavaScript and its types only, so with JSR load the stylesheet fro
 The package is plain ES modules with no bare imports, so a browser can load it straight from a CDN:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@vemox/vanilla-ui@0.1.0/dist/vanilla-ui.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@vemox/vanilla-ui@0.1.1/dist/vanilla-ui.css">
 <script type="module">
-  import { Button, toast } from "https://cdn.jsdelivr.net/npm/@vemox/vanilla-ui@0.1.0/dist/index.js";
+  import { Button, toast } from "https://cdn.jsdelivr.net/npm/@vemox/vanilla-ui@0.1.1/dist/index.js";
 
   document.body.append(Button({ label: "Hello", onClick: () => toast.success("Hi!") }));
 </script>
@@ -199,6 +201,9 @@ setTheme("dark");
 ```
 
 <img src="docs/media/themes.svg" width="900" alt="The same buttons, switch and progress bar in the light, dark, Nord, Midnight, Dracula and Solarized themes">
+
+The quickest way to your own look is the [theme studio](https://vemox.github.io/vanilla-ui/#/studio): pick a colour, watch real
+screens change, check the contrast and download the CSS. By hand it works like this:
 
 Every colour, radius, shadow and duration is a `--vui-*` custom property, and `data-theme` works on any element. A theme
 of your own is one CSS block:

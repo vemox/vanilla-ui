@@ -940,7 +940,7 @@ describe("CommentThread", () => {
   it("adds comments and replies, hides older replies, and opens a reply box", async () => {
     const onReply = vi.fn();
     const thread = mount(ui.CommentThread({ label: "Discussion", visibleReplies: 1, onReply, comments: [{ id: "1", author: "Ana", text: "Q?", replies: [{ id: "2", author: "Ben", text: "A" }, { id: "3", author: "Chen", text: "B" }] }] }));
-    expect([thread.querySelector("h2").textContent, thread.querySelector(".vui-thread__more").textContent]).toEqual(["Discussion (3)", "Show 1 earlier replies"]);
+    expect([thread.querySelector("h2").textContent, thread.querySelector(".vui-thread__more").textContent]).toEqual(["Discussion (3)", "Show 1 earlier reply"]);
     thread.querySelector(".vui-thread__more").click();
     expect(thread.querySelectorAll(".vui-thread__replies [data-vui=comment]").length).toBe(2);
     thread.openReply("1");

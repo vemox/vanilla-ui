@@ -215,7 +215,7 @@ export function CommentThread(options = {}) {
     list.replaceChildren(...comments.map((c) => {
       const replies = c.replies ?? [];
       const hidden = expanded.has(c.id) ? 0 : Math.max(0, replies.length - props.visibleReplies);
-      const more = hidden ? h("button", { type: "button", class: "vui-thread__more" }, msg("Show {count} earlier replies", { count: hidden })) : null;
+      const more = hidden ? h("button", { type: "button", class: "vui-thread__more" }, hidden === 1 ? msg("Show 1 earlier reply") : msg("Show {count} earlier replies", { count: hidden })) : null;
       more?.addEventListener("click", () => { expanded.add(c.id); render(); list.querySelector(`[data-id="${CSS.escape(c.id)}"] .vui-thread__replies .vui-comment button, [data-id="${CSS.escape(c.id)}"] .vui-thread__replies time`)?.focus?.(); });
       let box = null;
       if (replyTo === c.id) {

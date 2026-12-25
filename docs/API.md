@@ -160,6 +160,7 @@ options: Object
 @param {HTMLElement} options.trigger the element that opens it (gets aria-haspopup, aria-expanded, aria-controls)
 @param {any} [options.content] panel content (Node, string, array or function) @param {string} [options.label] accessible name of the panel
 @param {string} [options.placement="bottom"] side[-align], e.g. "bottom-start" @param {number} [options.offset=8] @param {boolean} [options.padded=true] false: no padding/max-width, for content that brings its own frame
+@param {Element | { getBoundingClientRect(): DOMRect }} [options.anchor] what the panel lines up with, when that is not the trigger (a calendar button inside a field: the field)
 @param {boolean} [options.open] controlled @param {boolean} [options.defaultOpen] uncontrolled initial state
 @param {boolean} [options.autoFocus=true] move focus into the panel on open @param {boolean} [options.closeOnEscape=true] @param {boolean} [options.closeOnOutsidePress=true]
 @param {(open: boolean, reason: string) => void} [options.onOpenChange] reason: "trigger" | "escape" | "outside" | "tab" | "api"

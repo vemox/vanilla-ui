@@ -59,6 +59,9 @@ export function knobsFor(entry) {
   return list.sort((a, b) => rank[a.kind] - rank[b.kind]).slice(0, 10);
 }
 
+/** The editors inherit `size` from the shared field options but have their own text-size control: no row of three equal editors. */
+const FIXED_SIZE = new Set(["CodeEditor", "RichTextEditor"]);
+
 /**
  * Variant examples from the option metadata: one row per size, per variant or tone, and single examples for
  * disabled, loading and error, when the component has those options. Nothing is invented: an option that does not
@@ -69,6 +72,7 @@ export function variantExamples(entry) {
   const out = [];
   for (const key of ["variant", "tone", "size"]) {
     const option = byName.get(key);
+    if (key === "size" && FIXED_SIZE.has(entry.name)) continue;
     if (option?.choices?.length > 1) out.push({ title: key === "size" ? "Sizes" : key === "tone" ? "Tones" : "Variants", each: option.choices.map((choice) => ({ [key]: choice })), labels: option.choices });
   }
   const states = [];
@@ -89,7 +93,7 @@ export function markBlocks(stage) {
   // Children of a flex container are blockified; read their own display with the stage briefly laid out as a block.
   const before = stage.style.display;
   stage.style.display = "block";
-  const blocks = [...stage.children].map((child) => { const display = getComputedStyle(child).display; return !display.startsWith("inline") && display !== "contents" && display !== "none"; });
+  const blocks = [...stage.children].map((child) => { const display = getComputedStyle(child).display; return !display.startsWith("inline") && display !== "contents" && display !== "none" && !child.matches(".vui-bubble"); });
   stage.style.display = before;
   [...stage.children].forEach((child, i) => child.toggleAttribute("data-block", blocks[i]));
 }

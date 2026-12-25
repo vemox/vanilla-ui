@@ -424,17 +424,17 @@ describe("documentation site", () => {
     }
     // the landing's own theme button switches the landing (and so the docs), floor included
     const floorNow = await page.locator(".lf-grid canvas").evaluate((c) => c.toDataURL());
-    await page.locator(".lf-nav .lf-nav__theme button").click();
+    await page.locator('.lf-nav .lf-nav__theme [data-value="light"]').click();
     await page.waitForFunction(() => document.documentElement.dataset.theme !== "dark");
     await page.waitForTimeout(300);
     const switched = await tokens();
     expect(switched.landing).toEqual(switched.site);
     expect(await page.locator(".lf-grid canvas").evaluate((c) => c.toDataURL())).not.toBe(floorNow);
-    // "system": the OS switches from dark to light while the landing is open; the canvas floor is drawn again in the new ink
-    await go(page, "/components/button");
+    // without a choice the site follows the OS: it switches while the landing is open, and the floor is drawn again in the new ink
+    await page.evaluate(() => localStorage.removeItem("vui-theme"));
     await page.emulateMedia({ colorScheme: "dark" });
-    await page.locator('.site-top .vui-themes__option[data-value="system"]').click();
-    await go(page, "/");
+    await page.reload();
+    await page.waitForSelector(".lf");
     await page.waitForTimeout(400);
     const floor = () => page.locator(".lf-grid canvas").evaluate((c) => c.toDataURL());
     const before = await floor();
@@ -554,6 +554,29 @@ describe("documentation site", () => {
     } finally {
       await server.close();
     }
+  });
+
+  it("offers light and dark only, marks the one in use, and keeps a choice when the system changes", async () => {
+    const page = await open("/components/button", { colorScheme: "dark" });
+    const state = (bar) => page.locator(`${bar} .vui-themes__option`).evaluateAll((els) => els.map((el) => [el.dataset.value, el.getAttribute("aria-pressed")]));
+    expect(await state(".site-top")).toEqual([["light", "false"], ["dark", "true"]]);
+    expect(await page.locator(".site-top .vui-themes select:visible").count()).toBe(0);
+    await page.locator('.site-top .vui-themes__option[data-value="light"]').click();
+    await page.waitForFunction(() => document.documentElement.dataset.theme === "light");
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.emulateMedia({ colorScheme: "dark" });
+    await go(page, "/");
+    await page.waitForSelector(".lf-nav");
+    expect(await state(".lf-nav")).toEqual([["light", "true"], ["dark", "false"]]);
+    // choices of earlier versions of the site ("system", a named theme) become light or dark
+    for (const old of ["system", "nord", "mine-forest"]) {
+      await page.evaluate((v) => localStorage.setItem("vui-theme", v), old);
+      await page.reload();
+      await page.waitForSelector(".lf-nav");
+      expect([old, await state(".lf-nav")]).toEqual([old, [["light", "false"], ["dark", "true"]]]);
+    }
+    expect(page.problems).toEqual([]);
+    await page.context().close();
   });
 
   it("has no accessibility violations on a sample of pages, light and dark", { timeout: 300000 }, async () => {

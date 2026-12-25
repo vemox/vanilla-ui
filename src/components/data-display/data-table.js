@@ -146,7 +146,7 @@ export function DataTable(options = /** @type {any} */ ({})) {
   const clearFilters = Button({ label: msg("Clear filters"), variant: "ghost", size: "sm", iconStart: AppIcon({ name: "close" }), onClick: () => resetFilters() });
   clearFilters.hidden = true;
   const columnsPanel = h("div", { class: "vui-datatable__columns", role: "group", "aria-label": msg("Visible columns") });
-  const columnsMenu = props.columnToggle ? Popover({ trigger: Button({ label: msg("Columns"), variant: "outline", size: "sm", iconStart: AppIcon({ name: "columns" }) }), label: msg("Choose columns"), placement: "bottom-end", content: columnsPanel }) : null;
+  const columnsMenu = props.columnToggle ? Popover({ trigger: Button({ label: msg("Columns"), variant: "outline", iconStart: AppIcon({ name: "columns" }) }), label: msg("Choose columns"), placement: "bottom-end", content: columnsPanel }) : null;
   const exportMenu = props.exportable ? DropdownMenu({ trigger: Button({ label: msg("Export"), variant: "outline", size: "sm", iconStart: AppIcon({ name: "download" }) }), label: msg("Export"), placement: "bottom-end",
     items: [
       { label: msg("Download matching rows (CSV)"), onSelect: () => exportCsv("matching") },

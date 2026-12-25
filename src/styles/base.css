@@ -6,7 +6,7 @@
   /* an icon (svg) is a component too, but it must keep the colour it inherits */
   [data-vui]:not(svg) { font-family: var(--vui-font-sans); color: var(--vui-text); line-height: var(--vui-leading-normal); }
   /* Scoped reset instead of Tailwind preflight, so the host page is never touched. */
-  [data-vui] :is(p, h1, h2, h3, h4, h5, h6, ul, ol, figure, pre) { margin: 0; }
+  [data-vui] :is(p, h1, h2, h3, h4, h5, h6, ul, ol, figure, pre), figure[data-vui] { margin: 0; }
   /* Each rule covers descendants AND the root itself: a Button/Input IS the data-vui element, and `[data-vui] button` alone only matches
      buttons INSIDE one (the browser's outset border then showed on every root-level button). */
   [data-vui] :is(button, input, textarea, select), :is(button, input, textarea, select)[data-vui] { font: inherit; color: inherit; margin: 0; }
@@ -30,12 +30,25 @@
   [data-vui] input[type="range"]:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--vui-focus-ring); outline-offset: 2px; }
   [data-vui] input[type="range"]:focus-visible::-moz-range-thumb { outline: 2px solid var(--vui-focus-ring); outline-offset: 2px; }
   [data-vui] input[type="range"]:disabled { opacity: 0.5; cursor: not-allowed; }
+  [data-vui] input[type="range"]:hover:enabled::-webkit-slider-thumb { background: var(--vui-primary-hover, var(--vui-primary)); }
   /* Dual-thumb: two stacked inputs share one custom track; only the thumbs take pointer events. */
   [data-vui] input[type="range"][data-dual] { position: absolute; inset: 0; pointer-events: none; }
   [data-vui] input[type="range"][data-dual]::-webkit-slider-runnable-track { background: transparent; }
   [data-vui] input[type="range"][data-dual]::-moz-range-track, [data-vui] input[type="range"][data-dual]::-moz-range-progress { background: transparent; }
   [data-vui] input[type="range"][data-dual]::-webkit-slider-thumb { pointer-events: auto; cursor: grab; }
   [data-vui] input[type="range"][data-dual]::-moz-range-thumb { pointer-events: auto; cursor: grab; }
+
+  /* Native selects: the browser's arrow differs per platform, so every one gets the kit's chevron, drawn from two gradients in the text colour
+     of the theme (no image to load, sharp at any zoom). !important in this lower layer beats a component's own `background` or padding. */
+  :is([data-vui] select, select[data-vui]):not([multiple], [size], .vui-select__native) {
+    -webkit-appearance: none !important; appearance: none !important; text-overflow: ellipsis; padding-inline: 0.75rem; padding-inline-end: 1.625rem !important;
+    background-image: linear-gradient(45deg, transparent calc(50% - 0.9px), var(--vui-caret, var(--vui-text-muted)) calc(50% - 0.6px) calc(50% + 0.6px), transparent calc(50% + 0.9px)), linear-gradient(-45deg, transparent calc(50% - 0.9px), var(--vui-caret, var(--vui-text-muted)) calc(50% - 0.6px) calc(50% + 0.6px), transparent calc(50% + 0.9px)) !important;
+    background-size: 5px 5px !important; background-repeat: no-repeat !important; background-position: right 14px center, right 10px center !important;
+  }
+  :is([data-vui] select, select[data-vui]):not([multiple], [size], .vui-select__native):dir(rtl) { background-position: left 10px center, left 14px center !important; }
+  /* number boxes with the kit's own − and + buttons: no second pair of arrows, which also pushed the number off centre */
+  input:is(.vui-stepnum__input, .vui-seats__input) { -moz-appearance: textfield; appearance: textfield; }
+  input:is(.vui-stepnum__input, .vui-seats__input)::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 
   /* DatePicker / DateRangePicker supply their own calendar button: hide the browser's built-in picker indicator on those inputs only (Chromium/Safari). */
   [data-vui] input[data-hide-picker]::-webkit-calendar-picker-indicator { display: none; }

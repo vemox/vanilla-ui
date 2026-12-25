@@ -47,9 +47,10 @@ export function MaskedInput(options = {}) {
   const id = props.id ?? uid("mask");
   const field = createField({ id, label: props.label, required: props.required, hideLabel: props.hideLabel, description: props.description, className: props.className });
   const digitsOnly = [...props.mask].every((c) => c !== "A" && c !== "*");
-  const input = h("input", { id, type: "text", class: "vui-control vui-control--text", name: props.name, placeholder: props.placeholder ?? props.mask, inputmode: digitsOnly ? "numeric" : "text",
+  const input = h("input", { id, type: "text", class: "vui-control vui-control--text", "data-size": props.size ?? "md", name: props.name, placeholder: props.placeholder ?? props.mask, inputmode: digitsOnly ? "numeric" : "text",
     autocomplete: props.autocomplete ?? "off", "aria-label": props.ariaLabel });
   input.disabled = Boolean(props.disabled);
+  input.readOnly = Boolean(props.readOnly);
   field.bind(input);
   field.root.append(field.labelEl, input, field.descEl, field.errEl);
   const format = (v) => applyMask(v, props.mask).value;

@@ -4,6 +4,7 @@ import { msg } from "../../core/i18n.js";
 import { AppIcon } from "../../core/icons.js";
 import { Disposer, defineComponent } from "../../core/lifecycle.js";
 import { Popover } from "../overlays/popover.js";
+import { formatRelative } from "./relative-time.js";
 
 /**
  * Bell button with an unread count that opens a list of notifications.
@@ -22,6 +23,13 @@ export function NotificationCenter({ label = msg("Notifications"), items = [], o
   const status = h("span", { role: "status", class: "ui:sr-only" });
   const root = h("span", { class: "vui-inline-action" }, popover, status);
   const unread = () => list.filter((i) => i.unread).length;
+  // a date is shown as "5 minutes ago"; any other text ("just now", "Tuesday") is shown as given
+  const when = (time) => {
+    const date = /^\d{4}-\d{2}-\d{2}/.test(time) ? new Date(time) : null;
+    return date && !Number.isNaN(date.getTime())
+      ? h("time", { class: "vui-inbox__time", datetime: time, title: date.toLocaleString() }, formatRelative(date))
+      : h("span", { class: "vui-inbox__time" }, time);
+  };
   function paint() {
     const n = unread();
     badge.textContent = n > 99 ? "99+" : String(n);
@@ -32,7 +40,7 @@ export function NotificationCenter({ label = msg("Notifications"), items = [], o
     ul.replaceChildren(...list.map((item) => h("li", {}, h("button", { type: "button", class: "vui-inbox__item", "data-id": item.id, "data-unread": String(Boolean(item.unread)) },
       h("span", { class: "vui-inbox__name" }, item.title, item.unread ? h("span", { class: "ui:sr-only" }, ` (${msg("Unread")})`) : null),
       item.body ? h("span", { class: "vui-inbox__body" }, item.body) : null,
-      item.time ? h("span", { class: "vui-inbox__time" }, item.time) : null))));
+      item.time ? when(item.time) : null))));
   }
   listen(disposer, ul, "click", (event) => {
     const button = event.target.closest("[data-id]");

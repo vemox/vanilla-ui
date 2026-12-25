@@ -8,6 +8,11 @@ const apiModule = () => ({
   name: "vui-api",
   resolveId: (id) => (id === "virtual:vui-api" ? "\0vui-api" : null),
   load: (id) => (id === "\0vui-api" ? `export default ${JSON.stringify(extractApi())};` : null),
+  // `vite` (dev): a changed comment or signature in src/ shows in the options tables after the reload that Vite does anyway
+  handleHotUpdate({ file, server }) {
+    const api = server.moduleGraph.getModuleById("\0vui-api");
+    if (api && /\/src\/.*\.js$/.test(file)) server.moduleGraph.invalidateModule(api);
+  },
 });
 
 /** Package facts for the landing page, computed at build time: name, version and how many runtime dependencies there are. */
@@ -17,7 +22,18 @@ const pkgModule = () => ({
   load: (id) => {
     if (id !== "\0vui-pkg") return null;
     const pkg = JSON.parse(readFileSync("package.json", "utf8"));
-    return `export default ${JSON.stringify({ name: pkg.name, version: pkg.version, dependencies: Object.keys(pkg.dependencies ?? {}).length })};`;
+    return `export default ${JSON.stringify({ name: pkg.name, version: pkg.version, repository: String(pkg.repository?.url ?? pkg.repository ?? "").replace(/^git\+|\.git$/g, ""), dependencies: Object.keys(pkg.dependencies ?? {}).length })};`;
+  },
+});
+
+/** The theme files as text: the theme studio reads the kit's own values from them, so its defaults are the kit. */
+const themeSourceModule = () => ({
+  name: "vui-theme-source",
+  resolveId: (id) => (id === "virtual:vui-theme-source" ? "\0vui-theme-source" : null),
+  load: (id) => (id === "\0vui-theme-source" ? `export default ${JSON.stringify(Object.fromEntries(["light", "dark", "tokens"].map((name) => [name, readFileSync(`src/themes/${name}.css`, "utf8")])))};` : null),
+  handleHotUpdate({ file, server }) {
+    const themes = server.moduleGraph.getModuleById("\0vui-theme-source");
+    if (themes && /\/src\/themes\/.*\.css$/.test(file)) server.moduleGraph.invalidateModule(themes);
   },
 });
 
@@ -41,7 +57,7 @@ const serveRoot = (command, mode) => (command !== "serve" || mode === "test" ? u
 // `vite build`                       -> distributable library in dist/ (JS + one CSS file)
 // `vite build --mode site`           -> site bundle in docs/assets (one classic script, so docs/index.html opens from disk and any subpath)
 export default defineConfig(({ command, mode }) => ({
-  plugins: [tailwindcss(), apiModule(), pkgModule()],
+  plugins: [tailwindcss(), apiModule(), pkgModule(), themeSourceModule()],
   base: "./",
   root: serveRoot(command, mode),
   server: { fs: { allow: [import.meta.dirname] } },

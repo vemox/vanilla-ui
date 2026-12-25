@@ -23,8 +23,7 @@
   /* press */
   .vui-btn:enabled:not([aria-disabled="true"]):active, .vui-pagination__btn:enabled:active, .vui-calendar__day:active:not([data-disabled="true"]), .vui-file__action:active, .vui-dismiss:active, .vui-input__action:active { scale: 0.96; }
   .vui-btn--full:enabled:active { scale: 0.99; }
-  .vui-rating__star:hover .vui-rating__glyph { scale: 1.12; }
-  .vui-color__preset:hover:enabled { scale: 1.12; }
+  .vui-color__preset:hover:enabled { border-color: var(--vui-text); }
 
   /* selection controls */
   .vui-checkbox, .vui-radio { transition: background-color var(--vui-duration-fast) var(--vui-ease), border-color var(--vui-duration-fast) var(--vui-ease), scale var(--vui-duration-fast) var(--vui-ease); }

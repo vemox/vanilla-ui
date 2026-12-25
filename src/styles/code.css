@@ -27,7 +27,9 @@
   .vui-ce__language { @apply ui:rounded-sm ui:border ui:border-solid ui:border-line ui:px-2 ui:text-sm; min-height: 2rem; background: var(--vui-background); color: var(--vui-text); max-width: 12rem; }
   .vui-ce__tools { @apply ui:flex ui:flex-wrap ui:gap-0.5; margin-inline-start: auto; }
   .vui-ce__tool { @apply ui:inline-flex ui:cursor-pointer ui:items-center ui:justify-center ui:rounded-sm ui:border-0; min-width: 2rem; height: 2rem; background: transparent; color: var(--vui-text-muted); transition: background-color var(--vui-duration-fast), color var(--vui-duration-fast); }
-  .vui-ce__tool:hover { background: var(--vui-surface-hover); color: var(--vui-text); }
+  .vui-ce__tool:disabled { cursor: not-allowed; }
+  .vui-field:has(> .vui-field__error:not(:empty)) > .vui-code-editor:not([data-focused]) { border-color: var(--vui-danger); }
+  .vui-ce__tool:hover:enabled { background: var(--vui-surface-hover); color: var(--vui-text); }
   .vui-ce__tool[aria-pressed="true"] { background: color-mix(in oklab, var(--vui-primary) 16%, transparent); color: var(--vui-text); }
   .vui-ce__letter { font-family: var(--vui-font-mono); @apply ui:text-xs ui:font-semibold; }
   :is(.vui-ce__tool, .vui-ce__language, .vui-ce__field, .vui-ce__action):focus-visible { outline: 2px solid var(--vui-focus-ring); outline-offset: 1px; }
@@ -35,11 +37,13 @@
   .vui-ce__search { @apply ui:flex ui:flex-col ui:gap-1.5 ui:px-2 ui:py-1.5; border-bottom: 1px solid var(--vui-border); background: var(--vui-surface); animation: vui-rise var(--vui-duration-fast) var(--vui-ease-out) backwards; }
   .vui-ce__search[hidden], .vui-ce__searchrow[hidden] { display: none; }
   .vui-ce__searchrow { @apply ui:flex ui:flex-wrap ui:items-center ui:gap-1; }
-  .vui-ce__field { @apply ui:min-w-0 ui:flex-1 ui:rounded-sm ui:border ui:border-solid ui:px-2 ui:text-sm; min-height: 2rem; flex-basis: 10rem; border-color: var(--vui-border-strong); background: var(--vui-background); color: var(--vui-text); }
+  .vui-ce__field { @apply ui:min-w-0 ui:flex-1 ui:rounded-sm ui:border ui:border-solid ui:px-2 ui:text-sm; min-height: 2rem; flex-basis: 6rem; border-color: var(--vui-border-strong); background: var(--vui-background); color: var(--vui-text); }
+  /* phones: the text gets a line of its own, the buttons follow together on the next one */
+  @media (max-width: 30rem) { .vui-ce__searchrow > .vui-ce__field { flex: 1 0 100%; } }
   .vui-ce__field[aria-invalid="true"] { border-color: var(--vui-danger); }
   .vui-ce__action { @apply ui:cursor-pointer ui:rounded-sm ui:border ui:border-solid ui:border-line ui:px-3 ui:text-sm; min-height: 2rem; background: var(--vui-background); color: var(--vui-text); }
   .vui-ce__action:disabled { opacity: 0.5; cursor: default; }
-  .vui-ce__count { @apply ui:text-xs ui:tabular-nums; min-width: 5.5rem; color: var(--vui-text-muted); text-align: center; }
+  .vui-ce__count { @apply ui:text-xs ui:tabular-nums; min-width: 3.5rem; color: var(--vui-text-muted); text-align: center; }
 
   .vui-ce__body { @apply ui:flex ui:min-h-0 ui:flex-1; }
   .vui-ce__scroll { @apply ui:relative ui:min-w-0 ui:flex-1 ui:overflow-auto; min-height: 8rem; max-height: 32rem; scroll-padding-inline-start: 5rem; }
@@ -54,8 +58,9 @@
   .vui-ce__line[data-highlight] .vui-ce__gutter { background: color-mix(in oklab, var(--vui-primary) 12%, var(--vui-background)); box-shadow: inset 2px 0 0 var(--vui-primary); }
   .vui-code-editor[data-focused] .vui-ce__line[data-current] .vui-ce__gutter { background: color-mix(in oklab, var(--vui-text) 6%, var(--vui-background)); color: var(--vui-text); }
   .vui-ce__number { flex: 1; text-align: end; padding-inline-start: 0.5rem; }
-  .vui-ce__fold { @apply ui:inline-flex ui:cursor-pointer ui:items-center ui:justify-center ui:border-0 ui:p-0; flex: none; width: 1.25rem; height: var(--vui-ce-lh); margin-inline: 0.125rem; background: transparent; color: inherit; opacity: 0.35; transition: opacity var(--vui-duration-fast), rotate var(--vui-duration-fast); }
-  .vui-ce__fold[hidden] { display: inline-flex; visibility: hidden; }
+  .vui-ce__fold { order: 1; @apply ui:inline-flex ui:cursor-pointer ui:items-center ui:justify-center ui:border-0 ui:p-0; flex: none; width: 1.25rem; height: var(--vui-ce-lh); margin-inline: 0.125rem; background: transparent; color: inherit; opacity: 0.35; transition: opacity var(--vui-duration-fast), rotate var(--vui-duration-fast); }
+  /* The base layer hides [hidden] with !important, and there an earlier layer wins: the row keeps the marker's place by padding instead. */
+  .vui-ce__gutter:has(> .vui-ce__fold[hidden]) { padding-inline-end: 1.5rem; }
   .vui-ce__gutter:hover .vui-ce__fold { opacity: 1; }
   .vui-ce__fold[data-closed] { opacity: 1; rotate: -90deg; }
   .vui-ce__code, .vui-ce__input { tab-size: var(--vui-ce-tab, 2); white-space: pre; padding-inline: 0.75rem; letter-spacing: normal; }

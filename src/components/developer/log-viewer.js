@@ -72,10 +72,10 @@ export function LogViewer(options) {
   const empty = h("p", { class: "vui-log__empty" });
   const root = h("div", { class: ["vui-log", props.className] },
     h("div", { class: "vui-log__bar" }, search, h("div", { class: "vui-log__chips", role: "group", "aria-label": msg("Severity") }, chips), h("span", { class: "vui-log__spacer" }),
-      pauseButton,
+      h("span", { class: "vui-log__tools" }, pauseButton,
       toolButton(disposer, { action: "copy", label: msg("Copy visible entries"), icon: "copy", run: async () => { status.textContent = (await copyText(visible.map(textOf).join("\n"))) ? msg("Copied") : msg("Copying is not available"); } }),
       toolButton(disposer, { action: "export", label: msg("Export as JSON"), icon: "download", run: () => exportAs("json") }),
-      toolButton(disposer, { action: "clear", label: msg("Clear"), icon: "trash", run: () => clear() })),
+      toolButton(disposer, { action: "clear", label: msg("Clear"), icon: "trash", run: () => clear() }))),
     h("div", { class: "vui-log__body" }, list, empty, latest),
     details,
     h("div", { class: "vui-log__foot" }, status));
