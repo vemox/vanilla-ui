@@ -4,6 +4,7 @@
  */
 import { href } from "./router.js";
 import { search, emptyResults } from "./search.js";
+import { GROUP_ICONS, PAGE_ICONS } from "./header.js";
 
 const GROUPS_KEY = "vui-docs:groups";
 
@@ -24,24 +25,23 @@ export function createNav(lib, catalog, index, { onNavigate, onSearchShortcut } 
   const { h, AppIcon } = lib;
   const groups = readGroups();
   const items = [];
-  const link = (entry, label, extra) => {
-    const a = h("a", { class: "site-nav__link", href: entry.href, "data-key": entry.key }, h("span", { class: "site-nav__label" }, label), extra ?? null);
+  const link = (entry, label, icon) => {
+    const a = h("a", { class: "site-nav__link", href: entry.href, "data-key": entry.key }, icon ? AppIcon({ name: icon, size: 16, className: "site-nav__icon" }) : null, h("span", { class: "site-nav__label" }, label));
     items.push({ key: entry.key, a });
     return a;
   };
   const keyOf = (kind, name) => `${kind}:${name}`;
   const entryOf = new Map(index.map((e) => [e.key, e]));
 
-  const field = h("input", { type: "search", class: "site-nav__search", placeholder: "Search components", "aria-label": "Search components", autocomplete: "off", spellcheck: "false" });
-  const hint = h("kbd", { class: "site-kbd site-nav__hint", "aria-hidden": "true" }, isMac() ? "⌘K" : "Ctrl K");
-  const searchBox = h("div", { class: "site-nav__searchbox" }, AppIcon({ name: "search", size: 16, className: "site-nav__searchicon" }), field, hint);
+  const field = h("input", { type: "search", class: "site-nav__search", placeholder: "Filter this list", "aria-label": "Search components", autocomplete: "off", spellcheck: "false" });
+  const searchBox = h("div", { class: "site-nav__searchbox" }, AppIcon({ name: "search", size: 16, className: "site-nav__searchicon" }), field);
   const status = h("p", { class: "site-nav__status", role: "status", hidden: true });
 
-  const section = (id, title, count, children) => {
+  const section = (id, title, count, icon, children) => {
     const open = groups[id] !== false;
     const listId = `site-nav-${id.replace(/\W+/g, "-")}`;
     const toggle = h("button", { type: "button", class: "site-nav__group-toggle", "aria-expanded": String(open), "aria-controls": listId },
-      h("span", {}, title), count == null ? null : h("span", { class: "site-nav__count" }, String(count)), AppIcon({ name: "chevron-down", size: 14, className: "site-nav__chevron" }));
+      AppIcon({ name: icon, size: 16, className: "site-nav__icon" }), h("span", { class: "site-nav__title" }, title), count == null ? null : h("span", { class: "site-nav__count" }, String(count)), AppIcon({ name: "chevron-down", size: 14, className: "site-nav__chevron" }));
     const list = h("ul", { id: listId, class: "site-nav__list", role: "list" }, children.map((child) => h("li", {}, child)));
     const wrap = h("div", { class: "site-nav__collapse" }, list);
     const group = h("section", { class: "site-nav__group", "data-group": id, "data-open": open ? "" : null }, toggle, wrap);
@@ -56,11 +56,11 @@ export function createNav(lib, catalog, index, { onNavigate, onSearchShortcut } 
   };
 
   const overview = h("ul", { class: "site-nav__list site-nav__top", role: "list" },
-    h("li", {}, link({ key: "page:landing", href: href("landing") }, "Overview")),
-    catalog.pages.map((p) => h("li", {}, link(entryOf.get(keyOf("page", p.id)), p.title))));
+    h("li", {}, link({ key: "page:landing", href: href("landing") }, "Overview", "home")),
+    catalog.pages.map((p) => h("li", {}, link(entryOf.get(keyOf("page", p.id)), p.title, PAGE_ICONS[p.id]))));
   const sections = [
-    section("guides", "Guides", null, catalog.guides.map((g) => link(entryOf.get(keyOf("guide", g.id)), g.title))),
-    ...catalog.groups.map((g) => section(g.category, g.category, g.items.length, g.items.map((c) => link(entryOf.get(keyOf("component", c.name)), c.title)))),
+    section("guides", "Guides", null, "file-text", catalog.guides.map((g) => link(entryOf.get(keyOf("guide", g.id)), g.title))),
+    ...catalog.groups.map((g) => section(g.category, g.category, g.items.length, GROUP_ICONS[g.category] ?? "circle", g.items.map((c) => link(entryOf.get(keyOf("component", c.name)), c.title)))),
   ];
   const nav = h("nav", { class: "site-nav__tree", "aria-label": "Components and guides" }, overview, sections);
   const root = h("div", { class: "site-nav" }, searchBox, status, nav);

@@ -4,10 +4,11 @@
  *   #/components/<kebab>[/<section>]
  *   #/guides/<id>[/<section>]
  *   #/icons, #/utilities[/<name>]
+ *   #/studio[/<theme in base64url>]
  * The optional last part names a heading on the page; in-page links use it instead of a second "#".
  */
 
-/** @typedef {{ view: "landing"|"component"|"guide"|"icons"|"utilities"|"missing", id?: string, section?: string, raw: string }} Route */
+/** @typedef {{ view: "landing"|"component"|"guide"|"icons"|"utilities"|"studio"|"missing", id?: string, section?: string, raw: string }} Route */
 
 /** @returns {Route} */
 export function parseRoute(hash = "") {
@@ -19,6 +20,7 @@ export function parseRoute(hash = "") {
   if (head === "guides" && id) return { view: "guide", id, section, raw };
   if (head === "icons") return { view: "icons", section: id, raw };
   if (head === "utilities") return { view: "utilities", section: id, raw };
+  if (head === "studio") return { view: "studio", section: id, raw };
   return { view: "missing", raw };
 }
 
@@ -26,7 +28,7 @@ export function parseRoute(hash = "") {
 export function href(view, id, section) {
   if (view === "landing") return "#/";
   const base = view === "component" ? `#/components/${id}` : view === "guide" ? `#/guides/${id}` : `#/${view}`;
-  const rest = view === "icons" || view === "utilities" ? id : section;
+  const rest = ["icons", "utilities", "studio"].includes(view) ? id : section;
   return rest ? `${base}/${encodeURIComponent(rest)}` : base;
 }
 

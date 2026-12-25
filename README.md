@@ -202,6 +202,9 @@ setTheme("dark");
 
 <img src="docs/media/themes.svg" width="900" alt="The same buttons, switch and progress bar in the light, dark, Nord, Midnight, Dracula and Solarized themes">
 
+The quickest way to your own look is the [theme studio](https://vemox.github.io/vanilla-ui/#/studio): pick a colour, watch real
+screens change, check the contrast and download the CSS. By hand it works like this:
+
 Every colour, radius, shadow and duration is a `--vui-*` custom property, and `data-theme` works on any element. A theme
 of your own is one CSS block:
 

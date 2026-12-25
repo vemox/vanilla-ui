@@ -174,6 +174,8 @@
   .vui-switch__input:disabled ~ .vui-switch__track { @apply ui:opacity-50; }
 
   /* ---- segmented control ---- */
+  /* no gap for a message that is not there: beside a button the control would sit a few pixels too high */
+  .vui-segmented > .vui-field__error:empty { @apply ui:absolute; }
   .vui-segmented__track { @apply ui:relative ui:inline-flex ui:max-w-full ui:self-start ui:rounded-lg ui:border ui:border-solid ui:border-line ui:bg-surface ui:p-0.5; box-shadow: var(--vui-shadow-inset); }
   .vui-segmented__track[data-full] { @apply ui:flex ui:w-full ui:self-stretch; }
   .vui-segmented__item { @apply ui:relative ui:inline-flex ui:flex-1 ui:cursor-pointer ui:items-center ui:justify-center ui:gap-2 ui:whitespace-nowrap ui:rounded-md ui:px-4 ui:text-sm ui:font-medium ui:text-muted ui:hover:text-fg; height: calc(var(--vui-height-md) - 0.375rem); z-index: 1; }
@@ -195,7 +197,7 @@
   .vui-range__stage:has(input:disabled) { opacity: 0.5; }
   [data-vui] .vui-range__stage input:disabled { opacity: 1; }
 
-  .vui-rating__row { @apply ui:inline-flex ui:items-center; margin-inline-start: -0.25rem; flex-wrap: wrap; max-inline-size: 100%; } /* ten stars wrap on a phone instead of running off it */
+  .vui-rating__row { @apply ui:inline-flex ui:items-center; margin-inline-start: -0.25rem; flex-wrap: wrap; max-inline-size: calc(100% + 0.25rem); } /* ten stars wrap on a phone instead of running off it; the margin counts, or the last star wraps beside other content */
   .vui-rating__star { @apply ui:inline-flex ui:cursor-pointer ui:rounded-md ui:p-0.5 ui:has-[:focus-visible]:outline-2 ui:has-[:focus-visible]:outline-ring ui:has-[:disabled]:cursor-not-allowed ui:has-[:disabled]:opacity-60; }
   .vui-rating__glyph { @apply ui:leading-none ui:text-line-strong; font-size: 1.875rem; }
   .vui-rating[data-size="sm"] .vui-rating__glyph { font-size: 1.25rem; }

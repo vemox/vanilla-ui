@@ -7,6 +7,7 @@
  */
 import pkg from "virtual:vui-pkg";
 import { destroyWithin } from "../examples.js";
+import { createMenu } from "../header.js";
 
 /** Published to npm and JSR under the same name. */
 const INSTALL = `npm install ${pkg.name}`;
@@ -59,26 +60,28 @@ function teamPlate(lib) {
       tabs));
 }
 
-/** The floating pill navigation. At narrow widths the text links move into a menu. */
+/** The floating navigation. At narrow widths the text links move into a menu. */
 function pillNav(lib, catalog, openSearch) {
-  const { h, IconButton, ThemeToggle, DropdownMenu, Button } = lib;
-  const links = [
-    ["Components", catalog.byName.get("Button").href],
-    ["Guides", "#/guides/install"],
-    ["Icons", "#/icons"],
-    ["Themes", "#/guides/theming"],
-  ];
+  const { h, AppIcon, IconButton, ThemeToggle, DropdownMenu, Button } = lib;
+  const first = catalog.byName.get("Button").href;
+  const siteMenu = createMenu(lib, catalog, { className: "lf-nav__links" });
   const menuButton = IconButton({ icon: "menu", label: "Menu", variant: "ghost", className: "lf-nav__menu" });
-  const menu = DropdownMenu({ trigger: menuButton, label: "Site sections", items: links.map(([label, href]) => ({ id: href, label })),
+  const small = DropdownMenu({ trigger: menuButton, label: "Site sections",
+    items: [["Components", first, "grid"], ["Guides", "#/guides/install", "file-text"], ["Icons", "#/icons", "star"], ["Theme studio", "#/studio", "palette"]].map(([label, href, icon]) => ({ id: href, label, icon })),
     onSelect: (item) => { location.hash = item.id; } });
-  return h("nav", { class: "lf-nav", "aria-label": "Site" },
+  const nav = h("nav", { class: "lf-nav", "aria-label": "Site" },
     h("a", { class: "lf-mark", href: "#/", "aria-label": "vanilla-ui, home" }, h("span", { class: "site-brand__mark", "aria-hidden": "true" }), h("span", { class: "lf-mark__name" }, "vanilla-ui")),
-    h("ul", { class: "lf-nav__links", role: "list" }, links.map(([label, href]) => h("li", {}, h("a", { href }, label)))),
+    h("a", { class: "hd-version", href: `${pkg.repository}/releases`, rel: "noreferrer", "aria-label": `v${pkg.version}, release notes` }, `v${pkg.version}`),
+    siteMenu.list,
     h("div", { class: "lf-nav__tools" },
       IconButton({ icon: "search", label: "Search the documentation", variant: "ghost", className: "lf-nav__search", onClick: openSearch }),
+      h("a", { class: "hd-source", href: pkg.repository, rel: "noreferrer", "aria-label": "Source on GitHub", title: "Source on GitHub" }, AppIcon({ name: "code", size: 18 })),
       h("span", { class: "lf-nav__theme" }, ThemeToggle({ variant: "ghost", iconOnly: true })),
-      menu,
-      Button({ label: "Browse components", href: catalog.byName.get("Button").href, size: "sm", className: "lf-nav__cta" })));
+      small,
+      Button({ label: "Browse components", href: first, size: "sm", className: "lf-nav__cta" })),
+    siteMenu.panel);
+  nav.stop = siteMenu.destroy;
+  return nav;
 }
 
 /** Plus-ticks and 2px squares at fixed spots; they brighten when the pointer comes within ~140px. */
@@ -245,6 +248,6 @@ export function landingPage(ctx) {
   return {
     node, sections: [], title: "vanilla-ui", rail: false,
     ready: () => { layout(); animateTrace(); },
-    destroy: () => { for (const fn of cleanups) fn(); for (const a of traceAnimations) a.cancel(); destroyWithin(nav); nav.remove(); },
+    destroy: () => { for (const fn of cleanups) fn(); for (const a of traceAnimations) a.cancel(); destroyWithin(nav); nav.stop(); nav.remove(); },
   };
 }

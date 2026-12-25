@@ -10,6 +10,10 @@ renamed.
 
 ### Added
 
+- **Theme studio** on the documentation site (`#/studio`): twelve starting points, one brand colour that becomes a light and a
+  dark palette, greys, type, corners, size, depth and motion, every `--vui-*` token with what it does, a contrast report that
+  repairs what fails, a live preview at real phone, tablet and desktop widths, undo, links to share a theme, import, and
+  export as CSS, setup code, Tailwind theme or JSON.
 - `Popover({ anchor })`: line the panel up with another element than its trigger.
 - `Combobox`, `MultiSelect`, `TagInput`, `MaskedInput` and `OtpInput` follow `size` ("sm", "md", "lg").
 - `NotificationCenter` shows an ISO date as "5 minutes ago"; any other text is shown as given.
@@ -26,6 +30,7 @@ renamed.
 
 ### Fixed
 
+- `Rating` broke its last star onto a second line beside other content, and `SegmentedControl` sat 3 px too high beside a button.
 - Menus, popovers and tours used the browser's button font and default margins instead of the theme's.
 - `SignaturePad` drew blurred lines on high-density screens.
 - `RichTextEditor` showed "null" in the tooltip of a tool without a shortcut; its task list uses the kit's checkbox.
