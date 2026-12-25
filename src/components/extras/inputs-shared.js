@@ -26,7 +26,7 @@ export function radios({ props, prefix, name, className, content }) {
   const disposer = new Disposer();
   const group = props.name ?? uid(`${prefix}-name`);
   const inputs = props.options.map((o) => {
-    const input = h("input", { type: "radio", class: "vui-card-radio__input", name: group, value: o.value });
+    const input = h("input", { type: "radio", class: "vui-radio vui-card-radio__input", name: group, value: o.value });
     input.disabled = Boolean(props.disabled || o.disabled);
     return input;
   });

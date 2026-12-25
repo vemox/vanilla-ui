@@ -66,7 +66,7 @@ export function attachTooltips(container, context, disposer) {
   };
   const show = (button) => {
     anchor = button;
-    tip.replaceChildren(h("span", {}, button.getAttribute("aria-label")), button.dataset.shortcut ? h("kbd", {}, button.dataset.shortcut) : null);
+    tip.replaceChildren(h("span", {}, button.getAttribute("aria-label")), ...(button.dataset.shortcut ? [h("kbd", {}, button.dataset.shortcut)] : []));
     button.setAttribute("aria-describedby", id);
     floating.show();
     floating.update();

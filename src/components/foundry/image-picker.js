@@ -26,7 +26,7 @@ export function ImagePicker(options = {}) {
   const disposer = new Disposer();
   const id = props.id ?? uid("images");
   const messages0 = createMessages(id, { description: props.description });
-  const labelEl = h("span", { id: `${id}-label`, class: "vui-label" }, props.label ?? "");
+  const labelEl = h("span", { id: `${id}-label`, class: "vui-label vui-field__label" }, props.label ?? "");
   const list = h("div", { id: `${id}-list`, class: "vui-image-picker__grid", role: "listbox", "aria-orientation": "horizontal",
     "aria-labelledby": props.label ? labelEl.id : null, "aria-label": props.label ? null : props.ariaLabel,
     "aria-multiselectable": props.multiple ? "true" : null, "aria-required": props.required ? "true" : null, "aria-disabled": props.disabled ? "true" : null });

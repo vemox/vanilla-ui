@@ -63,6 +63,7 @@
   .vui-rte__swatch { @apply ui:inline-flex ui:items-center ui:justify-center ui:font-bold; width: 1rem; height: 1rem; border: 1px solid var(--vui-border-strong); border-radius: 3px; font-size: 0.75rem; }
 
   /* The frame is a hairline; the toolbar shares the writing surface and is one row that scrolls sideways when it does not fit. */
+  .vui-field:has(> .vui-field__error:not(:empty)) > .vui-editor:not(:focus-within) { border-color: var(--vui-danger); }
   .vui-editor { @apply ui:relative ui:flex ui:w-full ui:flex-col ui:bg-bg ui:text-fg; border: 1px solid var(--vui-border); border-radius: var(--vui-radius-lg); transition: border-color var(--vui-duration-fast) var(--vui-ease), box-shadow var(--vui-duration-fast) var(--vui-ease); }
   .vui-editor:hover { border-color: var(--vui-border-strong); }
   .vui-editor:focus-within { border-color: var(--vui-focus-ring); box-shadow: 0 0 0 3px color-mix(in oklab, var(--vui-focus-ring) 18%, transparent); }
@@ -126,7 +127,7 @@
   .vui-editor__area ul[data-task] > li > .vui-rte__text { flex: 1; min-width: 0; }
   .vui-editor__area ul[data-task] > li > :is(ul, ol) { flex-basis: 100%; padding-inline-start: 1.5rem; }
   .vui-rte__check { display: inline-flex; height: 1.65em; align-items: center; user-select: none; }
-  .vui-rte__check input { width: 1rem; height: 1rem; accent-color: var(--vui-primary); cursor: pointer; }
+  .vui-rte__check input.vui-checkbox { margin: 0; }
   .vui-editor__area li[data-checked="true"] > .vui-rte__text { @apply ui:text-muted; text-decoration: line-through; }
 
   .vui-rte__object { position: relative; cursor: default; user-select: none; outline: 2px solid transparent; outline-offset: 2px; border-radius: var(--vui-radius-md, 0.5rem); transition: outline-color var(--vui-duration-fast) var(--vui-ease); }

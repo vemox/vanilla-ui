@@ -46,7 +46,7 @@ function renderBlock(item, { editable, uploads }) {
   }
   if (item.type === "li") {
     const box = item.kind === "task"
-      ? h("span", { class: "vui-rte__check", contenteditable: "false" }, h("input", { type: "checkbox", "data-check": id, "aria-label": msg("Done"), checked: item.checked, disabled: !editable }))
+      ? h("span", { class: "vui-rte__check", contenteditable: "false" }, h("input", { type: "checkbox", class: "vui-checkbox", "data-check": id, "aria-label": msg("Done"), checked: item.checked, disabled: !editable }))
       : null;
     return h("li", { "data-block": id, "data-checked": item.kind === "task" ? String(Boolean(item.checked)) : null }, box, field("span", id, item.content, { class: "vui-rte__text" }));
   }

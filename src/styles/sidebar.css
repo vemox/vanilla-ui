@@ -2,6 +2,8 @@
 @layer components.sidebar {
   .vui-sidebar { --vui-sidebar-width: 16rem; --vui-sidebar-rail: 4rem; display: flex; flex-direction: column; box-sizing: border-box; width: var(--vui-sidebar-width); max-width: 100%; min-height: 0; overflow: hidden; border: 1px solid var(--vui-border); border-radius: var(--vui-radius-xl); background: var(--vui-surface); font-size: var(--vui-text-sm); color: var(--vui-text); transition: width var(--vui-duration-slow) var(--vui-ease-out); }
   .vui-sidebar[data-collapsed="true"] { width: var(--vui-sidebar-rail); }
+  /* inside an AppShell the sidebar is the column itself: no card within the card */
+  .vui-shell__sidebar > .vui-sidebar { width: 100%; height: 100%; border: 0; border-radius: 0; }
   .vui-sidebar[data-mobile] { display: none; }
   .vui-sidebar__panel { display: flex; min-height: 0; flex: 1; flex-direction: column; }
   .vui-sidebar__header { display: flex; align-items: center; gap: 0.25rem; padding: 0.5rem; }

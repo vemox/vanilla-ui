@@ -19,10 +19,10 @@ export function Tour({ steps = [], onEnd } = {}) {
   const count = h("p", { class: "vui-tour__count" });
   const title = h("h2", { id: titleId, class: "vui-tour__title" });
   const body = h("p", { id: bodyId });
-  const back = h("button", { type: "button", class: "vui-affix" }, msg("Back"));
-  const next = h("button", { type: "button", class: "vui-affix vui-affix--primary" }, msg("Next"));
+  const back = h("button", { type: "button", class: "vui-affix vui-tour__button" }, msg("Back"));
+  const next = h("button", { type: "button", class: "vui-affix vui-affix--primary vui-tour__button" }, msg("Next"));
   const skip = h("button", { type: "button", class: "vui-textbutton" }, msg("Skip tour"));
-  const dialog = h("div", { class: "vui-popup vui-tour", role: "dialog", "aria-labelledby": titleId, "aria-describedby": bodyId, tabindex: "-1" }, count, title, body, h("div", { class: "vui-row" }, back, next, skip));
+  const dialog = h("div", { class: "vui-popup vui-tour", "data-vui": "popup", role: "dialog", "aria-labelledby": titleId, "aria-describedby": bodyId, tabindex: "-1" }, count, title, body, h("div", { class: "vui-row" }, back, next, skip));
   let at = -1;
   let live = null;
   let target = null;

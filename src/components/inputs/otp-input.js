@@ -22,7 +22,7 @@ export function OTPInput(options = {}) {
     return box;
   });
   const hidden = h("input", { type: "hidden", name: props.name });
-  const root = h("fieldset", { id, class: "vui-otp" }, h("legend", { class: "vui-otp__label" }, props.label), h("div", { class: "vui-otp__row" }, ...boxes), hidden, messages.descEl, messages.errEl);
+  const root = h("fieldset", { id, class: "vui-otp", "data-size": props.size ?? "md" }, h("legend", { class: "vui-otp__label" }, props.label), h("div", { class: "vui-otp__row" }, ...boxes), hidden, messages.descEl, messages.errEl);
   messages.bind(root, { invalid: false });
   const digits = (v) => String(v ?? "").replace(/\D/g, "").slice(0, props.length);
   const read = () => boxes.map((b) => b.value).join("");

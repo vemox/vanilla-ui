@@ -64,7 +64,9 @@ mount.append(CardStack({ label: "Getting started", cards: [
     x: "A named region; each card is a group named \"2 of 4\" and the cards that are not on top are hidden, not removed. The position line is announced politely after a move.",
     r: ["Carousel", "Wizard"] },
   ScrollRail: { d: "A thin vertical rail with a bead that follows the scroll position of a container you pass.",
-    o: `{ target: document.body }`,
+    o: `{ target: panel }`,
+    t: `const panel = h("div", { tabindex: "0", role: "region", "aria-label": "Chapters", style: { height: "160px", overflow: "auto", flex: "1" } }, h("div", {}, ...Array.from({ length: 14 }, (_, i) => h("p", {}, "Line " + (i + 1)))));
+mount.append(h("div", { style: { display: "flex", gap: "12px", height: "160px", width: "100%" } }, ScrollRail($), panel));`,
     a: `const panel = h("div", { tabindex: "0", role: "region", "aria-label": "Notes", style: { height: "180px", overflow: "auto", flex: "1", padding: "0 12px" } },
   h("div", {}, ...Array.from({ length: 14 }, (_, i) => h("p", {}, "Paragraph " + (i + 1) + ": the rail on the left follows this panel, not the page."))));
 mount.append(h("div", { style: { display: "flex", gap: "12px", height: "180px", width: "100%" } }, ScrollRail({ target: panel }), panel));`,

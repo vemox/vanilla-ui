@@ -481,6 +481,7 @@ export function SlugInput(options = {}) {
   watch();
   paint();
   sync();
+  if (props.error) parts.form.showError(props.error); // following the title at once is not an answer to the error the app passed
   return parts.form.element;
 }
 

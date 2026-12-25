@@ -1,6 +1,6 @@
 # Built-in text
 
-The 997 strings the components write themselves. Pass any of them to `setMessages()`; `{name}` parts are filled in by the component.
+The 998 strings the components write themselves. Pass any of them to `setMessages()`; `{name}` parts are filled in by the component.
 A value may be a function of those parts, for plurals. Text you pass in as an option is yours and needs no entry.
 
 ```js
@@ -40,9 +40,7 @@ A value may be a function of those parts, for plurals. Text you pass in as an op
 "{label}, {n} unread": "{label}, {n} unread",
 "{label}: {value}. Edit": "{label}: {value}. Edit",
 "{label}: confirmed": "{label}: confirmed",
-"{label}: date": "{label}: date",
 "{label}: month": "{label}: month",
-"{label}: time": "{label}: time",
 "{label}: year": "{label}: year",
 "{language} (partial highlighting)": "{language} (partial highlighting)",
 "{language} code": "{language} code",
@@ -307,6 +305,7 @@ A value may be a function of those parts, for plurals. Text you pass in as an op
 "Cue point": "Cue point",
 "Dark": "Dark",
 "date": "date",
+"Date": "Date",
 "date and time": "date and time",
 "Date range": "Date range",
 "Day": "Day",
@@ -791,6 +790,7 @@ A value may be a function of those parts, for plurals. Text you pass in as an op
 "Severity": "Severity",
 "Show {count} earlier replies": "Show {count} earlier replies",
 "Show {count} more": "Show {count} more",
+"Show 1 earlier reply": "Show 1 earlier reply",
 "Show all": "Show all",
 "Show all levels": "Show all levels",
 "Show changes": "Show changes",
@@ -900,6 +900,7 @@ A value may be a function of those parts, for plurals. Text you pass in as an op
 "This picture could not be loaded.": "This picture could not be loaded.",
 "This site uses cookies that are needed for it to work.": "This site uses cookies that are needed for it to work.",
 "time": "time",
+"Time": "Time",
 "Time left": "Time left",
 "Time zone": "Time zone",
 "Timeline": "Timeline",

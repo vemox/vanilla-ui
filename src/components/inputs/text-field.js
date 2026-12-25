@@ -108,6 +108,7 @@ function createTextControl(options, kind) {
     setAttr(control, "pattern", typeof props.pattern === "string" ? props.pattern : null);
     control.required = Boolean(props.required);
     control.disabled = Boolean(props.disabled);
+    if (revealBtn) revealBtn.disabled = Boolean(props.disabled);
     control.readOnly = Boolean(props.readOnly);
     updateAdornments();
   }

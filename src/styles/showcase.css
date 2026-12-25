@@ -8,6 +8,7 @@
 
   /* Reveal */
   .vui-reveal:not([data-stagger]), .vui-reveal[data-stagger] > * { opacity: 0; translate: 0 1.25rem; transition: opacity var(--vui-duration-slow) var(--vui-ease-out), translate var(--vui-duration-spring) var(--vui-ease-spring), scale var(--vui-duration-spring) var(--vui-ease-spring); transition-delay: var(--vui-reveal-delay, 0ms); }
+  .vui-reveal[data-stagger] { display: grid; gap: var(--vui-reveal-gap, 0.75rem); }
   .vui-reveal[data-stagger] > * { transition-delay: calc(var(--vui-reveal-delay, 0ms) + var(--vui-index, 0) * 60ms); }
   .vui-reveal[data-effect="fade"]:not([data-stagger]), .vui-reveal[data-effect="fade"][data-stagger] > * { translate: 0 0; }
   .vui-reveal[data-effect="scale"]:not([data-stagger]), .vui-reveal[data-effect="scale"][data-stagger] > * { translate: 0 0; scale: 0.94; }
@@ -27,7 +28,7 @@
   /* SpotlightCard */
   .vui-spotlight { @apply ui:relative ui:overflow-hidden ui:rounded-xl ui:border ui:border-solid ui:border-line ui:bg-surface-raised ui:p-5 ui:shadow-sm; transition: translate var(--vui-duration-spring) var(--vui-ease-spring), box-shadow var(--vui-duration-slow) var(--vui-ease-out); }
   .vui-spotlight::before { content: ""; @apply ui:pointer-events-none ui:absolute ui:inset-0 ui:opacity-0; background: radial-gradient(18rem circle at var(--vui-spot-x, 50%) var(--vui-spot-y, 0%), color-mix(in oklab, var(--vui-primary) 16%, transparent), transparent 70%); transition: opacity var(--vui-duration-slow) var(--vui-ease-out); }
-  @media (hover: hover) { .vui-spotlight:hover { translate: 0 -2px; box-shadow: var(--vui-shadow-md); } .vui-spotlight:hover::before { opacity: 1; } }
+  @media (hover: hover) { .vui-spotlight:hover { border-color: color-mix(in oklab, var(--vui-primary) 45%, var(--vui-border)); } .vui-spotlight:hover::before { opacity: 1; } }
   .vui-spotlight__body { @apply ui:relative; }
 
   /* FlipCard */
@@ -131,10 +132,13 @@
   /* SelectionBar */
   .vui-selectionbar { @apply ui:flex ui:items-center ui:justify-center; }
   .vui-selectionbar__bar { @apply ui:flex ui:flex-wrap ui:items-center ui:justify-center ui:gap-2 ui:rounded-xl ui:border ui:border-solid ui:border-line ui:bg-surface-raised ui:p-2 ui:shadow-lg; animation: vui-rise var(--vui-duration-spring) var(--vui-ease-spring); }
-  .vui-selectionbar__count { @apply ui:pe-2 ui:text-sm ui:font-medium; font-variant-numeric: tabular-nums; }
+  .vui-selectionbar__count { @apply ui:text-sm ui:font-medium; font-variant-numeric: tabular-nums; }
+  /* the count is a status region that outlives the bar, so it sits beside it; the two are drawn as one pill */
+  .vui-selectionbar[data-open] { align-items: stretch; filter: drop-shadow(0 8px 16px color-mix(in srgb, var(--vui-shadow-color) 16%, transparent)); }
+  .vui-selectionbar[data-open] .vui-selectionbar__count { @apply ui:inline-flex ui:items-center ui:whitespace-nowrap ui:border ui:border-solid ui:border-line ui:bg-surface-raised; border-inline-end: 0; border-start-start-radius: var(--vui-radius-xl); border-end-start-radius: var(--vui-radius-xl); padding-inline: 1rem 0.5rem; animation: vui-rise var(--vui-duration-spring) var(--vui-ease-spring); }
+  .vui-selectionbar[data-open] .vui-selectionbar__bar { border-inline-start: 0; border-start-start-radius: 0; border-end-start-radius: 0; box-shadow: none; }
   .vui-selectionbar[data-fixed="true"] { position: fixed; inset-inline: 1rem; bottom: 1rem; z-index: var(--vui-z-dropdown); pointer-events: none; }
   .vui-selectionbar[data-fixed="true"] > * { pointer-events: auto; }
-  .vui-selectionbar[data-fixed="true"][data-open] .vui-selectionbar__count { @apply ui:me-2 ui:rounded-full ui:border ui:border-solid ui:border-line ui:bg-surface-raised ui:px-3 ui:py-1.5 ui:shadow-md; }
 
   /* ChipGroup */
   .vui-chipgroup__row { @apply ui:flex ui:flex-wrap ui:gap-2; }
@@ -163,7 +167,7 @@
 
   /* PricingCard: the featured edge is a slowly turning conic gradient */
   .vui-plan { @apply ui:relative ui:flex ui:min-w-0 ui:flex-col ui:gap-3 ui:rounded-xl ui:border ui:border-solid ui:border-line ui:bg-surface-raised ui:p-6 ui:shadow-sm; transition: translate var(--vui-duration-spring) var(--vui-ease-spring), box-shadow var(--vui-duration-slow) var(--vui-ease-out); }
-  @media (hover: hover) { .vui-plan:hover { translate: 0 -3px; box-shadow: var(--vui-shadow-lg); } }
+  @media (hover: hover) { .vui-plan:hover { border-color: var(--vui-border-strong); } }
   .vui-plan[data-featured="true"] { border: 2px solid transparent; background: linear-gradient(var(--vui-surface-elevated), var(--vui-surface-elevated)) padding-box, conic-gradient(from var(--vui-angle), var(--vui-primary), var(--vui-info), var(--vui-success), var(--vui-primary)) border-box; box-shadow: var(--vui-shadow-lg); animation: vui-turn 6s linear infinite; }
   @keyframes vui-turn { to { --vui-angle: 360deg; } }
   .vui-plan__header { @apply ui:flex ui:items-center ui:justify-between ui:gap-2; }
@@ -184,7 +188,6 @@
     .vui-marquee__copy, [data-vui="marquee"] button.vui-marquee__toggle { display: none; }
     .vui-success__ring, .vui-success__tick, .vui-typing__dot, .vui-async__spinner, .vui-dial__list > li, .vui-selectionbar__bar, .vui-plan[data-featured="true"],
     .vui-favorite[data-pop] svg, .vui-favorite[data-pop] .vui-favorite__icon::after, .vui-bell[data-ring] .vui-bell__icon, .vui-bell[data-ring] .vui-bell__badge { animation: none; }
-    .vui-spotlight:hover, .vui-plan:hover { translate: none; }
     [data-vui] button.vui-dock__item { scale: 1; translate: none; }
     /* the fill is the only sign of progress while holding, so it stays; it is not movement across the screen */
     .vui-hold[data-holding] .vui-hold__fill { transition: transform var(--vui-hold-duration) linear !important; }

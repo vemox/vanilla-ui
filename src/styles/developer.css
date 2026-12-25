@@ -12,6 +12,8 @@
   .vui-log__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; border-bottom: 1px solid var(--vui-border); background: var(--vui-surface); padding: 0.375rem 0.5rem; }
   .vui-log__bar input.vui-log__search { width: auto; flex: 0 1 14rem; min-width: 8rem; height: 2rem; min-height: 2rem; }
   .vui-log__spacer { flex: 1; }
+  @media (max-width: 30rem) { .vui-log__bar input.vui-log__search { flex: 1 0 100%; } }
+  .vui-log__tools { display: inline-flex; margin-inline-start: auto; }
   .vui-log__chips { display: flex; gap: 0.25rem; }
   [data-vui] button.vui-log__chip { display: inline-flex; height: 1.75rem; align-items: center; gap: 0.375rem; border: 1px solid var(--vui-border); border-radius: 9999px; background: var(--vui-background); padding-inline: 0.625rem; color: var(--vui-text-muted); font: inherit; font-size: var(--vui-text-xs); cursor: pointer; }
   [data-vui] button.vui-log__chip[aria-pressed="true"] { border-color: var(--vui-border-strong); background: var(--vui-surface-hover); color: var(--vui-text); }
@@ -19,7 +21,7 @@
   .vui-log__count { font-variant-numeric: tabular-nums; color: var(--vui-text-muted); }
   .vui-log__body { position: relative; }
   .vui-log .vui-virtual { border: 0; border-radius: 0; font-family: var(--vui-font-mono); font-size: var(--vui-text-xs); }
-  .vui-log__row { display: flex; width: 100%; height: 100%; align-items: center; gap: 0.75rem; overflow: hidden; border-inline-start: 2px solid transparent; padding-inline: 0.625rem; white-space: nowrap; cursor: pointer; }
+  .vui-log__row { display: flex; width: 100%; height: 100%; align-items: center; gap: 0.75rem; overflow: hidden; border-inline-start: 2px solid transparent; padding-inline: 0.625rem 0.75rem; white-space: nowrap; cursor: pointer; }
   .vui-log__row:hover { background: var(--vui-surface); }
   .vui-log__row[aria-current] { background: color-mix(in oklab, var(--vui-primary) 12%, transparent); }
   .vui-log__row[data-level="warn"] { border-inline-start-color: var(--vui-warning); }
@@ -46,7 +48,11 @@
   .vui-env__row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto; align-items: center; gap: 0.25rem 0.5rem; animation: vui-env-in var(--vui-duration-base) var(--vui-ease-out); }
   @keyframes vui-env-in { from { opacity: 0; translate: 0 -0.25rem; } }
   .vui-env__row input.vui-env__input { width: 100%; min-width: 0; font-family: var(--vui-font-mono); font-size: var(--vui-text-sm); }
-  .vui-env__actions { display: flex; justify-content: flex-end; min-width: 8.5rem; }
+  .vui-env__actions { display: grid; grid-template-columns: repeat(4, 2rem); }
+  .vui-env__actions > [data-act="reveal"] { grid-column: 1; }
+  .vui-env__actions > [data-act="secret"] { grid-column: 2; }
+  .vui-env__actions > [data-act="copy"] { grid-column: 3; }
+  .vui-env__actions > [data-act="remove"] { grid-column: 4; }
   .vui-env__problem { grid-column: 1 / -1; margin: 0; color: var(--vui-danger); font-size: var(--vui-text-xs); }
   .vui-env__problem:empty { display: none; }
   .vui-env__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
@@ -58,6 +64,8 @@
   .vui-env__status { margin: 0; color: var(--vui-text-muted); font-size: var(--vui-text-sm); }
   .vui-env__status:empty { display: none; }
   @container vui-env (max-width: 30rem) {
+    .vui-env__actions { display: flex; }
+    .vui-env__bar:has([data-action="add"]) .vui-env__spacer { flex-basis: 100%; margin-block-start: -0.5rem; }
     .vui-env__row { grid-template-columns: minmax(0, 1fr); border-bottom: 1px solid var(--vui-border); padding-bottom: 0.5rem; }
   }
 

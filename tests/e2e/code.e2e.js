@@ -181,7 +181,7 @@ describe("CodeEditor in a browser", () => {
     expect(await drawn()).toBeLessThan(200);
     await large.locator("textarea").evaluate((el) => { el.focus(); el.setSelectionRange(0, 0); });
     await page.keyboard.press("Control+End");
-    await large.locator(".vui-ce__number", { hasText: /^5000$/ }).waitFor();
+    await large.locator(".vui-ce__number", { hasText: /^5000$/ }).waitFor({ timeout: 5000 });
     const spent = await page.evaluate(() => {
       const editor = document.querySelectorAll('.site-stage--example [data-vui="code-editor"]')[1];
       const started = performance.now();
@@ -191,6 +191,44 @@ describe("CodeEditor in a browser", () => {
     });
     expect(spent).toBeLessThan(150);
     expect(await value(page, 1)).toContain("xxxxxxxxxx");
+    await page.context().close();
+  });
+
+  it("edits only the changed part of the text area, so a large file is not laid out again on every key", async () => {
+    const page = await open();
+    const large = example(page, 1);
+    await large.locator("textarea").evaluate((el) => { el.focus(); el.setSelectionRange(el.value.length, el.value.length); });
+    const result = await page.evaluate(() => {
+      const editor = document.querySelectorAll('.site-stage--example [data-vui="code-editor"]')[1];
+      const area = editor.querySelector("textarea");
+      // count whole-value assignments: they make the browser lay out and shape all 5000 lines again
+      const own = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value");
+      let assigned = 0;
+      Object.defineProperty(area, "value", { configurable: true, get() { return own.get.call(this); }, set(v) { assigned += 1; own.set.call(this, v); } });
+      editor.insert("(");
+      editor.insert("x");
+      const value = editor.getValue();
+      delete area.value;
+      return { assigned, tail: value.slice(-3), same: area.value === value };
+    });
+    // "(" written by the editor is not auto-closed again ("0(x", not "0()x"). Chromium fires no beforeinput for
+    // execCommand, so here this only checks the result; the `writing` guard covers engines that do fire it.
+    expect(result).toEqual({ assigned: 0, tail: "0(x", same: true });
+    await page.keyboard.press("Control+z");
+    expect((await value(page, 1)).slice(-2)).not.toBe("(x");
+    await page.context().close();
+  });
+
+  it("follows the caret itself when it moves to a line that is not drawn yet", async () => {
+    const page = await open();
+    const large = example(page, 1);
+    // setSelectionRange moves the caret without the browser scrolling anything, like some browsers do for Ctrl+End
+    await large.locator("textarea").evaluate((el) => { el.focus(); el.setSelectionRange(el.value.length, el.value.length); });
+    await large.locator(".vui-ce__number", { hasText: /^5000$/ }).waitFor({ timeout: 2000 });
+    expect(await large.locator(".vui-ce__scroll").evaluate((el) => el.scrollTop)).toBeGreaterThan(50_000);
+    await large.locator("textarea").evaluate((el) => el.setSelectionRange(0, 0));
+    await large.locator(".vui-ce__number", { hasText: /^1$/ }).waitFor({ timeout: 2000 });
+    expect(await large.locator(".vui-ce__scroll").evaluate((el) => el.scrollTop)).toBe(0);
     await page.context().close();
   });
 

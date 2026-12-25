@@ -87,6 +87,19 @@ export function autoUpdate(floating, update, disposer) {
   return stop;
 }
 
+/**
+ * Where the anchor really is. A pressed button is drawn a little smaller for a moment (CSS `scale`), and a panel that opens in that
+ * moment would be placed against the shrunken box and stay a pixel or two off; this takes the press back out.
+ */
+function anchorBox(anchor) {
+  const r = anchor.getBoundingClientRect();
+  const scale = anchor instanceof Element ? Number.parseFloat(getComputedStyle(anchor).scale) : 1;
+  if (!(scale > 0) || scale === 1) return r;
+  const width = r.width / scale;
+  const height = r.height / scale;
+  return new DOMRect(r.left - (width - r.width) / 2, r.top - (height - r.height) / 2, width, height);
+}
+
 /** The boundary's box clipped to the viewport, or null when there is none (or it is too small to hold anything). */
 function boundaryBox(boundary) {
   if (!boundary) return null;
@@ -112,6 +125,9 @@ function boundaryBox(boundary) {
  */
 export function createFloating({ anchor, floating, placement = "bottom", offset = 8, padding = 8, matchWidth = false, constrainHeight = false, portalContext, boundary }) {
   let live = null;
+  // A panel lives at the end of <body>, outside its component: mark it as kit content, so the scoped base styles (font,
+  // box model, margins) reach it.
+  if (!floating.hasAttribute("data-vui")) floating.setAttribute("data-vui", "popup");
   floating.hidden = true;
   floating.style.position = "fixed";
   floating.style.left = "0px";
@@ -119,7 +135,7 @@ export function createFloating({ anchor, floating, placement = "bottom", offset 
 
   function update() {
     if (!floating.isConnected || floating.hidden) return;
-    const a = anchor.getBoundingClientRect();
+    const a = anchorBox(anchor);
     if (matchWidth) floating.style.minWidth = `${Math.round(a.width)}px`;
     // Measuring needs the height limit off for a moment, and the browser clamps every scrolled list inside to the top
     // while it is off. Keep where the reader had scrolled to and put it back after.

@@ -151,18 +151,18 @@ mount.append(Calendar({ bordered: true, defaultMonth: "2026-03", firstDay: 1, is
   ],
   Sidebar: [
     { title: "Navigation that follows the page", text: "onNavigate reports the href; call setCurrent when your router changes the page.",
-      code: `const out = h("p", { "aria-live": "polite", style: "margin:0 0 0 1rem" }, "Current: Overview");
+      code: `const out = h("p", { "aria-live": "polite", style: "margin:0;padding:1rem" }, "Current: Overview");
 const nav = Sidebar({ label: "Docs", current: "#overview", mobile: false, items: [
   { label: "Overview", href: "#overview", icon: "home" },
   { label: "Guides", icon: "file-text", open: true, items: [{ label: "Install", href: "#install" }, { label: "Theming", href: "#theming" }] },
   { label: "Settings", href: "#settings", icon: "settings" },
 ], onNavigate: (href, event, item) => { event.preventDefault(); nav.setCurrent(href); out.textContent = "Current: " + item.label; } });
-mount.append(h("div", { style: "display:flex;align-items:flex-start;height:18rem;border:1px solid var(--vui-border);border-radius:var(--vui-radius-md);overflow:hidden" }, nav, out));` },
+mount.append(h("div", { style: "display:flex;align-items:flex-start;min-height:18rem" }, nav, out));` },
     { title: "Collapsible to a rail", text: "Collapsed, the items keep their names as tooltips and stay reachable by keyboard.",
       code: `const nav = Sidebar({ label: "App", collapsible: true, collapsed: true, mobile: false, current: "Inbox", items: [
   { label: "Inbox", icon: "inbox", badge: "4" }, { label: "Calendar", icon: "calendar" }, { label: "Files", icon: "folder" },
 ] });
-mount.append(h("div", { style: "height:14rem;display:flex;border:1px solid var(--vui-border);border-radius:var(--vui-radius-md);overflow:hidden" }, nav));` },
+mount.append(h("div", { style: "height:14rem;display:flex" }, nav));` },
   ],
   CommandPalette: [
     { title: "Grouped commands with shortcuts", text: "Groups keep the list scannable; hints show the shortcut and keywords widen the match.",
@@ -240,6 +240,6 @@ mount.append(VideoPlayer({ label: "Lesson", title: "Test pattern", src: sample.v
       code: `const nav = Sidebar({ label: "Admin", current: "Users", mobile: false, items: [{ label: "Dashboard", icon: "layout-dashboard" }, { label: "Users", icon: "users", badge: "12" }, { label: "Billing", icon: "file" }] });
 const shell = AppShell({ sidebarLabel: "Admin sections", header: h("strong", {}, "Acme admin"), sidebar: nav,
   main: Card({ title: "Users", description: "12 people have access.", children: Button({ label: "Invite", size: "sm", iconStart: "plus" }) }) });
-mount.append(h("div", { style: "height:20rem;border:1px solid var(--vui-border);border-radius:var(--vui-radius-md);overflow:hidden" }, shell));` },
+mount.append(shell);` },
   ],
 };

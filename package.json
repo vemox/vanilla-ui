@@ -1,6 +1,6 @@
 {
   "name": "@vemox/vanilla-ui",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "300 framework-free UI components for the browser: plain JavaScript functions that return real DOM elements, with themes, accessibility and zero runtime dependencies.",
   "keywords": [
     "ui",

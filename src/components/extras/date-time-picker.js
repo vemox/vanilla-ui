@@ -25,8 +25,8 @@ export function DateTimePicker(options = {}) {
     finally { editing = false; }
   };
   const locale = props.locale ? { locale: props.locale } : {};
-  const date = DatePicker({ label: msg("{label}: date", { label: props.label }), defaultValue: initial.slice(0, 10), onChange: (_v, e) => changed(e), ...locale });
-  const time = TimePicker({ label: msg("{label}: time", { label: props.label }), step: props.step, defaultValue: initial.slice(11), onChange: (_v, e) => changed(e), ...locale });
+  const date = DatePicker({ label: msg("Date"), defaultValue: initial.slice(0, 10), onChange: (_v, e) => changed(e), ...locale });
+  const time = TimePicker({ label: msg("Time"), step: props.step, defaultValue: initial.slice(11), onChange: (_v, e) => changed(e), ...locale });
   const hidden = h("input", { type: "hidden", name: props.name });
   const { root, messages } = group(props, "datetime", "vui-datetime", h("div", { class: "vui-row vui-row--top" }, date, time), hidden);
   const form = formControl({ props, name: "date-time-picker", root, control: date.control, disposer, messages, fallback: "", coerce,

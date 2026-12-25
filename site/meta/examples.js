@@ -105,7 +105,8 @@ mount.append(Button({ label: "Open sheet", onClick: () => sheet.open() }), sheet
 mount.append(save);` },
   ],
   Calendar: [
-    { title: "Inline calendar (single and range)", code: `mount.append(
+    { title: "Inline calendar (single and range)", code: `mount.style.alignItems = "flex-start";
+mount.append(
   Calendar({ label: "Pick a day", showToday: true, onChange: (iso) => toast({ title: iso, duration: 2000 }) }),
   Calendar({ label: "Pick a range", mode: "range", captionLayout: "dropdown", min: "2024-01-01", max: "2030-12-31", onChange: (range) => console.log(range) }),
 );` },
@@ -212,7 +213,7 @@ mount.append(palette, Button({ label: "Open commands (Ctrl+K)", variant: "outlin
   ],
   CompareSlider: [
     { title: "Compare", code: `const panel = (className, text) => h("div", { class: className }, text);
-mount.append(CompareSlider({ label: "Old and new design", before: panel("ex-before", "Old layout"), after: panel("ex-after", "New layout") }));` },
+mount.append(CompareSlider({ label: "Old and new design", before: panel("ex-before", "Old"), after: panel("ex-after", "New") }));` },
   ],
   ConfirmField: [
     { title: "Confirm and address", code: `mount.append(ConfirmField({ phrase: "delete acme", actionLabel: "Delete project", onConfirm: () => toast({ title: "Deleted" }) }),
@@ -380,6 +381,7 @@ mount.append(stay, Button({ label: "Validate", variant: "outline", onClick: () =
   Direction: [
     { title: "Right to left", code: `mount.append(Direction({ dir: "rtl", lang: "ar", children: [
   InputGroup({ label: "الموقع", leading: "https://", trailing: ".com" }),
+  Spacer({ size: "1rem" }),
   ResizablePanels({ height: "6rem", panels: [{ label: "أ", content: "أ" }, { label: "ب", content: "ب" }, { label: "ج", content: "ج" }] }),
   Item({ title: "الإعدادات", description: "صفحة الإعدادات", media: FeaturedIcon({ name: "settings", size: "sm" }), trailing: "٣" }),
 ] }));` },
@@ -389,7 +391,7 @@ mount.append(stay, Button({ label: "Validate", variant: "outline", onClick: () =
   DisplayMenu({ groupOptions: [{ value: "status", label: "Status" }, { value: "none", label: "No grouping" }], orderOptions: [{ value: "priority", label: "Priority" }], properties: [{ value: "id", label: "ID" }, { value: "due", label: "Due date" }] }));` },
   ],
   Dock: [
-    { title: "Dock", code: `mount.append(Dock({ label: "Workspace", current: "home", items: [["home", "Home", "⌂"], ["search", "Search", "⌕"], ["files", "Files", "▤"], ["settings", "Settings", "⚙"]].map(([id, label, icon]) => ({ id, label, icon })) }));` },
+    { title: "Dock", code: `mount.append(Dock({ label: "Workspace", current: "home", items: [["home", "Home"], ["search", "Search"], ["folder", "Files"], ["settings", "Settings"]].map(([id, label]) => ({ id, label, icon: AppIcon({ name: id }) })) }));` },
   ],
   Drawer: [
     { title: "Drawer", code: `const drawer = Drawer({ title: "Filters", children: Checkbox({ label: "In stock only" }), footer: Button({ label: "Done", onClick: () => drawer.close() }) });
@@ -684,7 +686,7 @@ mount.append(overlay, Button({ label: "Save", onClick: () => { overlay.setActive
     { title: "Masked input", code: `mount.append(MaskedInput({ label: "Date (DD.MM.YYYY)", mask: "00.00.0000" }), MaskedInput({ label: "Licence plate", mask: "AA-AA 000" }));` },
   ],
   Masonry: [
-    { title: "Masonry", code: `mount.append(Masonry({ columnWidth: "10rem", items: [2, 5, 3, 1, 4, 2].map((lines, i) => Card({ title: "Note " + (i + 1), children: "Line of text. ".repeat(lines * 3) })) }));` },
+    { title: "Masonry", code: `mount.append(Masonry({ columnWidth: "10rem", items: ["Quick wins first.", "The import fails for files over 10 MB. Reproduce it, then raise the limit and say so in the message.", "Ask support which three questions come up most.", "Call back on Monday.", "Dark mode looks right everywhere except the chart legend. Check the contrast of the grey.", "Book the room."].map((children, i) => Card({ title: "Note " + (i + 1), children })) }));` },
   ],
   MediaGallery: [
     { title: "Gallery", code: `const picture = (hue, name) => ({ alt: name, caption: name, src: "data:image/png;base64," + swatch(hue) });

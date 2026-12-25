@@ -14,14 +14,15 @@ import { DropdownMenu } from "../overlays/menu.js";
 import { readStored, writeStored } from "./shared.js";
 
 /** A panel that opens under a trigger: outside press and Escape close it, focus goes back to the trigger, the browser menu stays off. */
-function popup(trigger, panel, disposer, { onOpen, onClose } = {}) {
-  const floating = createFloating({ anchor: trigger, floating: panel, placement: "bottom-start", offset: 4, matchWidth: true, constrainHeight: true });
+function popup(trigger, panel, disposer, { matchWidth = true, onOpen, onClose } = {}) {
+  // the frame around the button, not the button: panel and field share the same left and right edge
+  const floating = createFloating({ anchor: trigger.parentElement ?? trigger, floating: panel, placement: "bottom-start", offset: 4, matchWidth, constrainHeight: true });
   panel.style.zIndex = "var(--vui-z-dropdown)";
   keepNativeMenuOff(disposer, panel);
   let open = false;
   const api = {
     isOpen: () => open,
-    open() { if (open) return; open = true; floating.show(); trigger.setAttribute("aria-expanded", "true"); onOpen?.(); },
+    open() { if (open || trigger.disabled) return; open = true; floating.show(); trigger.setAttribute("aria-expanded", "true"); onOpen?.(); },
     close(restore = true) {
       if (!open) return;
       open = false;
@@ -80,7 +81,8 @@ export function TreeSelect(options) {
     render: (value) => {
       const labels = (props.multiple ? value : value == null ? [] : [value]).map((v) => byValue(v)?.node.label).filter(Boolean);
       valueText.textContent = labels.length ? labels.join(", ") : props.placeholder;
-      valueText.dataset.placeholder = String(!labels.length);
+      valueText.toggleAttribute("data-placeholder", !labels.length);
+      trigger.disabled = Boolean(props.disabled);
       if (pop?.isOpen()) draw();
     },
     api: {
@@ -213,7 +215,7 @@ export function Cascader(options) {
   const labelsOf = (path) => { let list = props.options; return path.map((value) => { const node = list.find((n) => n.value === value); list = node?.children ?? []; return node?.label ?? value; }); };
   const form = formControl({
     props, name: "cascader", root: field.root, control: trigger, disposer, messages: field, fallback: [], coerce: (v) => (Array.isArray(v) ? v.map(String) : []),
-    render: (value) => { valueText.textContent = value.length ? labelsOf(value).join(props.separator) : props.placeholder; valueText.dataset.placeholder = String(!value.length); },
+    render: (value) => { valueText.textContent = value.length ? labelsOf(value).join(props.separator) : props.placeholder; valueText.toggleAttribute("data-placeholder", !value.length); trigger.disabled = Boolean(props.disabled); },
     api: {
       update(patch) { Object.assign(props, patch); form.element.setValue(form.get()); },
       open: () => pop.open(),
@@ -222,7 +224,7 @@ export function Cascader(options) {
       getLabels: () => labelsOf(form.get()),
     },
   });
-  const pop = popup(trigger, panel, disposer, { onOpen: () => { trail = form.get().slice(0, -1); column = trail.length; draw(); focusIn(column, form.get().at(-1)); } });
+  const pop = popup(trigger, panel, disposer, { matchWidth: false, onOpen: () => { trail = form.get().slice(0, -1); column = trail.length; draw(); focusIn(column, form.get().at(-1)); } });
   function draw() {
     const columns = [];
     for (let depth = 0; depth <= trail.length; depth++) {
@@ -391,12 +393,14 @@ export function SortMenu(options) {
   const trigger = Button({ label: "", variant: "outline", size: props.size, iconStart: "sort" });
   const field = () => props.fields.find((f) => f.value === value.field) ?? props.fields[0];
   const words = (f, dir) => (dir === "asc" ? f?.ascending ?? msg("ascending") : f?.descending ?? msg("descending"));
+  // "newest first" reads right after the comma in the button, and as an item of its own it starts with a capital
+  const capital = (text) => text.charAt(0).toLocaleUpperCase() + text.slice(1);
   const items = () => [
     { type: "label", label: msg("Sort by") },
     ...props.fields.map((f) => ({ type: "radio", group: "field", label: f.label, checked: f.value === value.field, onSelect: () => set({ ...value, field: f.value }) })),
     { type: "separator" },
     { type: "label", label: msg("Order") },
-    ...["asc", "desc"].map((dir) => ({ type: "radio", group: "direction", label: words(field(), dir), checked: value.direction === dir, onSelect: () => set({ ...value, direction: dir }) })),
+    ...["asc", "desc"].map((dir) => ({ type: "radio", group: "direction", label: capital(words(field(), dir)), checked: value.direction === dir, onSelect: () => set({ ...value, direction: dir }) })),
   ];
   const menu = DropdownMenu({ trigger, items: items(), label: props.label });
   const root = h("span", { class: ["vui-sort-menu", props.className].filter(Boolean).join(" ") }, menu);

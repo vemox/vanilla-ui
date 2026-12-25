@@ -4,4 +4,4 @@ import { withConfig } from "../core/config.js";
 import { Popover as PopoverComponent } from "../components/overlays/popover.js";
 
 /** {@link PopoverComponent} with configured defaults (see configure()). */
-export const Popover = withConfig("Popover", PopoverComponent, ["trigger","content","label","placement","offset","padded","open","defaultOpen","autoFocus","closeOnEscape","closeOnOutsidePress","onOpenChange"]);
+export const Popover = withConfig("Popover", PopoverComponent, ["trigger","content","label","placement","offset","padded","anchor","open","defaultOpen","autoFocus","closeOnEscape","closeOnOutsidePress","onOpenChange"]);

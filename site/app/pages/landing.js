@@ -176,7 +176,7 @@ export function landingPage(ctx) {
     head("03", "Install", `Version ${pkg.version} on npm and JSR. The npm package carries the stylesheets; from JSR, load them from a CDN.`),
     CodeBlock({ code: `${INSTALL}\n\n# or from JSR (JavaScript only)\nnpx jsr add ${pkg.name}`, language: "bash", label: "Install commands" }),
     h("div", { class: "lf-install" },
-      h("div", {}, h("h3", {}, "Root entry"), CodeBlock({ language: "javascript", label: "Root import", code: `import { Button, toast } from "@vemox/vanilla-ui";\nimport "@vemox/vanilla-ui/styles.css";\n\ndocument.body.append(\n  Button({ label: "Save", onClick: () => toast({ title: "Saved" }) }),\n);` })),
+      h("div", {}, h("h3", {}, "Root entry"), CodeBlock({ language: "javascript", label: "Root import", code: `import { Button, toast } from "@vemox/vanilla-ui";\nimport "@vemox/vanilla-ui/styles.css";\n\ndocument.body.append(Button({\n  label: "Save",\n  onClick: () => toast({ title: "Saved" }),\n}));` })),
       h("div", {}, h("h3", {}, "One component"), Tabs({ label: "Per-component import", tabs: [
         { id: "button", label: "Button", content: CodeBlock({ language: "javascript", label: "Button import", code: `import { Button } from "@vemox/vanilla-ui/${button.id}";\nimport "@vemox/vanilla-ui/styles/base.css";\nimport "@vemox/vanilla-ui/${button.id}/styles.css";` }) },
         { id: "table", label: "DataTable", content: CodeBlock({ language: "javascript", label: "DataTable import", code: `import { DataTable } from "@vemox/vanilla-ui/data-table";\nimport "@vemox/vanilla-ui/styles/base.css";\nimport "@vemox/vanilla-ui/data-table/styles.css";` }) },

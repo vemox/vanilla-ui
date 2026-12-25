@@ -150,6 +150,7 @@ body {
 .site-kicker a:hover { color: var(--vui-foreground); text-decoration: underline; text-underline-offset: 3px; }
 .site-lead { max-width: 60ch; margin: 0; font-size: 1.125rem; line-height: 1.55; @apply ui:text-muted; }
 .site-badges { @apply ui:flex ui:flex-wrap ui:items-center ui:gap-2; margin-top: 1.25rem; }
+.site-badges__slot { display: inline-flex; }
 .site-badges__slot:empty { display: none; }
 .site-signature {
   @apply ui:inline-flex ui:items-center;
@@ -163,7 +164,7 @@ body {
 .site-section--utility > h2 { font-size: 1.125rem; }
 .site-section > p, .site-note, .site-prose p { max-width: var(--site-measure); margin: 0 0 1rem; line-height: 1.6; overflow-wrap: anywhere; }
 .site-note { @apply ui:text-muted; font-size: 0.9375rem; margin-top: 1rem; }
-:is(.site-section, .site-prose, .site-note, .site-table) code:not(.vui-code *) {
+:is(.site-section, .site-prose, .site-note, .site-table) code:not(.vui-code *, .site-stage *) {
   font-family: var(--vui-font-mono); font-size: 0.85em; padding: 0.0625rem 0.3125rem; border-radius: var(--vui-radius-sm); background: var(--vui-surface); border: 1px solid var(--vui-border);
 }
 .site-prose .vui-code, .site-section > .vui-code { margin: 0 0 1.25rem; }
@@ -194,29 +195,28 @@ body {
   background-color: var(--vui-background);
   color: var(--vui-foreground);
 }
-/* The dot grid frames the specimen and fades out toward the middle, so it never shows through a component's transparent cells. */
-.site-stage::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
-  background-image: radial-gradient(circle at 1px 1px, color-mix(in oklab, var(--vui-border-strong) 60%, transparent) 1px, transparent 0);
-  background-size: 1rem 1rem; background-position: -0.5rem -0.5rem;
-  mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, transparent 35%, #000 100%);
-}
-.site-stage > * { max-width: 100%; min-width: 0; }
+/* Bare elements an example uses around the components keep a quiet rhythm of their own. */
+.site-stage :where(p, h2, h3, h4, ul, ol):where(:not([data-vui], [data-vui] *)) { margin: 0; }
+.site-stage :where(p, li):where(:not([data-vui], [data-vui] *)) { font-size: 0.9375rem; }
+.site-stage > * { min-width: 0; }
+.site-stage > :not([data-vui]) { max-width: 100%; }
 .site-stage > [data-block] { flex: 1 1 100%; }
 /* a sidebar keeps its own width (expanded or collapsed) instead of stretching across the stage */
 .site-stage > [data-vui="sidebar"][data-block] { flex: none; }
-.site-stage--row { align-items: flex-start; align-content: flex-start; gap: 1.5rem 2rem; }
+.site-stage--row:has(> .site-variant) { align-items: flex-start; }
+.site-stage--row { align-content: flex-start; gap: 1.5rem 2rem; }
 .site-variant__body > [data-block] { width: 100%; }
-.site-variant { @apply ui:flex ui:flex-col ui:gap-2; flex: 1 1 9rem; min-width: 0; }
+.site-variant { @apply ui:flex ui:flex-col ui:gap-2; flex: 1 1 9rem; min-width: min(100%, min-content); }
 .site-variant__label { font: 500 0.6875rem/1 var(--vui-font-mono); letter-spacing: 0.02em; @apply ui:text-muted; }
-.site-variant__body { min-width: 0; }
+.site-variant__body { @apply ui:flex ui:flex-col ui:items-start ui:gap-3; min-width: 0; }
+.site-variant__body > :is(.vui-field, .vui-choice, .vui-group, fieldset, form, [data-block]) { width: 100%; }
 .site-example { margin-top: 1.5rem; }
 .site-example:first-child { margin-top: 0; }
-.site-example h3 { margin: 0 0 0.75rem; font-size: 1rem; font-weight: 600; }
+.site-example > h3, .site-example__head h3 { margin: 0 0 0.75rem; font-size: 1rem; font-weight: 600; }
 .site-example__head { @apply ui:flex ui:items-center ui:justify-between; margin-bottom: 0.75rem; }
 .site-example__head h3 { margin: 0; }
 .site-example__text { max-width: var(--site-measure); margin: -0.25rem 0 0.75rem; @apply ui:text-muted; font-size: 0.9375rem; }
-.site-stage--recipe { align-items: flex-start; align-content: flex-start; justify-content: flex-start; }
+.site-stage--recipe { align-items: center; align-content: flex-start; justify-content: flex-start; }
 .site-example > .vui-code, .site-demo .vui-code { margin: 0; }
 .site-example > .site-stage { border-end-start-radius: 0; border-end-end-radius: 0; }
 .site-example > .vui-code { border-start-start-radius: 0; border-start-end-radius: 0; border-top: 0; }
@@ -224,6 +224,8 @@ body {
 .site-demo__bar { @apply ui:flex ui:items-center ui:gap-3; min-height: 3rem; padding: 0.375rem 0.5rem 0.375rem 1rem; border-bottom: 1px solid var(--vui-border); background: var(--vui-surface); }
 .site-demo__title { flex: 1; font: 500 0.75rem/1 var(--vui-font-mono); @apply ui:text-muted; }
 .site-demo__bar .vui-choice__legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* the first example is centred, and so is a line of text beside its component */
+.site-demo > .site-stage > p[data-block]:not(:only-child) { text-align: center; }
 .site-demo > .site-stage { justify-content: center; border: 0; border-radius: 0; min-height: 11rem; padding: 2.5rem 2rem; }
 .site-knobs { display: grid; gap: 1rem; padding: 1rem 1.25rem 1.25rem; border-top: 1px solid var(--vui-border); background: var(--vui-surface); }
 .site-knobs__fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); align-items: start; gap: 0.875rem 1.25rem; }
@@ -363,7 +365,7 @@ html[data-landing] body { background: var(--vui-background); }
 .site-window__title { @apply ui:flex ui:items-center ui:gap-2; font-size: 1rem; }
 .site-window__filters { @apply ui:flex ui:flex-wrap ui:items-end; gap: 0.75rem 1.25rem; margin: 1rem 0; }
 .site-window__filters > :first-child { flex: 0 1 12rem; }
-.site-window__filters > :last-child { min-height: var(--vui-height-sm, 2rem); display: flex; align-items: center; }
+.site-window__filters > :last-child { min-height: var(--vui-height-sm, 2rem); display: flex; justify-content: center; }
 
 /* ---------------------------------------------------------------- icons page (catalogue markup from site/icon-catalogue.js) ---------------------------------------------------------------- */
 .doc-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); gap: 0.5rem; list-style: none; margin: 1rem 0 0; padding: 0; }

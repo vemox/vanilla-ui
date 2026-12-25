@@ -31,11 +31,11 @@ function createCombobox(options, multiple) {
   field.labelEl.id = `${id}-label`;
 
   const input = h("input", { id, type: "text", role: "combobox", autocomplete: "off", spellcheck: "false", "aria-autocomplete": "list", "aria-expanded": "false",
-    "aria-controls": listId, "aria-label": props.ariaLabel, class: "vui-combobox__input", placeholder: props.placeholder });
+    "aria-controls": listId, "aria-label": props.ariaLabel, class: "vui-combobox__input", placeholder: props.placeholder || " " }); // never empty: CSS asks :placeholder-shown
   input.disabled = Boolean(props.disabled);
   const chips = h("ul", { class: "vui-chips", "aria-label": msg("Selected") });
   const hidden = h("span", { hidden: true });
-  const shell = h("div", { class: "vui-control vui-combobox" }, multiple ? chips : null, input, h("span", { class: "vui-control__chevron", "aria-hidden": "true" }, AppIcon({ name: "chevron-down" })), hidden);
+  const shell = h("div", { class: "vui-control vui-combobox", "data-size": props.size ?? "md" }, multiple ? chips : null, input, h("span", { class: "vui-control__chevron", "aria-hidden": "true" }, AppIcon({ name: "chevron-down" })), hidden);
   const list = h("ul", { id: listId, role: "listbox", class: "vui-listbox", "aria-labelledby": `${id}-label` });
   keepNativeMenuOff(disposer, list);
   if (multiple) list.setAttribute("aria-multiselectable", "true");
@@ -266,7 +266,7 @@ export function TagInput(options = {}) {
   input.disabled = Boolean(props.disabled);
   const hidden = h("span", { hidden: true });
   field.bind(input);
-  field.root.append(field.labelEl, h("div", { class: "vui-control vui-combobox" }, chips, input, hidden), field.descEl, field.errEl);
+  field.root.append(field.labelEl, h("div", { class: "vui-control vui-combobox", "data-size": props.size ?? "md" }, chips, input, hidden), field.descEl, field.errEl);
 
   const form = formControl({
     props, name: "tag-input", root: field.root, control: input, disposer, messages: field, fallback: [], coerce: (v) => unique(v ?? []),

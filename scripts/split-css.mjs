@@ -91,6 +91,18 @@ function splitTop(text, test) {
   return parts.map((p) => p.trim()).filter(Boolean);
 }
 
+/** `:is(.a, .b) > .c` is two selectors, `.a > .c` and `.b > .c`: write out every combination (`:where` too, what `:not` or `:has` holds stays). */
+export function alternatives(selector) {
+  for (const { index, 0: open } of selector.matchAll(/:(?:is|where)\(/g)) {
+    const before = selector.slice(0, index);
+    if ((before.match(/\(/g) ?? []).length !== (before.match(/\)/g) ?? []).length) continue; // inside :not() or :has()
+    let end = index + open.length;
+    for (let depth = 1; depth; end += 1) depth += selector[end] === "(" ? 1 : selector[end] === ")" ? -1 : 0;
+    return splitTop(selector.slice(index + open.length, end - 1), (c) => c === ",").flatMap((one) => alternatives(`${before}${one}${selector.slice(end)}`));
+  }
+  return [selector];
+}
+
 /**
  * Who owns a style rule. For each selector in the list: when it has ancestors that name components (`.vui-card .vui-btn`),
  * the entries that contain ALL those components own it (the container styles what is put inside it); otherwise the
@@ -98,7 +110,7 @@ function splitTop(text, test) {
  * @returns {{ subject: Set<string>, context: Set<string> }[]}
  */
 export function ownership(prelude) {
-  return splitTop(prelude, (c) => c === ",").map((complex) => {
+  return splitTop(prelude, (c) => c === ",").flatMap(alternatives).map((complex) => {
     const compounds = splitTop(complex, (c) => /[\s>+~]/.test(c));
     return { subject: selectorKeys(compounds.at(-1) ?? ""), context: selectorKeys(compounds.slice(0, -1).join(" ")) };
   });

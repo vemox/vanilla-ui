@@ -3,6 +3,38 @@
 All notable changes to `@vemox/vanilla-ui` are recorded here. The project follows [Semantic Versioning](https://semver.org/);
 before 1.0.0 a minor version may change the API, and the notes say how.
 
+## 0.1.1 — 2026-12-25
+
+A visual pass over all 300 components in the light and the dark theme, on desktop and phone widths. No API was removed or
+renamed.
+
+### Added
+
+- `Popover({ anchor })`: line the panel up with another element than its trigger.
+- `Combobox`, `MultiSelect`, `TagInput`, `MaskedInput` and `OtpInput` follow `size` ("sm", "md", "lg").
+- `NotificationCenter` shows an ISO date as "5 minutes ago"; any other text is shown as given.
+
+### Changed
+
+- One chevron, one checkbox and radio geometry, one disabled look and one error edge for every form control. `disabled` now
+  covers every control inside a component, and `update({ disabled: false })` gives them back.
+- Panels line up with the whole field, edge to edge, and a long option list stops at nine rows and scrolls.
+- Highlights inside dialogs, menus and cards are mixed for the surface they sit on, so they stay visible in dark themes.
+- Hovering changes colours only; nothing moves or zooms. The coloured side stripes became an even tint and border.
+- Narrow layouts for `InboxRow`, `MemberRow`, `ConfirmField`, `Pagination`, `Stepper`, `TransferList`, `MediaPlayer`,
+  `VideoPlayer`, `LogViewer` and `EnvironmentVariableEditor`.
+
+### Fixed
+
+- Menus, popovers and tours used the browser's button font and default margins instead of the theme's.
+- `SignaturePad` drew blurred lines on high-density screens.
+- `RichTextEditor` showed "null" in the tooltip of a tool without a shortcut; its task list uses the kit's checkbox.
+- `ConfirmPopover` drew a second box inside its panel.
+- `SkeletonTable` was almost invisible in dark themes.
+- A panel opened while its button was pressed sat a pixel or two off.
+- A `DataTable` without search or menus left an empty strip above the table, and its checkboxes sat above the text line.
+- The per-component stylesheets now contain rules that components share through `:is()`.
+
 ## 0.1.0 — 2026-12-19
 
 The first public release, on npm and JSR.

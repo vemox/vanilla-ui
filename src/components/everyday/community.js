@@ -269,11 +269,13 @@ export function Likert(options) {
   const disposer = new Disposer();
   const scale = () => props.scale ?? [msg("Strongly disagree"), msg("Disagree"), msg("Neutral"), msg("Agree"), msg("Strongly agree")];
   const root = h("div", { class: ["vui-likert", props.className].filter(Boolean).join(" "), role: "group" });
+  const columns = (labels) => root.style.setProperty("--vui-likert-points", String(labels.length));
   const error = h("p", { class: "vui-field__error", "aria-live": "polite" });
   let value = { ...(props.value ?? {}) };
   function render() {
     root.setAttribute("aria-label", props.label);
     const labels = scale();
+    columns(labels);
     const head = h("div", { class: "vui-likert__row vui-likert__head", "aria-hidden": "true" }, h("span", {}), ...labels.map((l) => h("span", { class: "vui-likert__col" }, l)));
     const rows = props.statements.map((st) => {
       const textId = uid("likert");

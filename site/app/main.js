@@ -102,7 +102,7 @@ function missingPage(route) {
   const node = h("article", { class: "site-page site-page--missing" },
     ErrorState({ title: "No page here", description: `Nothing lives at “#${route.raw}”. Search for the component you were after, or start from the overview.`, headingLevel: 1,
       action: lib.Button({ label: "Search components", iconStart: "search", onClick: () => palette.open() }) }),
-    h("p", { class: "site-center" }, h("a", { href: href("landing") }, "Go to the overview")));
+    h("p", { class: "site-center" }, h("a", { class: "vui-link", href: href("landing") }, "Go to the overview")));
   return { node, sections: [], title: "Not found", rail: false };
 }
 
