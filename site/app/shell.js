@@ -1,6 +1,6 @@
 /*
  * The frame around every page: skip link, top bar, sidebar (desktop) or drawer (phone), main area and the
- * page outline rail. Built from the kit itself: Drawer, IconButton, ThemeSwitcher, CommandPalette, ScrollProgress.
+ * page outline rail. Built from the kit itself: Drawer, IconButton, ThemeSwitcher (scheme.js), CommandPalette, ScrollProgress.
  */
 import { href } from "./router.js";
 import { search, emptyResults } from "./search.js";

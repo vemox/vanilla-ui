@@ -8,6 +8,7 @@
 import pkg from "virtual:vui-pkg";
 import { destroyWithin } from "../examples.js";
 import { createMenu } from "../header.js";
+import { schemeSwitch } from "../scheme.js";
 
 /** Published to npm and JSR under the same name. */
 const INSTALL = `npm install ${pkg.name}`;
@@ -62,7 +63,7 @@ function teamPlate(lib) {
 
 /** The floating navigation. At narrow widths the text links move into a menu. */
 function pillNav(lib, catalog, openSearch) {
-  const { h, AppIcon, IconButton, ThemeToggle, DropdownMenu, Button } = lib;
+  const { h, AppIcon, IconButton, DropdownMenu, Button } = lib;
   const first = catalog.byName.get("Button").href;
   const siteMenu = createMenu(lib, catalog, { className: "lf-nav__links" });
   const menuButton = IconButton({ icon: "menu", label: "Menu", variant: "ghost", className: "lf-nav__menu" });
@@ -76,7 +77,7 @@ function pillNav(lib, catalog, openSearch) {
     h("div", { class: "lf-nav__tools" },
       IconButton({ icon: "search", label: "Search the documentation", variant: "ghost", className: "lf-nav__search", onClick: openSearch }),
       h("a", { class: "hd-source", href: pkg.repository, rel: "noreferrer", "aria-label": "Source on GitHub", title: "Source on GitHub" }, AppIcon({ name: "code", size: 18 })),
-      h("span", { class: "lf-nav__theme" }, ThemeToggle({ variant: "ghost", iconOnly: true })),
+      h("span", { class: "lf-nav__theme" }, schemeSwitch(lib)),
       small,
       Button({ label: "Browse components", href: first, size: "sm", className: "lf-nav__cta" })),
     siteMenu.panel);

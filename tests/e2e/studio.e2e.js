@@ -183,7 +183,12 @@ describe("theme studio", () => {
     await page.reload();
     await page.goto(`${SITE}#/components/button`);
     await page.waitForSelector("[data-demo=playground] .vui-btn");
-    expect(await page.evaluate(() => [document.documentElement.dataset.theme, getComputedStyle(document.documentElement).getPropertyValue("--vui-primary")])).toEqual(["mine-forest", "#127e3c"]);
+    expect(await page.evaluate(() => [document.documentElement.dataset.theme, getComputedStyle(document.documentElement).getPropertyValue("--vui-primary")])).toEqual(["light", "#127e3c"]);
+    await page.locator('.site-top .vui-themes__option[data-value="dark"]').click(); // the switch works as before, in the reader's colours
+    await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
+    const dark = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--vui-primary"));
+    expect(["#818cf8", "#4f46e5", "#127e3c"]).not.toContain(dark);
+    await page.locator('.site-top .vui-themes__option[data-value="light"]').click();
     await page.evaluate(() => { location.hash = "#/studio"; });
     await page.getByRole("button", { name: "Stop using it here" }).click();
     await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--vui-primary"))).toBe("#4f46e5");

@@ -64,7 +64,7 @@ export function studioPage(ctx, route) {
     cancelAnimationFrame(frameTimer);
     frameTimer = requestAnimationFrame(refresh);
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => { save(state); if (isUsed()) use(lib, state); }, 250);
+    saveTimer = setTimeout(() => { save(state); if (isUsed()) use(state); }, 250);
   }
   function refresh() { for (const fn of syncs) fn(); paint(); }
   const step = (from, to) => { if (!from.length) return; to.push(state); lastEdit = { key: "", at: 0 }; show(from.pop()); };
@@ -515,12 +515,8 @@ export function studioPage(ctx, route) {
   const redoButton = IconButton({ icon: "redo", label: "Redo", variant: "ghost", size: "sm", onClick: redo });
   const resetAll = IconButton({ icon: "rotate-ccw", label: "Start over", variant: "ghost", size: "sm", onClick: () => commit({ ...sanitize({}), overrides: {} }, `reset:${Date.now()}`) });
   const useButton = Button({ label: "Use on this site", variant: "outline", size: "sm", className: "st-use", onClick: () => {
-    if (isUsed()) { remove(lib, state); toast({ title: "The site wears its own theme again" }); }
-    else {
-      const names = use(lib, state);
-      lib.setTheme(lib.getTheme().base === "dark" ? names.dark : names.light);
-      toast({ title: `The whole site wears ${state.name}`, description: "It follows your changes. You find it in the theme menu too.", variant: "success" });
-    }
+    if (isUsed()) { remove(state); toast({ title: "The site wears its own theme again" }); }
+    else { use(state); toast({ title: `The whole site wears ${state.name}`, description: "In light and in dark. It follows your changes.", variant: "success" }); }
     refresh();
   } });
   const exportButton = Button({ label: "Export", size: "sm", iconStart: "download", onClick: () => openExport() });

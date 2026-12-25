@@ -14,6 +14,7 @@ renamed.
   dark palette, greys, type, corners, size, depth and motion, every `--vui-*` token with what it does, a contrast report that
   repairs what fails, a live preview at real phone, tablet and desktop widths, undo, links to share a theme, import, and
   export as CSS, setup code, Tailwind theme or JSON.
+- The documentation site switches between light and dark only; a first visit follows the system setting.
 - `Popover({ anchor })`: line the panel up with another element than its trigger.
 - `Combobox`, `MultiSelect`, `TagInput`, `MaskedInput` and `OtpInput` follow `size` ("sm", "md", "lg").
 - `NotificationCenter` shows an ISO date as "5 minutes ago"; any other text is shown as given.

@@ -19,15 +19,16 @@ import pkg from "virtual:vui-pkg";
 import { createMenu } from "./header.js";
 import { pageFoot } from "./foot.js";
 import { studioPage } from "./pages/studio.js";
+import { schemeSwitch, startScheme } from "./scheme.js";
 import { restore as restoreTheme } from "../studio/site-theme.js";
 
 /** Build the site into #app. @param {typeof import("../../src/index.js")} lib */
 export function startSite(lib) {
-  const { h, AppIcon, Drawer, ErrorState, IconButton, ScrollProgress, SkipLink, ThemeSwitcher, registerTheme, initTheme } = lib;
+  const { h, AppIcon, Drawer, ErrorState, IconButton, ScrollProgress, SkipLink, registerTheme } = lib;
 
   for (const [name, label] of [["nord", "Nord"], ["midnight", "Midnight"], ["dracula", "Dracula"], ["solarized", "Solarized"]]) registerTheme(name, { label, category: "Bundled" });
-  restoreTheme(lib); // the reader's own theme from the studio, before a stored choice of it is applied
-  initTheme({ defaultTheme: "system" });
+  restoreTheme(); // the reader's own light and dark from the studio, when the site wears them
+  startScheme(lib);
 
   const api = new Map(apiList.map((entry) => [entry.name, entry]));
   const catalog = buildCatalog(apiList, META, GUIDES);
@@ -51,8 +52,7 @@ export function startSite(lib) {
   const menu = IconButton({ icon: "menu", label: "Open navigation", className: "site-top__menu", onClick: () => {
     drawerNav = createNav(lib, catalog, index, { onNavigate: (entry) => { if (entry) recent.push(entry.key); drawer?.close(); } });
     drawerNav.setCurrent(currentKey);
-    const drawerThemes = h("div", { class: "site-drawer-themes" }, ThemeSwitcher({ label: "Theme", maxButtons: 3, transition: "circle", duration: 420, showTransitions: false }));
-    drawer = Drawer({ title: "vanilla-ui", side: "left", size: "sm", children: [drawerNav.root, drawerThemes], initialFocus: drawerNav.field,
+    drawer = Drawer({ title: "vanilla-ui", side: "left", size: "sm", children: drawerNav.root, initialFocus: drawerNav.field,
       onOpen: () => requestAnimationFrame(() => drawerNav?.reveal()),
       onClose: () => { const old = drawer; drawer = null; setTimeout(() => old?.destroy(), 320); } });
     drawer.open();
@@ -61,7 +61,7 @@ export function startSite(lib) {
   const searchButton = h("button", { type: "button", class: "site-top__search", "aria-keyshortcuts": isMac() ? "Meta+K" : "Control+K" },
     AppIcon({ name: "search", size: 16 }), h("span", { class: "site-top__search-text" }, "Search"), h("kbd", { class: "site-kbd", "aria-hidden": "true" }, isMac() ? "⌘K" : "Ctrl K"));
   searchButton.addEventListener("click", () => palette.open());
-  const themes = ThemeSwitcher({ label: "Theme", iconOnly: true, maxButtons: 3, transition: "circle", duration: 420, showTransitions: false });
+  const themes = schemeSwitch(lib);
   const brand = h("a", { class: "site-brand", href: href("landing"), "aria-label": "vanilla-ui, home" }, h("span", { class: "site-brand__mark", "aria-hidden": "true" }), h("span", { class: "site-brand__name" }, "vanilla-ui"));
   const version = h("a", { class: "hd-version", href: `${pkg.repository}/releases`, rel: "noreferrer", "aria-label": `v${pkg.version}, release notes` }, `v${pkg.version}`);
   const source = h("a", { class: "hd-source", href: pkg.repository, rel: "noreferrer", "aria-label": "Source on GitHub", title: "Source on GitHub" }, AppIcon({ name: "code", size: 18 }));
