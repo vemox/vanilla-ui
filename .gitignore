@@ -1,6 +1,7 @@
 node_modules
 # no lockfile: installs resolve the ranges in package.json (the package has no runtime dependencies)
 package-lock.json
+bun.lock
 dist
 *.log
 *.tgz
@@ -9,3 +10,5 @@ build
 # the docs site is built by `npm run build:site` (and the Pages workflow); docs/API.md and docs/MESSAGES.md are kept
 docs/index.html
 docs/assets
+
+makefile

@@ -8,6 +8,11 @@ const apiModule = () => ({
   name: "vui-api",
   resolveId: (id) => (id === "virtual:vui-api" ? "\0vui-api" : null),
   load: (id) => (id === "\0vui-api" ? `export default ${JSON.stringify(extractApi())};` : null),
+  // `vite` (dev): a changed comment or signature in src/ shows in the options tables after the reload that Vite does anyway
+  handleHotUpdate({ file, server }) {
+    const api = server.moduleGraph.getModuleById("\0vui-api");
+    if (api && /\/src\/.*\.js$/.test(file)) server.moduleGraph.invalidateModule(api);
+  },
 });
 
 /** Package facts for the landing page, computed at build time: name, version and how many runtime dependencies there are. */
