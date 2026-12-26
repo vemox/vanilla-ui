@@ -39,7 +39,7 @@ import "@vemox/vanilla-ui/styles.css";
 JSR ships the JavaScript and its types only, so with JSR load the stylesheet from a CDN:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@vemox/vanilla-ui@0.1.2/dist/vanilla-ui.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@vemox/vanilla-ui@0.1.3/dist/vanilla-ui.css">
 ```
 
 <details>
@@ -48,9 +48,9 @@ JSR ships the JavaScript and its types only, so with JSR load the stylesheet fro
 The package is plain ES modules with no bare imports, so a browser can load it straight from a CDN:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@vemox/vanilla-ui@0.1.2/dist/vanilla-ui.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@vemox/vanilla-ui@0.1.3/dist/vanilla-ui.css">
 <script type="module">
-  import { Button, toast } from "https://cdn.jsdelivr.net/npm/@vemox/vanilla-ui@0.1.2/dist/index.js";
+  import { Button, toast } from "https://cdn.jsdelivr.net/npm/@vemox/vanilla-ui@0.1.3/dist/index.js";
 
   document.body.append(Button({ label: "Hello", onClick: () => toast.success("Hi!") }));
 </script>

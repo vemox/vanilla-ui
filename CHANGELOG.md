@@ -3,7 +3,7 @@
 All notable changes to `@vemox/vanilla-ui` are recorded here. The project follows [Semantic Versioning](https://semver.org/);
 before 1.0.0 a minor version may change the API, and the notes say how.
 
-## Unreleased
+## 0.1.3 — 2026-12-26
 
 Vanilla UI has its own logo and colour. The components work as before.
 
