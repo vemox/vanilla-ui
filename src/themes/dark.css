@@ -4,7 +4,7 @@
   --vui-subtle-strength: 18%;
   --vui-state-mix: white;
 
-  --vui-primary: #818cf8;
+  --vui-primary: #3fa2ff;
   --vui-primary-foreground: #0b1020;
   --vui-secondary: #94a3b8;
   --vui-secondary-foreground: #0b1020;
@@ -35,7 +35,7 @@
   --vui-info: #38bdf8;
   --vui-info-foreground: #04131d;
   --vui-rating: #fbbf24;
-  --vui-focus-ring: #a5b4fc;
+  --vui-focus-ring: #8fcaff;
 
   --vui-shadow-color: rgb(0 0 0);
   --vui-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);

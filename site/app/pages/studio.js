@@ -181,7 +181,7 @@ export function studioPage(ctx, route) {
   const countOverrides = () => Object.values(state.overrides).reduce((sum, values) => sum + Object.keys(values).length, 0);
 
   function coloursSection() {
-    const main = ColorInput({ label: "Main colour", defaultValue: state.primary, presets: ["#4f46e5", "#0369a1", "#227670", "#127e3c", "#c03f08", "#d51b1f", "#be185d", "#7c3aed", "#27272a"], onInput: (value) => value && commit({ primary: value }) });
+    const main = ColorInput({ label: "Main colour", defaultValue: state.primary, presets: ["#1f52e6", "#4f46e5", "#0369a1", "#227670", "#127e3c", "#c03f08", "#d51b1f", "#be185d", "#7c3aed", "#27272a"], onInput: (value) => value && commit({ primary: value }) });
     const moved = h("p", { class: "st-note", role: "status" });
     onSync(() => {
       if (main.getValue() !== state.primary) main.setValue(state.primary);

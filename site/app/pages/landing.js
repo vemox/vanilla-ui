@@ -6,6 +6,7 @@
  * follows the theme picked in the docs (light, dark or a named theme).
  */
 import pkg from "virtual:vui-pkg";
+import { BRAND, brandMark, brandName } from "../brand.js";
 import { destroyWithin } from "../examples.js";
 import { createMenu } from "../header.js";
 import { schemeSwitch } from "../scheme.js";
@@ -71,7 +72,7 @@ function pillNav(lib, catalog, openSearch) {
     items: [["Components", first, "grid"], ["Guides", "#/guides/install", "file-text"], ["Icons", "#/icons", "star"], ["Theme studio", "#/studio", "palette"]].map(([label, href, icon]) => ({ id: href, label, icon })),
     onSelect: (item) => { location.hash = item.id; } });
   const nav = h("nav", { class: "lf-nav", "aria-label": "Site" },
-    h("a", { class: "lf-mark", href: "#/", "aria-label": "vanilla-ui, home" }, h("span", { class: "site-brand__mark", "aria-hidden": "true" }), h("span", { class: "lf-mark__name" }, "vanilla-ui")),
+    h("a", { class: "lf-mark", href: "#/", "aria-label": `${BRAND}, home` }, brandMark(lib), brandName(lib, "lf-mark__name")),
     h("a", { class: "hd-version", href: `#/changelog/${pkg.version}`, "aria-label": `v${pkg.version}, release notes` }, `v${pkg.version}`),
     siteMenu.list,
     h("div", { class: "lf-nav__tools" },
@@ -149,8 +150,8 @@ export function landingPage(ctx) {
   const groups = h("nav", { class: "lf-groups", "aria-label": "Component groups" },
     h("ul", { role: "list" }, catalog.groups.map((g) => h("li", {}, h("a", { href: g.items[0].href }, g.category)))));
   const footer = h("div", { class: "lf-bar" },
-    h("span", { class: "lf-bar__mark" }, h("span", { class: "site-brand__mark", "aria-hidden": "true" }), "vanilla-ui"),
-    h("span", { class: "lf-bar__facts" }, h("span", {}, `v${pkg.version}`), h("span", { "aria-hidden": "true" }, "·"), h("span", {}, "No runtime dependencies")));
+    h("span", { class: "lf-bar__mark" }, brandMark(lib), brandName(lib)),
+    h("span", { class: "lf-bar__facts" }, h("span", {}, `v${pkg.version}`), h("span", { "aria-hidden": "true" }, "·"), h("a", { href: pkg.repository.replace(/\/[^/]+$/, ""), rel: "noreferrer" }, "by vemox")));
 
   const field = h("div", { class: "lf-field", "aria-hidden": "true" }, grid, marks);
   const stage = h("div", { class: "lf-specimens", role: "group", "aria-label": "Three live components: a Badge, a Switch that changes it, and a Button" }, specimens);
@@ -247,7 +248,7 @@ export function landingPage(ctx) {
   cleanups.push(() => cancelAnimationFrame(pending));
 
   return {
-    node, sections: [], title: "vanilla-ui", rail: false,
+    node, sections: [], title: BRAND, rail: false,
     ready: () => { layout(); animateTrace(); },
     destroy: () => { for (const fn of cleanups) fn(); for (const a of traceAnimations) a.cancel(); destroyWithin(nav); nav.stop(); nav.remove(); },
   };

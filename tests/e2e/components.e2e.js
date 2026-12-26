@@ -10,10 +10,10 @@ const open = (name, options) => openComponent(env, name, options);
 const style = (locator, props) => locator.evaluate((el, names) => { const c = getComputedStyle(el); return Object.fromEntries(names.map((n) => [n, c[n]])); }, props);
 
 describe("buttons in a real browser", () => {
-  it("utilities beat the base layer: the primary button is indigo with WHITE text and 40px tall (regression: unlayered rules made it unreadable)", async () => {
+  it("utilities beat the base layer: the primary button is blue with WHITE text and 40px tall (regression: unlayered rules made it unreadable)", async () => {
     const page = await open("Button");
     const primary = example(page, "Variants").getByRole("button", { name: "primary", exact: true });
-    expect(await style(primary, ["backgroundColor", "color", "height", "borderRadius"])).toEqual({ backgroundColor: "rgb(79, 70, 229)", color: "rgb(255, 255, 255)", height: "40px", borderRadius: "9px" });
+    expect(await style(primary, ["backgroundColor", "color", "height", "borderRadius"])).toEqual({ backgroundColor: "rgb(31, 82, 230)", color: "rgb(255, 255, 255)", height: "40px", borderRadius: "9px" });
     expect(page.problems).toEqual([]);
   });
 
@@ -52,7 +52,7 @@ describe("buttons in a real browser", () => {
     await first.focus();
     await page.keyboard.press("Tab");
     await page.keyboard.press("Shift+Tab");
-    await page.waitForFunction(() => getComputedStyle(document.activeElement).outlineColor === "rgb(79, 70, 229)"); // transition-colors also animates outline-color
+    await page.waitForFunction(() => getComputedStyle(document.activeElement).outlineColor === "rgb(31, 82, 230)"); // transition-colors also animates outline-color
     expect(await page.evaluate(() => { const c = getComputedStyle(document.activeElement); return [c.outlineStyle, c.outlineWidth]; })).toEqual(["solid", "2px"]);
   });
 

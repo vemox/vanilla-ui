@@ -42,7 +42,7 @@ const hex = (text) => `rgb(${[1, 3, 5].map((i) => parseInt(text.slice(i, i + 2),
 describe("theme studio", () => {
   it("shows a change in the preview at once, also in dark, and undoes it", async () => {
     const page = await open();
-    await styleIs(page, ".vui-btn[data-variant=primary]", "background-color", "rgb(79, 70, 229)");
+    await styleIs(page, ".vui-btn[data-variant=primary]", "background-color", "rgb(31, 82, 230)");
     await section(page, "colours");
     await page.getByLabel("Main colour", { exact: true }).fill("#0369a1");
     await styleIs(page, ".vui-btn[data-variant=primary]", "background-color", hex("#0369a1"));
@@ -121,7 +121,7 @@ describe("theme studio", () => {
     const third = await open(`/studio/${evil}`);
     await third.waitForTimeout(300);
     expect(await third.evaluate(() => window.hit)).toBeUndefined();
-    await styleIs(third, ".vui-btn[data-variant=primary]", "background-color", "rgb(79, 70, 229)");
+    await styleIs(third, ".vui-btn[data-variant=primary]", "background-color", "rgb(31, 82, 230)");
     const broken = await open("/studio/not-a-theme");
     await expect.poll(() => broken.locator(".vui-toast").first().textContent()).toContain("This link holds no theme");
     for (const p of [page, other, third, broken]) await p.context().close();
@@ -187,11 +187,11 @@ describe("theme studio", () => {
     await page.locator('.site-top .vui-themes__option[data-value="dark"]').click(); // the switch works as before, in the reader's colours
     await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
     const dark = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--vui-primary"));
-    expect(["#818cf8", "#4f46e5", "#127e3c"]).not.toContain(dark);
+    expect(["#3fa2ff", "#1f52e6", "#127e3c"]).not.toContain(dark);
     await page.locator('.site-top .vui-themes__option[data-value="light"]').click();
     await page.evaluate(() => { location.hash = "#/studio"; });
     await page.getByRole("button", { name: "Stop using it here" }).click();
-    await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--vui-primary"))).toBe("#4f46e5");
+    await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--vui-primary"))).toBe("#1f52e6");
     expect(page.problems).toEqual([]);
     await page.context().close();
   });

@@ -7,6 +7,7 @@ import { GUIDES } from "../guides.js";
 import { RECIPES } from "../meta/recipes.js";
 import { EXAMPLES } from "../meta/examples.js";
 import { sample } from "../samples.js";
+import { BRAND, brandMark, brandName } from "./brand.js";
 import { buildCatalog } from "./catalog.js";
 import { href, pageKey, parseRoute, SINGLE_PAGES } from "./router.js";
 import { buildIndex, createRecent } from "./search.js";
@@ -54,7 +55,7 @@ export function startSite(lib) {
   const menu = IconButton({ icon: "menu", label: "Open navigation", className: "site-top__menu", onClick: () => {
     drawerNav = createNav(lib, catalog, index, { onNavigate: (entry) => { if (entry) recent.push(entry.key); drawer?.close(); } });
     drawerNav.setCurrent(currentKey);
-    drawer = Drawer({ title: "vanilla-ui", side: "left", size: "sm", children: drawerNav.root, initialFocus: drawerNav.field,
+    drawer = Drawer({ title: BRAND, side: "left", size: "sm", children: drawerNav.root, initialFocus: drawerNav.field,
       onOpen: () => requestAnimationFrame(() => drawerNav?.reveal()),
       onClose: () => { const old = drawer; drawer = null; setTimeout(() => old?.destroy(), 320); } });
     drawer.open();
@@ -64,7 +65,7 @@ export function startSite(lib) {
     AppIcon({ name: "search", size: 16 }), h("span", { class: "site-top__search-text" }, "Search"), h("kbd", { class: "site-kbd", "aria-hidden": "true" }, isMac() ? "⌘K" : "Ctrl K"));
   searchButton.addEventListener("click", () => palette.open());
   const themes = schemeSwitch(lib);
-  const brand = h("a", { class: "site-brand", href: href("landing"), "aria-label": "vanilla-ui, home" }, h("span", { class: "site-brand__mark", "aria-hidden": "true" }), h("span", { class: "site-brand__name" }, "vanilla-ui"));
+  const brand = h("a", { class: "site-brand", href: href("landing"), "aria-label": `${BRAND}, home` }, brandMark(lib), brandName(lib, "site-brand__name"));
   const version = h("a", { class: "hd-version", href: href("changelog", pkg.version), "aria-label": `v${pkg.version}, release notes` }, `v${pkg.version}`);
   const source = h("a", { class: "hd-source", href: pkg.repository, rel: "noreferrer", "aria-label": "Source on GitHub", title: "Source on GitHub" }, AppIcon({ name: "code", size: 18 }));
   const siteMenu = createMenu(lib, catalog);
@@ -160,7 +161,7 @@ export function startSite(lib) {
       view.ready?.();
       shown = key;
       currentKey = target.key;
-      document.title = route.view === "landing" ? "vanilla-ui: components for plain JavaScript" : `${view.title} · vanilla-ui`;
+      document.title = route.view === "landing" ? `${BRAND}: components for plain JavaScript` : `${view.title} · ${BRAND}`;
       current.textContent = route.view === "landing" ? "" : view.title;
       document.documentElement.toggleAttribute("data-landing", route.view === "landing");
       document.documentElement.toggleAttribute("data-app", Boolean(view.app)); // a tool page: no sidebar, the whole window

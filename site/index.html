@@ -3,10 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>vanilla-ui: components for plain JavaScript</title>
+    <title>Vanilla UI: components for plain JavaScript</title>
     <meta name="description" content="UI components for plain JavaScript. Each one is a function that returns a real DOM element, with no framework and no runtime dependencies." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Vanilla UI" />
+    <meta property="og:title" content="Vanilla UI: thoughtful components for the modern web" />
+    <meta property="og:description" content="300 UI components for plain JavaScript. Each one is a function that returns a real DOM element." />
+    <meta property="og:url" content="https://vemox.github.io/vanilla-ui/" />
+    <meta property="og:image" content="https://raw.githubusercontent.com/vemox/.github/main/packages/vanilla-ui/png/github-social-preview.png" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta property="og:image:alt" content="Vanilla UI by vemox" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="color-scheme" content="light dark" />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%274%27 fill=%27%234f46e5%27/%3E%3Cpath d=%27M5 5l3 6 3-6%27 fill=%27none%27 stroke=%27white%27 stroke-width=%271.6%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E" />
+    <link rel="icon" type="image/svg+xml" href="./brand/logo.svg" />
     <!-- Applies the stored theme before first paint (no flash). Same text as getThemeInitScript(). -->
     <script>(function(){try{var e=document.documentElement,p=null;try{p=localStorage.getItem("vui-theme")}catch(_){}if(p!=="light"&&p!=="dark")p=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";e.setAttribute("data-theme",p);e.setAttribute("data-theme-base",p);e.setAttribute("data-theme-pref",p)}catch(_){}})();</script>
     <!-- If the site's script cannot start, say so (and why) instead of showing "Loading the components…" forever. -->
