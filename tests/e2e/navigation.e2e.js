@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { exampleOf, openComponent, start } from "./helpers.js";
+import { exampleOf, openComponent, start, recordAnimations } from "./helpers.js";
 
 let env;
 beforeAll(async () => { env = await start(); });
@@ -56,19 +56,14 @@ describe("Accordion in a real browser", () => {
     const ret = ex.getByRole("button", { name: "Can I return an item?" });
     const panel = ex.getByRole("region", { name: "Can I return an item?" });
     expect(await ex.getByRole("button", { name: "How long does shipping take?" }).getAttribute("aria-expanded")).toBe("true");
+    const animated = await recordAnimations(page);
     await ret.click();
-    await page.waitForTimeout(60);
-    const midway = await height(panel);
-    await page.waitForTimeout(400);
-    const full = await height(panel);
-    expect(full).toBeGreaterThan(20);
-    expect(midway).toBeLessThan(full); // it really animated rather than jumping
-    expect(await panel.evaluate((el) => el.style.overflow)).toBe("");
-    await page.waitForTimeout(100);
-    expect(await ex.getByRole("region", { name: "How long does shipping take?" }).isVisible()).toBe(false);
+    await expect.poll(() => animated("[role=region]")).toBeGreaterThan(0); // it really animated rather than jumping
+    await expect.poll(() => height(panel)).toBeGreaterThan(20);
+    await expect.poll(() => panel.evaluate((el) => el.style.overflow)).toBe("");
+    await expect.poll(() => ex.getByRole("region", { name: "How long does shipping take?" }).isVisible()).toBe(false);
     await ret.click();
-    await page.waitForTimeout(450);
-    expect(await panel.isVisible()).toBe(false);
+    await expect.poll(() => panel.isVisible()).toBe(false);
     expect(page.problems).toEqual([]);
   });
 

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { contrast, exampleOf, openComponent, setTheme, start } from "./helpers.js";
+import { contrast, exampleOf, openComponent, setTheme, start, watch } from "./helpers.js";
 
 let env;
 beforeAll(async () => { env = await start(); });
@@ -61,8 +61,9 @@ describe("Toast in a real browser", () => {
     await toast.getByRole("button", { name: "Undo" }).click();
     await toast.waitFor({ state: "hidden" });
     expect(await ex.locator(".ex-output").innerText()).toBe("Restored.");
+    const saving = await watch(page.locator("body"), "[role=status]", "Saving…");
     await ex.getByRole("button", { name: "Save with progress" }).click();
-    await region(page).getByText("Saving…").waitFor();
+    await expect.poll(saving).toBe(true);
     await region(page).getByText("Saved").waitFor({ timeout: 3000 });
     expect(await region(page).locator("[data-variant=success]").count()).toBe(1);
   });

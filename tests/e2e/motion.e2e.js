@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { componentUrl, gotoComponent, newPage, start } from "./helpers.js";
+import { componentUrl, gotoComponent, newPage, start, recordAnimations } from "./helpers.js";
 
 let env;
 /** Every moved example on the open docs page (not its live preview, variants or recipes). */
@@ -21,9 +21,10 @@ const hitTest = (locator) => locator.evaluate((el) => { const r = el.getBounding
 describe("motion with no preference", () => {
   it("a modal animates in, settles with no transform, and a popup inside it is where it looks", async () => {
     const page = await open("Modal");
+    const animated = await recordAnimations(page);
     await stages(page).getByRole("button", { name: "Open modal" }).click();
     const dialog = page.locator("dialog[open]");
-    expect((await running(dialog)).length).toBeGreaterThan(0);
+    await expect.poll(() => animated("dialog")).toBeGreaterThan(0);
     await settle(page);
     expect(await dialog.evaluate((el) => [getComputedStyle(el).translate, getComputedStyle(el).scale, getComputedStyle(el).opacity])).toEqual(["none", "none", "1"]);
     await page.screenshot({ path: "/tmp/shots/open-modal.png" });

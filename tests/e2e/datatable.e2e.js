@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { contrast, exampleOf, openComponent, setTheme, start } from "./helpers.js";
+import { contrast, exampleOf, gotoComponent, newPage, openComponent, setTheme, start, watch } from "./helpers.js";
 
 let env;
 beforeAll(async () => { env = await start(); });
@@ -152,14 +152,20 @@ describe("DataTable in a real browser (client mode)", () => {
 
 describe("DataTable in a real browser (server mode and states)", () => {
   it("server mode shows loading first, then data; sort/search/page requests go to the 'server' and the table shows what it returns", async () => {
-    const page = await open("DataTable");
+    const page = await newPage(env.browser);
+    // the first load starts with the page, so the watching has to start before it
+    await page.addInitScript(() => new MutationObserver(() => {
+      const table = document.querySelectorAll(".site-stage--example")[1];
+      if (table?.querySelector("[aria-busy=true]") && table.textContent.includes("Loading…")) window.sawLoading = true;
+    }).observe(document, { subtree: true, childList: true, attributes: true }));
+    await gotoComponent(page, env, "DataTable");
     const t = example(page, "Server-side table (simulated)");
-    await t.getByText("Loading…").first().waitFor();
+    await page.waitForFunction(() => window.sawLoading);
     await visibleRows(t).first().waitFor({ timeout: 4000 });
     expect(await t.getByText("Showing 1–10 of 240").count()).toBe(1);
+    const busy = await watch(t, "[aria-busy=true]");
     await t.getByRole("button", { name: /^Title/ }).click(); // ascending by title: "Ticket 1", "Ticket 10", ...
-    await t.getByText("Loading…").first().waitFor();
-    expect(await t.locator("[aria-busy=true]").count()).toBe(1);
+    await expect.poll(busy).toBe(true);
     await page.waitForFunction(() => document.querySelectorAll(".site-stage--example")[1].querySelector("[aria-busy=true]") === null, null, { timeout: 4000 });
     expect(await visibleRows(t).first().locator("td").first().innerText()).toBe("Ticket 1");
     await t.getByRole("searchbox").fill("ticket 24");

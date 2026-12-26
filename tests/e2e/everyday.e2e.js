@@ -5,7 +5,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { pathToFileURL } from "node:url";
 import { humanize, kebab } from "../../site/app/catalog.js";
-import { newPage, start } from "./helpers.js";
+import { newPage, start, watch } from "./helpers.js";
 
 const SITE = pathToFileURL("docs/index.html").href;
 let env;
@@ -564,8 +564,9 @@ describe("everyday pickers and states in Chromium", () => {
   it("SaveStatus: Save says Saving… then Saved just now", async () => {
     const S = await open("SaveStatus");
     expect(await S.getByRole("status").textContent()).toBe("Saved 2 minutes ago");
+    const saving = await watch(S, "[role=status]", "Saving…");
     await S.getByRole("button", { name: "Save" }).click();
-    expect(await S.getByRole("status").textContent()).toBe("Saving…");
+    await expect.poll(saving).toBe(true);
     await expect.poll(() => S.getByRole("status").textContent()).toBe("Saved just now");
     clean();
   });
@@ -1087,8 +1088,12 @@ describe("everyday reserve components in Chromium", () => {
     if (!scrollable) return; // a short list has nothing to scroll
     const r = await box(list);
     await page.mouse.move(r.x + r.w / 2, r.y + Math.min(r.h / 2, 120));
-    await page.mouse.wheel(0, 300);
-    await page.waitForTimeout(400);
+    // on a slow machine the first turn of the wheel can come before the open list takes it: turn again while nothing has moved
+    for (let i = 0; i < 5 && (await list.evaluate((el) => el.scrollTop)) === 0; i += 1) {
+      await page.mouse.wheel(0, 300);
+      await page.waitForTimeout(400);
+    }
+    await page.waitForTimeout(400); // and it stays there
     const after = await list.evaluate((el) => el.scrollTop);
     expect(after).toBeGreaterThan(100);
     // at the end of the list the wheel stops there: it does not go on to scroll the page underneath

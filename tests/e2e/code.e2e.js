@@ -123,6 +123,9 @@ describe("CodeEditor in a browser", () => {
     expect(await value(page)).toBe("c bb aa bb aa");
     await example(page).getByRole("button", { name: "Replace all" }).click();
     expect(await value(page)).toBe("c bb c bb c");
+    // nothing is left to replace, so the button is disabled now; a reader needs a moment before the next key, and focus must not be lost
+    await page.waitForTimeout(150);
+    expect(await find.evaluate((el) => el === document.activeElement)).toBe(true);
     await page.keyboard.press("Escape");
     expect(await example(page).locator("textarea").evaluate((el) => el === document.activeElement)).toBe(true);
     await page.context().close();

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { gotoComponent, newPage, start } from "./helpers.js";
+import { gotoComponent, newPage, start, watch } from "./helpers.js";
 
 let env;
 beforeAll(async () => { env = await start(); });
@@ -254,15 +254,25 @@ describe("clipboard, images and files", () => {
     const box = page.locator(".site-stage--example").nth(1);
     await box.getByRole("textbox").click();
     const chooser = () => box.locator("input[type=file]");
+    const uploading = await watch(box, ".vui-rte__upload");
     await chooser().setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("x".repeat(500)) });
-    await box.locator(".vui-rte__upload").waitFor();
-    await page.screenshot({ path: "/tmp/shots/editor-upload.png" });
+    await expect.poll(uploading).toBe(true);
     await box.locator(".vui-rte__file").waitFor();
     const html = () => page.evaluate(() => document.querySelectorAll('.site-stage--example [data-vui="rich-text-editor"]')[1].getValue());
     expect(await html()).toContain('data-attachment="" data-size="500" data-mime="text/plain"');
 
+    // press Cancel the moment it shows: the simulated upload does not wait for a slow test machine
+    await box.evaluate((el) => {
+      window.cancelled = new Promise((resolve) => {
+        const look = new MutationObserver(() => {
+          const button = el.querySelector("[data-upload=cancel]");
+          if (button) { look.disconnect(); button.click(); resolve(true); }
+        });
+        look.observe(el, { subtree: true, childList: true });
+      });
+    });
     await chooser().setInputFiles({ name: "stop.txt", mimeType: "text/plain", buffer: Buffer.from("y") });
-    await box.getByRole("button", { name: "Cancel" }).click();
+    await page.evaluate(() => window.cancelled);
     expect(await box.locator(".vui-rte__upload").count()).toBe(0);
     expect(await html()).not.toContain("stop.txt");
 

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { contrast, gotoComponent, newPage, setTheme, start } from "./helpers.js";
+import { contrast, gotoComponent, newPage, setTheme, start, recordAnimations } from "./helpers.js";
 
 let env;
 const stages = (page) => page.locator(".site-stage--example");
@@ -11,7 +11,6 @@ const TOKEN_PAIRS = [["text", "background", 4.5], ["text-muted", "surface", 4.5]
   ["neutral", "background", 3], ["border-strong", "background", 3], ["border-strong", "surface", 3],
   ["text-subtle", "background", 4.5], ["text-muted", "surface-elevated", 4.5], ["focus-ring", "background", 3], ["secondary-foreground", "secondary", 4.5], ["accent-foreground", "accent", 4.5],
   ["success-foreground", "success", 4.5], ["warning-foreground", "warning", 4.5], ["danger-foreground", "danger", 4.5], ["info-foreground", "info", 4.5]];
-const runningAnimations = (page) => page.evaluate(() => [...document.querySelector(".site-stage--example .ex-list").children].reduce((n, c) => n + c.getAnimations().length, 0));
 
 describe("foundation in a real browser", () => {
   it("the pages of the first examples render with zero console problems", async () => {
@@ -60,18 +59,20 @@ describe("foundation in a real browser", () => {
   it.each([["no-preference", true], ["reduce", false]])("animateChildren with reduced-motion=%s animates on add: %s", async (rm, animates) => {
     const page = await newPage(env.browser, { reducedMotion: rm });
     await gotoComponent(page, env, "List");
+    const animated = await recordAnimations(page);
     await stages(page).getByRole("button", { name: "Add item" }).click();
-    await page.waitForTimeout(40);
-    expect((await runningAnimations(page)) > 0).toBe(animates);
+    if (animates) await expect.poll(() => animated(".ex-list > *")).toBeGreaterThan(0);
+    else { await page.waitForTimeout(150); expect(await animated(".ex-list > *")).toBe(0); }
   });
 
   it("the global animations switch stops animation", async () => {
     const page = await newPage(env.browser);
     await gotoComponent(page, env, "List");
     await page.evaluate(() => window.vui.setAnimationsEnabled(false)); // the library's global switch
+    const animated = await recordAnimations(page);
     await stages(page).getByRole("button", { name: "Add item" }).click();
-    await page.waitForTimeout(40);
-    expect(await runningAnimations(page)).toBe(0);
+    await page.waitForTimeout(150);
+    expect(await animated(".ex-list > *")).toBe(0);
   });
 
   it("adding and removing animated list items in rapid succession never throws (removal race)", async () => {

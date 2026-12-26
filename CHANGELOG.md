@@ -31,6 +31,7 @@ renamed.
 
 ### Fixed
 
+- `CodeEditor`: after "Replace all" the focus was lost and Escape no longer closed the search; it now moves to the search field.
 - `Rating` broke its last star onto a second line beside other content, and `SegmentedControl` sat 3 px too high beside a button.
 - Menus, popovers and tours used the browser's button font and default margins instead of the theme's.
 - `SignaturePad` drew blurred lines on high-density screens.

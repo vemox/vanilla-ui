@@ -5,7 +5,7 @@
  */
 import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { componentUrl, newPage, start, useTestThemes } from "./helpers.js";
+import { componentUrl, expectThemeAtRest, newPage, start, useTestThemes } from "./helpers.js";
 
 let env;
 beforeAll(async () => { env = await start(); });
@@ -82,7 +82,8 @@ describe("CSS-only themes", () => {
     await page.evaluate(() => window.vui.transitionTheme("nord", { preview: true, transition: "circle", duration: 200 }));
     expect(await page.evaluate(() => [document.documentElement.dataset.theme, window.vui.getTheme().mode])).toEqual(["nord", "light"]);
     await page.evaluate(() => window.vui.transitionTheme(null, { transition: "fade", duration: 200 }));
-    expect(await page.evaluate(() => [document.documentElement.dataset.theme, document.documentElement.hasAttribute("data-theme-preview"), document.documentElement.hasAttribute("data-vui-transition"), document.getAnimations().length])).toEqual(["light", false, false, 0]);
+    expect(await page.evaluate(() => [document.documentElement.dataset.theme, document.documentElement.hasAttribute("data-theme-preview"), document.documentElement.hasAttribute("data-vui-transition")])).toEqual(["light", false, false]);
+    await expectThemeAtRest(page);
     await page.context().close();
   });
 
@@ -92,7 +93,8 @@ describe("CSS-only themes", () => {
       const names = ["dark", "nord", "light", "midnight", "solarized", "dracula", "system", "dark"];
       await Promise.all(names.map((name, i) => window.vui.transitionTheme(name, { transition: ["circle", "pixel", "wipe", "anime-cut", "circle-push", "fade"][i % 6], duration: 300 })));
     });
-    expect(await page.evaluate(() => [document.documentElement.dataset.theme, window.vui.getTheme().mode, document.documentElement.hasAttribute("data-vui-transition"), document.querySelectorAll(".vui-theme-layer").length, document.getAnimations().length])).toEqual(["dark", "dark", false, 0, 0]);
+    expect(await page.evaluate(() => [document.documentElement.dataset.theme, window.vui.getTheme().mode, document.documentElement.hasAttribute("data-vui-transition"), document.querySelectorAll(".vui-theme-layer").length])).toEqual(["dark", "dark", false, 0]);
+    await expectThemeAtRest(page);
     expect(page.problems).toEqual([]);
     await page.context().close();
   });
