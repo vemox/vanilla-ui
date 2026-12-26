@@ -1,4 +1,4 @@
-import { h, uid } from "../../core/element.js";
+import { h, uid, withDefaults } from "../../core/element.js";
 import { listen } from "../../core/events.js";
 import { msg } from "../../core/i18n.js";
 import { AppIcon } from "../../core/icons.js";
@@ -18,7 +18,7 @@ const nodes = (list) => list.flat().filter((v) => v != null && v !== false).map(
  *   the top (load older entries there, then prepend them); it runs again only after the next prepend.
  */
 export function MessageScroller(options) {
-  const props = { height: "24rem", threshold: 32, ...options };
+  const props = withDefaults({ height: "24rem", threshold: 32 }, options);
   const disposer = new Disposer();
   const id = uid("log");
   const content = h("div", { id: `${id}-content`, class: "vui-scroller__content" });

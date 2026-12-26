@@ -7,6 +7,7 @@ import { Disposer, defineComponent } from "../../core/lifecycle.js";
  * @param {{ items: {title: string, time?: string|Date, timeLabel?: string, description?: string, state?: "done"|"current"|"upcoming"}[], label?: string, locale?: string }} options
  */
 export function Timeline({ items = [], label = msg("Timeline"), locale } = {}) {
+  items ??= [];
   const format = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
   const root = h("ol", { class: "vui-timeline", "aria-label": label }, ...items.map((item) => {
     const date = item.time ? new Date(item.time) : null;

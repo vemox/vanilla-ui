@@ -1,4 +1,5 @@
-import { h } from "../../core/element.js";
+import { handOnFocus } from "../../core/focus.js";
+import { h, withDefaults } from "../../core/element.js";
 import { assertProp, listen } from "../../core/events.js";
 import { msg } from "../../core/i18n.js";
 import { AppIcon } from "../../core/icons.js";
@@ -14,7 +15,7 @@ const decimals = (n) => (String(n).split(".")[1] ?? "").length;
  * @param {{ label?: string, name?: string, min?: number, max?: number, step?: number, value?: number|null, defaultValue?: number|null, required?: boolean, onChange?: Function }} options
  */
 export function NumberStepper(options = {}) {
-  const props = { step: 1, min: -Infinity, max: Infinity, ...options };
+  const props = withDefaults({ step: 1, min: -Infinity, max: Infinity }, options);
   assertProp(props.step > 0, "NumberStepper `step` must be positive");
   assertProp(props.min <= props.max, "NumberStepper `min` must not exceed `max`");
   named(props, "NumberStepper");
@@ -29,8 +30,11 @@ export function NumberStepper(options = {}) {
   const form = formControl({ props, name: "number-stepper", root: field.root, control: input, disposer, messages: field, fallback: null, coerce,
     render: (value) => {
       if (coerce(input.value) !== value) input.value = value == null ? "" : String(value);
-      minus.disabled = value != null && value <= props.min;
-      plus.disabled = value != null && value >= props.max;
+      const [lowest, highest] = [value != null && value <= props.min, value != null && value >= props.max];
+      if (lowest) handOnFocus(minus, input);
+      if (highest) handOnFocus(plus, input);
+      minus.disabled = lowest;
+      plus.disabled = highest;
     },
     check: (v) => (v == null ? null : v < props.min ? msg("Enter {n} or more.", { n: props.min }) : v > props.max ? msg("Enter {n} or less.", { n: props.max }) : null) });
   const bump = (direction, event) => {
@@ -42,6 +46,7 @@ export function NumberStepper(options = {}) {
   listen(disposer, plus, "click", (e) => bump(1, e));
   listen(disposer, input, "input", (event) => form.commit(coerce(input.value), event));
   listen(disposer, input, "keydown", (event) => {
+    if (event.key === "Enter" && event.repeat) event.preventDefault();
     if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
     event.preventDefault();
     bump(event.key === "ArrowUp" ? 1 : -1, event);

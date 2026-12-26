@@ -9,6 +9,7 @@ import { Button } from "../actions/button.js";
  * @param {{ name: string, price: string, period?: string, description?: string, features?: string[], action?: {label: string, onSelect?: () => void}, featured?: boolean, badge?: string, headingLevel?: number }} options
  */
 export function PricingCard({ name, price, period, description, features = [], action, featured = false, badge, headingLevel = 3 } = {}) {
+  features ??= [];
   assertProp(name && price, "PricingCard needs `name` and `price`");
   const disposer = new Disposer();
   const titleId = uid("plan");

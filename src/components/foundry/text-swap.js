@@ -1,4 +1,4 @@
-import { h } from "../../core/element.js";
+import { h, withDefaults } from "../../core/element.js";
 import { listen, warnUnless } from "../../core/events.js";
 import { Disposer, defineComponent } from "../../core/lifecycle.js";
 import { prefersReducedMotion } from "../../core/motion.js";
@@ -11,7 +11,7 @@ import { prefersReducedMotion } from "../../core/motion.js";
  *   `interval` ms per word (default 2600); `label` is put before the hidden list of words (none by default: "forms, tables, or editors").
  */
 export function TextSwap(options) {
-  const props = { interval: 2600, ...options };
+  const props = withDefaults({ interval: 2600 }, options);
   const words = (props.words ?? []).map(String).filter(Boolean);
   warnUnless(words.length > 0, "TextSwap needs `words`");
   const disposer = new Disposer();

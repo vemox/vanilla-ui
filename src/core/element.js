@@ -1,6 +1,8 @@
 /** DOM helpers shared by all components. */
 
 const SVG_NS = "http://www.w3.org/2000/svg";
+const URL_ATTRIBUTES = new Set(["href", "src", "action", "formaction", "xlink:href"]);
+const SCRIPT_URL = /^(?:javascript|vbscript):/i;
 const PROPERTY_KEYS = new Set(["value", "checked", "disabled", "indeterminate", "selected", "readOnly", "hidden", "multiple"]);
 
 /**
@@ -29,13 +31,16 @@ export function uid(prefix = "vui") {
 }
 
 /**
- * Set or remove an attribute. `true` -> empty attribute; `false`/`null`/`undefined` -> removed.
+ * Set or remove an attribute. `true` -> empty attribute; `false`/`null`/`undefined` -> removed. So are addresses that run script.
  * @param {Element} el @param {string} name @param {unknown} value
  */
 export function setAttr(el, name, value) {
-  if (value === false || value == null) el.removeAttribute(name);
+  if (value === false || value == null || (URL_ATTRIBUTES.has(name) && runsScript(value))) el.removeAttribute(name);
   else el.setAttribute(name, value === true ? "" : String(value));
 }
+
+/** Browsers ignore control characters and spaces inside a scheme, so `java\nscript:` counts too. */
+const runsScript = (value) => SCRIPT_URL.test([...String(value)].filter((c) => c > " ").join(""));
 
 /** Apply a props object to an element (class, style, dataset, on* handlers, properties, attributes). */
 export function applyProps(el, props = {}) {
@@ -58,6 +63,25 @@ function applyStyle(el, style) {
     if (k.startsWith("--")) el.style.setProperty(k, String(v));
     else el.style[k] = v;
   }
+}
+
+/**
+ * Options merged over their defaults. `undefined` keeps the default; so does `null` where the default is a list or an object.
+ * @template {object} D @template {object} O @param {D} defaults @param {O} options @returns {D & O}
+ */
+export function withDefaults(defaults, options) {
+  const result = /** @type {any} */ ({ ...defaults });
+  for (const [key, value] of Object.entries(options ?? {})) {
+    const kept = value === undefined || (value === null && typeof result[key] === "object");
+    if (!kept) result[key] = value;
+  }
+  return result;
+}
+
+/** Take over changed options; `null` empties a list. @param {any} props @param {any} next */
+export function assignOptions(props, next) {
+  for (const [key, value] of Object.entries(next ?? {})) props[key] = value == null && Array.isArray(props[key]) ? [] : value;
+  return props;
 }
 
 /** Append children: strings/numbers become text, nodes are appended, arrays are flattened, nullish/false skipped. */

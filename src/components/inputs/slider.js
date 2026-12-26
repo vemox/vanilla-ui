@@ -1,5 +1,5 @@
 import { msg } from "../../core/i18n.js";
-import { cx, h, setAttr, uid } from "../../core/element.js";
+import { cx, h, setAttr, uid, withDefaults, assignOptions } from "../../core/element.js";
 import { assertProp, listen, warnUnless } from "../../core/events.js";
 import { createValueState } from "../../core/form.js";
 import { Disposer, defineComponent } from "../../core/lifecycle.js";
@@ -24,7 +24,7 @@ const percent = (value, min, max) => (max > min ? ((value - min) / (max - min)) 
  * @param {{ label?: string, ariaLabel?: string, className?: string, min?: number, max?: number, step?: number, showValue?: boolean, disabled?: boolean, description?: string, value?: number, defaultValue?: number, name?: string, formatValue?: (value: number) => string, onInput?: (value: number, event: Event) => void, onChange?: (value: number, event: Event) => void }} [options]
  */
 export function Slider(options = {}) {
-  const props = { min: 0, max: 100, step: 1, showValue: true, ...options };
+  const props = withDefaults({ min: 0, max: 100, step: 1, showValue: true }, options);
   warnUnless(props.label || props.ariaLabel, "Slider without `label` or `ariaLabel` has no accessible name");
   assertProp(props.max > props.min, "Slider max must be greater than min");
   const disposer = new Disposer();
@@ -72,7 +72,7 @@ export function Slider(options = {}) {
     focus: (opts) => control.focus(opts),
     update(patch = {}) {
       const { value, ...rest } = patch;
-      Object.assign(props, rest);
+      assignOptions(props, rest);
       assertProp(props.max > props.min, "Slider max must be greater than min");
       if (value !== undefined) state.set(Number(value));
       render();
@@ -92,7 +92,7 @@ export function Slider(options = {}) {
  * @param {{ label?: string, ariaLabel?: string, className?: string, min?: number, max?: number, step?: number, showValue?: boolean, disabled?: boolean, description?: string, value?: [number, number], defaultValue?: [number, number], minGap?: number, names?: [string, string], formatValue?: (value: number) => string, formatRange?: (low: number, high: number) => string, onInput?: (range: [number, number], event: Event) => void, onChange?: (range: [number, number], event: Event) => void }} [options]
  */
 export function RangeSlider(options = {}) {
-  const props = { min: 0, max: 100, step: 1, minGap: 0, showValue: true, ...options };
+  const props = withDefaults({ min: 0, max: 100, step: 1, minGap: 0, showValue: true }, options);
   warnUnless(props.label || props.ariaLabel, "RangeSlider without `label` or `ariaLabel` has no accessible name");
   assertProp(props.max > props.min, "RangeSlider max must be greater than min");
   const disposer = new Disposer();
@@ -112,7 +112,8 @@ export function RangeSlider(options = {}) {
   messages.bind(root, { invalid: false });
   const controls = [low, high];
 
-  function normalise([a, b]) {
+  function normalise(range) {
+    const [a, b] = Array.isArray(range) ? range : [props.min, props.max];
     const lo = clamp(Number(a), props.min, props.max);
     const hi = clamp(Number(b), props.min, props.max);
     return lo <= hi ? [lo, hi] : [hi, lo];
@@ -164,7 +165,7 @@ export function RangeSlider(options = {}) {
     focus: (opts) => low.focus(opts),
     update(patch = {}) {
       const { value, ...rest } = patch;
-      Object.assign(props, rest);
+      assignOptions(props, rest);
       assertProp(props.max > props.min, "RangeSlider max must be greater than min");
       if (value !== undefined) state.set(normalise(value));
       render();

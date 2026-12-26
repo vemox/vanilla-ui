@@ -1,4 +1,4 @@
-import { h, uid } from "../../core/element.js";
+import { h, uid, withDefaults } from "../../core/element.js";
 import { listen } from "../../core/events.js";
 import { msg } from "../../core/i18n.js";
 import { Disposer } from "../../core/lifecycle.js";
@@ -74,7 +74,7 @@ function keepCaret(input, formatted, digitsBefore) {
  *   `now` is for tests and for checking expiry against another clock.
  */
 export function CreditCardInput(options = {}) {
-  const props = { label: msg("Card"), now: () => new Date(), ...options };
+  const props = withDefaults({ label: msg("Card"), now: () => new Date() }, options);
   named(props, "CreditCardInput");
   const disposer = new Disposer();
   const id = props.id ?? uid("card");

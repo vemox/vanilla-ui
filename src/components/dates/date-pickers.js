@@ -1,6 +1,6 @@
 import { msg } from "../../core/i18n.js";
 import { AppIcon } from "../../core/icons.js";
-import { cx, h, uid } from "../../core/element.js";
+import { cx, h, uid, withDefaults, assignOptions } from "../../core/element.js";
 import { assertProp, warnUnless } from "../../core/events.js";
 import { createValueState } from "../../core/form.js";
 import { Disposer, defineComponent } from "../../core/lifecycle.js";
@@ -102,7 +102,7 @@ export function DatePicker(options = {}) {
  * @returns with getValue(), setValue(range), reset(), validate(), isValid(), setError(), clearError(), focus(), calendar, update(patch), destroy()
  */
 export function DateRangePicker(options = {}) {
-  const props = { startLabel: msg("Start date"), endLabel: msg("End date"), locale: browserLocale(), ...options };
+  const props = withDefaults({ startLabel: msg("Start date"), endLabel: msg("End date"), locale: browserLocale() }, options);
   warnUnless(props.label || props.ariaLabel, "DateRangePicker without `label` has no accessible name for the group");
   const disposer = new Disposer();
   const id = props.id ?? uid("daterange");
@@ -215,7 +215,7 @@ export function DateRangePicker(options = {}) {
     },
     focus: (opts) => startInput.focus(opts),
     update(patch = {}) {
-      Object.assign(props, patch);
+      assignOptions(props, patch);
       startInput.update({ label: props.startLabel, min: props.min, max: props.max, disabled: props.disabled, required: props.required });
       endInput.update({ label: props.endLabel, min: props.min, max: props.max, disabled: props.disabled, required: props.required });
       trigger.update({ disabled: Boolean(props.disabled) });

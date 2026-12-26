@@ -1,5 +1,5 @@
 import { msg } from "../../core/i18n.js";
-import { h, setAttr, uid } from "../../core/element.js";
+import { h, setAttr, uid, withDefaults, assignOptions } from "../../core/element.js";
 import { listen, warnUnless } from "../../core/events.js";
 import { createValueState } from "../../core/form.js";
 import { Disposer, defineComponent } from "../../core/lifecycle.js";
@@ -26,7 +26,7 @@ export function normalizeHex(value) {
  * @returns with control (the hex text input), picker (the native colour input), getValue(), setValue(v), reset(), validate(), isValid(), setError(), clearError(), focus(), update(patch), destroy()
  */
 export function ColorInput(options = {}) {
-  const props = { presets: [], ...options };
+  const props = withDefaults({ presets: [] }, options);
   warnUnless(props.label || props.ariaLabel, "ColorInput without `label` or `ariaLabel` has no accessible name");
   const disposer = new Disposer();
   const id = props.id ?? uid("color");
@@ -144,7 +144,7 @@ export function ColorInput(options = {}) {
     focus: (opts) => text.focus(opts),
     update(patch = {}) {
       const { value, ...rest } = patch;
-      Object.assign(props, rest);
+      assignOptions(props, rest);
       if (value !== undefined) { typed = null; state.set(normalizeHex(value) ?? ""); }
       sync();
       render();

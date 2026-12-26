@@ -1,4 +1,4 @@
-import { h } from "../../core/element.js";
+import { h, withDefaults } from "../../core/element.js";
 import { listen } from "../../core/events.js";
 import { msg } from "../../core/i18n.js";
 import { Disposer } from "../../core/lifecycle.js";
@@ -10,7 +10,7 @@ import { groupFor, named } from "./inputs-shared.js";
  * @param {{ label: string, name?: string, value?: number|null, defaultValue?: number|null, required?: boolean, maxHours?: number, onChange?: Function }} options
  */
 export function DurationInput(options = {}) {
-  const props = { maxHours: 999, ...options };
+  const props = withDefaults({ maxHours: 999 }, options);
   named(props, "DurationInput");
   const disposer = new Disposer();
   const box = (unit, max) => h("input", { type: "number", min: "0", max: String(max), inputmode: "numeric", class: "vui-control vui-control--text vui-duration__box", "aria-label": `${props.label ?? props.ariaLabel}: ${unit}` });

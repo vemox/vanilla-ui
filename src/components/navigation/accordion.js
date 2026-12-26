@@ -1,4 +1,4 @@
-import { append, cx, h, uid } from "../../core/element.js";
+import { append, cx, h, uid, withDefaults, assignOptions } from "../../core/element.js";
 import { assertProp, listen } from "../../core/events.js";
 import { createValueState } from "../../core/form.js";
 import { rovingTabindex } from "../../core/keyboard.js";
@@ -18,7 +18,7 @@ import { areAnimationsEnabled } from "../../animation/animate-children.js";
  * @returns with getValue(), setValue(ids), toggle(id), update(patch), destroy()
  */
 export function Accordion(options = {}) {
-  const props = { items: [], type: "single", collapsible: true, headingLevel: 3, ...options };
+  const props = withDefaults({ items: [], type: "single", collapsible: true, headingLevel: 3 }, options);
   const disposer = new Disposer();
   const base = props.id ?? uid("accordion");
   const state = createValueState({ value: props.value, defaultValue: props.defaultValue, fallback: [] });
@@ -113,7 +113,7 @@ export function Accordion(options = {}) {
     toggle: (id) => toggle(id, new Event("click")),
     update(patch = {}) {
       const { value, ...rest } = patch;
-      Object.assign(props, rest);
+      assignOptions(props, rest);
       if (value !== undefined) state.set(value);
       build();
     },

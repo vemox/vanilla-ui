@@ -11,6 +11,7 @@ import { Stepper } from "../navigation/stepper.js";
  * @param {{ steps: {label: string, content: any, validate?: () => boolean|Promise<boolean>}[], label?: string, finishLabel?: string, onFinish?: () => void, onStepChange?: (index: number) => void }} options
  */
 export function Wizard({ steps = [], label = msg("Progress"), finishLabel = msg("Finish"), onFinish, onStepChange } = {}) {
+  steps ??= [];
   assertProp(steps.length > 1, "Wizard needs at least two `steps`");
   const disposer = new Disposer();
   let at = 0;

@@ -1,4 +1,4 @@
-import { h, uid } from "../../core/element.js";
+import { h, uid, withDefaults } from "../../core/element.js";
 import { assertProp, listen } from "../../core/events.js";
 import { msg } from "../../core/i18n.js";
 import { Disposer } from "../../core/lifecycle.js";
@@ -11,7 +11,7 @@ import { formControl } from "./form-control.js";
  * @param {import("../../types.js").FieldOptions & { length?: number, value?: string, defaultValue?: string, incompleteMessage?: string, onChange?: (value: string, event: Event) => void, onComplete?: (value: string) => void }} [options]
  */
 export function OTPInput(options = {}) {
-  const props = { length: 6, label: msg("Verification code"), ...options };
+  const props = withDefaults({ length: 6, label: msg("Verification code") }, options);
   assertProp(Number.isInteger(props.length) && props.length > 0, "OTPInput length must be a positive integer");
   const disposer = new Disposer();
   const id = props.id ?? uid("otp");

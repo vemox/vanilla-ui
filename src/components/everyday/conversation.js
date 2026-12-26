@@ -1,4 +1,5 @@
-import { h, uid } from "../../core/element.js";
+import { handOnFocus } from "../../core/focus.js";
+import { h, uid, withDefaults, assignOptions } from "../../core/element.js";
 import { listen, warnUnless } from "../../core/events.js";
 import { msg } from "../../core/i18n.js";
 import { AppIcon } from "../../core/icons.js";
@@ -43,7 +44,7 @@ const timeEl = (value, locale) => {
  *   onSend?: (text: string) => any, onInput?: (text: string) => void, className?: string }} options
  */
 export function Composer(options) {
-  const props = { submitOnEnter: true, ...options };
+  const props = withDefaults({ submitOnEnter: true }, options);
   warnUnless(props.label, "Composer needs a `label`");
   const disposer = new Disposer();
   const id = uid("composer");
@@ -58,7 +59,7 @@ export function Composer(options) {
   function paint() {
     area.setAttribute("aria-label", props.label);
     area.placeholder = props.placeholder ?? msg("Write a message");
-    if (props.maxLength) area.maxLength = props.maxLength; else area.removeAttribute("maxlength");
+    if (props.maxLength > 0) area.maxLength = props.maxLength; else area.removeAttribute("maxlength");
     area.disabled = Boolean(props.disabled);
     const text = area.value.trim();
     send.disabled = busy || props.disabled || !text;
@@ -98,7 +99,7 @@ export function Composer(options) {
   if (props.value) area.value = props.value;
   paint();
   return defineComponent(form, "composer", disposer, {
-    update(patch) { Object.assign(props, patch); send.update?.({ label: props.sendLabel ?? msg("Send") }); paint(); },
+    update(patch) { assignOptions(props, patch); send.update?.({ label: props.sendLabel ?? msg("Send") }); paint(); },
     getValue: () => area.value,
     setValue(text) { area.value = String(text ?? ""); grow(); paint(); },
     submit,
@@ -167,7 +168,7 @@ export function Comment(options) {
   disposer.add(cleanup);
   render();
   return defineComponent(root, "comment", disposer, {
-    update(patch) { Object.assign(props, patch); render(); },
+    update(patch) { assignOptions(props, patch); render(); },
     edit() { if (props.own) { mode = "edit"; render(); } },
     getText: () => props.text ?? root.querySelector(".vui-comment__body")?.textContent ?? "",
   });
@@ -185,7 +186,7 @@ export function Comment(options) {
  *   onDelete?: (id: string) => any, className?: string }} [options]
  */
 export function CommentThread(options = {}) {
-  const props = { label: msg("Comments"), comments: [], currentUser: msg("You"), visibleReplies: 3, ...options };
+  const props = withDefaults({ label: msg("Comments"), comments: [], currentUser: msg("You"), visibleReplies: 3 }, options);
   const disposer = new Disposer();
   const headingId = uid("thread");
   const list = h("ol", { class: "vui-thread__list" });
@@ -244,7 +245,7 @@ export function CommentThread(options = {}) {
   disposer.add(cleanup);
   render();
   return defineComponent(root, "comment-thread", disposer, {
-    update(patch) { Object.assign(props, patch); if (patch.comments) comments = structuredClone(patch.comments); render(); },
+    update(patch) { assignOptions(props, patch); if (patch.comments) comments = structuredClone(patch.comments); render(); },
     getComments: () => structuredClone(comments),
     openReply,
     addComment(comment) { comments = [...comments, stored(comment, comment.text)]; render(); },
@@ -261,7 +262,7 @@ export function CommentThread(options = {}) {
  *   className?: string }} [options]
  */
 export function ReactionBar(options = {}) {
-  const props = { label: msg("Reactions"), reactions: [], picker: true, ...options };
+  const props = withDefaults({ label: msg("Reactions"), reactions: [], picker: true }, options);
   const disposer = new Disposer();
   const root = h("div", { class: ["vui-reactions", props.className].filter(Boolean).join(" "), role: "group" });
   let reactions = props.reactions.map((r) => ({ ...r }));
@@ -304,7 +305,7 @@ export function ReactionBar(options = {}) {
   disposer.add(() => { pop?.destroy?.(); picker?.destroy?.(); });
   draw();
   return defineComponent(root, "reaction-bar", disposer, {
-    update(patch) { Object.assign(props, patch); if (patch.reactions) reactions = patch.reactions.map((r) => ({ ...r })); draw(); },
+    update(patch) { assignOptions(props, patch); if (patch.reactions) reactions = patch.reactions.map((r) => ({ ...r })); draw(); },
     getValue: () => reactions.map((r) => ({ ...r })),
     toggle,
   });
@@ -321,7 +322,7 @@ const RECEIPT_ICON = { sending: "clock", sent: "check", delivered: "check", read
  * @param {{ status?: "sending"|"sent"|"delivered"|"read"|"failed", readers?: string[], time?: any, locale?: string, onRetry?: () => void, className?: string }} [options]
  */
 export function ReadReceipt(options = {}) {
-  const props = { status: "sent", readers: [], ...options };
+  const props = withDefaults({ status: "sent", readers: [] }, options);
   const disposer = new Disposer();
   const root = h("span", { class: ["vui-receipt", props.className].filter(Boolean).join(" "), role: "status" });
   let retry = null;
@@ -352,7 +353,7 @@ export function ReadReceipt(options = {}) {
   disposer.add(() => retry?.destroy?.());
   paint();
   return defineComponent(root, "read-receipt", disposer, {
-    update(patch) { Object.assign(props, patch); paint(); },
+    update(patch) { assignOptions(props, patch); paint(); },
     set(status, readers = props.readers) { props.status = status; props.readers = readers; paint(); },
     getStatus: () => props.status,
   });
@@ -393,7 +394,7 @@ export function InboxRow(options) {
   }
   render();
   return defineComponent(root, "inbox-row", disposer, {
-    update(patch) { Object.assign(props, patch); render(); },
+    update(patch) { assignOptions(props, patch); render(); },
     isUnread: () => Boolean(props.unread),
     isStarred: () => Boolean(props.starred),
     isSelected: () => Boolean(props.selected),
@@ -408,7 +409,7 @@ export function InboxRow(options) {
  * @param {{ actor: string, action: string, target?: string, targetHref?: string, time?: any, icon?: string, details?: any, locale?: string, className?: string }} options
  */
 export function ActivityItem(options) {
-  const props = { icon: "activity", ...options };
+  const props = withDefaults({ icon: "activity" }, options);
   const disposer = new Disposer();
   const root = h("li", { class: ["vui-activity", props.className].filter(Boolean).join(" ") });
   let open = false;
@@ -424,7 +425,7 @@ export function ActivityItem(options) {
         ...(toggle ? [toggle, h("div", { id: detailsId, class: "vui-activity__details", hidden: !open }, ...nodes(props.details))] : [])));
   }
   render();
-  return defineComponent(root, "activity-item", disposer, { update(patch) { Object.assign(props, patch); render(); }, isOpen: () => open });
+  return defineComponent(root, "activity-item", disposer, { update(patch) { assignOptions(props, patch); render(); }, isOpen: () => open });
 }
 
 /* ------------------------------------------------------------------ Feed */
@@ -437,7 +438,7 @@ export function ActivityItem(options) {
  *   endLabel?: string, className?: string }} options
  */
 export function Feed(options) {
-  const props = { items: [], auto: true, ...options };
+  const props = withDefaults({ items: [], auto: true }, options);
   warnUnless(props.label, "Feed needs a `label`");
   const disposer = new Disposer();
   const feed = h("div", { class: "vui-feed__list", role: "feed" });
@@ -473,7 +474,7 @@ export function Feed(options) {
     feed.setAttribute("aria-busy", String(loading));
     more.textContent = props.loadMoreLabel ?? msg("Load more");
     more.hidden = done;
-    more.disabled = loading;
+    more.setAttribute("aria-disabled", String(loading));
     status.textContent = loading ? msg("Loading more…") : done && props.onLoadMore ? (props.endLabel ?? msg("You're all caught up.")) : "";
   }
   async function loadMore() {
@@ -483,13 +484,16 @@ export function Feed(options) {
     let added = [];
     try {
       const next = await props.onLoadMore();
-      if (next === false || (Array.isArray(next) && !next.length)) done = true;
-      else added = append(next);
+      if (next === false || (Array.isArray(next) && !next.length)) {
+        done = true;
+        status.tabIndex = -1;
+        handOnFocus(more, articles.at(-1) ?? status);
+      } else added = append(next);
     } catch (error) {
       status.textContent = String(error?.message ?? error ?? msg("Could not load more."));
       loading = false;
       more.hidden = false;
-      more.disabled = false;
+      more.setAttribute("aria-disabled", "false");
       return [];
     }
     loading = false;
@@ -514,7 +518,7 @@ export function Feed(options) {
   append(props.items);
   paint();
   return defineComponent(root, "feed", disposer, {
-    update(patch) { Object.assign(props, patch); if (patch.onLoadMore) done = false; paint(); },
+    update(patch) { assignOptions(props, patch); if (patch.onLoadMore) done = false; paint(); },
     loadMore,
     addItems: (items) => { const added = append(items); paint(); return added; },
     count: () => articles.length,

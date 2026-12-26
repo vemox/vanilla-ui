@@ -2,7 +2,7 @@
  * A terminal-style front end. It is NOT a shell: the application registers commands, and only those run. Nothing is
  * evaluated, and output is inserted as text.
  */
-import { h, uid } from "../../core/element.js";
+import { h, uid, withDefaults } from "../../core/element.js";
 import { listen, warnUnless } from "../../core/events.js";
 import { msg } from "../../core/i18n.js";
 import { AppIcon } from "../../core/icons.js";
@@ -41,7 +41,7 @@ const normalise = (definition) => (typeof definition === "function" ? { run: def
  *   onCommand?: (line: string) => void, onUnknown?: (context: TerminalContext) => any, onClose?: () => void, className?: string }} [options]
  */
 export function Terminal(options = {}) {
-  const props = { label: msg("Terminal"), prompt: "$", maxLines: 2000, theme: "dark", height: "22rem", header: true, statusBar: true, builtins: true, ...options };
+  const props = withDefaults({ label: msg("Terminal"), prompt: "$", maxLines: 2000, theme: "dark", height: "22rem", header: true, statusBar: true, builtins: true }, options);
   const shortcuts = { clear: "l", cancel: "c", ...props.shortcuts };
   const disposer = new Disposer();
   const id = uid("terminal");

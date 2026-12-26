@@ -1,6 +1,6 @@
 {
   "name": "@vemox/vanilla-ui",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "300 framework-free UI components for the browser: plain JavaScript functions that return real DOM elements, with themes, accessibility and zero runtime dependencies.",
   "keywords": [
     "ui",
@@ -1611,7 +1611,8 @@
     "entries": "node scripts/entries.mjs",
     "test:package": "npm run build && node scripts/check-package.mjs",
     "build:site": "vite build --mode site && node scripts/site-html.mjs",
-    "jsr": "node scripts/jsr.mjs"
+    "jsr": "node scripts/jsr.mjs",
+    "release:version": "node scripts/version.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

@@ -1,4 +1,4 @@
-import { cx, h, uid } from "../../core/element.js";
+import { cx, h, uid, withDefaults } from "../../core/element.js";
 import { listen, warnUnless } from "../../core/events.js";
 import { AppIcon } from "../../core/icons.js";
 import { Disposer } from "../../core/lifecycle.js";
@@ -10,7 +10,7 @@ import { formControl } from "../inputs/form-control.js";
  * @param {{ label: string, options: {value: string, label: string, disabled?: boolean}[], multiple?: boolean, name?: string, value?: any, defaultValue?: any, required?: boolean, description?: string, onChange?: (value: any, event: Event) => void }} options
  */
 export function ChipGroup(options = {}) {
-  const props = { multiple: true, options: [], ...options };
+  const props = withDefaults({ multiple: true, options: [] }, options);
   warnUnless(props.label, "ChipGroup needs a `label`");
   const disposer = new Disposer();
   const id = props.id ?? uid("chips");

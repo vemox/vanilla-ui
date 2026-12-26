@@ -1,5 +1,5 @@
 import { msg } from "../../core/i18n.js";
-import { h, uid } from "../../core/element.js";
+import { h, uid, withDefaults } from "../../core/element.js";
 import { listen, warnUnless } from "../../core/events.js";
 import { AppIcon } from "../../core/icons.js";
 import { createValueState } from "../../core/form.js";
@@ -16,7 +16,7 @@ const CHOICE_OPS = ["equals", "notEquals", "empty", "notEmpty"];
 const opsFor = (type) => (type === "select" || type === "boolean" ? CHOICE_OPS : OPERATORS[type ?? "text"] ?? OPERATORS.text);
 const blank = (value) => value === undefined || value === null || value === "";
 const isGroup = (node) => Array.isArray(node?.rules);
-const copy = (query) => structuredClone(query ?? { combinator: "and", rules: [] });
+const copy = (query) => structuredClone(isGroup(query) ? query : { combinator: "and", rules: [] });
 
 /** A rule that is still missing its value does not restrict anything. */
 const complete = (rule) => UNARY.has(rule.op) || !blank(rule.value) || (rule.op === "between" && !blank(rule.to));
@@ -47,7 +47,7 @@ export function evaluateFilter(row, query, fields = []) {
  *   maxDepth?: number, disabled?: boolean, className?: string }} options
  */
 export function FilterBuilder(options) {
-  const props = { label: msg("Filters"), maxDepth: 3, ...options };
+  const props = withDefaults({ label: msg("Filters"), maxDepth: 3 }, options);
   warnUnless(props.fields?.length, "FilterBuilder needs `fields`");
   const fields = props.fields ?? [];
   const disposer = new Disposer();

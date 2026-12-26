@@ -8,7 +8,7 @@ import { RECIPES } from "../meta/recipes.js";
 import { EXAMPLES } from "../meta/examples.js";
 import { sample } from "../samples.js";
 import { buildCatalog } from "./catalog.js";
-import { href, pageKey, parseRoute } from "./router.js";
+import { href, pageKey, parseRoute, SINGLE_PAGES } from "./router.js";
 import { buildIndex, createRecent } from "./search.js";
 import { createNav, createPalette, isMac } from "./shell.js";
 import { destroyWithin, failures } from "./examples.js";
@@ -16,6 +16,8 @@ import { componentPage } from "./pages/component.js";
 import { guidePage, iconsPage, utilitiesPage } from "./pages/reference.js";
 import { landingPage } from "./pages/landing.js";
 import pkg from "virtual:vui-pkg";
+import releases from "virtual:vui-changelog";
+import { changelogPage } from "./pages/changelog.js";
 import { createMenu } from "./header.js";
 import { pageFoot } from "./foot.js";
 import { studioPage } from "./pages/studio.js";
@@ -32,9 +34,9 @@ export function startSite(lib) {
 
   const api = new Map(apiList.map((entry) => [entry.name, entry]));
   const catalog = buildCatalog(apiList, META, GUIDES);
-  const index = buildIndex(catalog);
+  const index = buildIndex(catalog, releases);
   const recent = createRecent();
-  const ctx = { lib, api, META, METHODS, OPTIONS, GUIDES, RECIPES, EXAMPLES, catalog, index, openSearch: () => palette.open() };
+  const ctx = { lib, api, META, METHODS, OPTIONS, GUIDES, RECIPES, EXAMPLES, catalog, pkg, index, openSearch: () => palette.open() };
 
   /* ---------------------------------------------------------------- frame ---------------------------------------------------------------- */
 
@@ -63,7 +65,7 @@ export function startSite(lib) {
   searchButton.addEventListener("click", () => palette.open());
   const themes = schemeSwitch(lib);
   const brand = h("a", { class: "site-brand", href: href("landing"), "aria-label": "vanilla-ui, home" }, h("span", { class: "site-brand__mark", "aria-hidden": "true" }), h("span", { class: "site-brand__name" }, "vanilla-ui"));
-  const version = h("a", { class: "hd-version", href: `${pkg.repository}/releases`, rel: "noreferrer", "aria-label": `v${pkg.version}, release notes` }, `v${pkg.version}`);
+  const version = h("a", { class: "hd-version", href: href("changelog", pkg.version), "aria-label": `v${pkg.version}, release notes` }, `v${pkg.version}`);
   const source = h("a", { class: "hd-source", href: pkg.repository, rel: "noreferrer", "aria-label": "Source on GitHub", title: "Source on GitHub" }, AppIcon({ name: "code", size: 18 }));
   const siteMenu = createMenu(lib, catalog);
   const progress = ScrollProgress({ label: "Reading progress" });
@@ -120,6 +122,7 @@ export function startSite(lib) {
       if (guide) return { key: `guide:${guide.id}`, make: () => guidePage(ctx, guide) };
     }
     if (route.view === "icons") return { key: "page:icons", make: () => iconsPage(ctx) };
+    if (route.view === "changelog") return { key: "page:changelog", make: () => changelogPage(ctx, releases) };
     if (route.view === "studio") return { key: "page:studio", make: () => studioPage(ctx, route) };
     if (route.view === "utilities") return { key: "page:utilities", make: () => utilitiesPage(ctx) };
     return { key: "", make: () => missingPage(route) };
@@ -148,9 +151,12 @@ export function startSite(lib) {
       }
       content.replaceChildren(view.node);
       if (!view.app && route.view !== "landing" && target.key) {
-      view.node.append(pageFoot(ctx, target.key));
-      for (const head of view.node.querySelectorAll(".site-section > h2[data-section]")) head.after(h("a", { class: "site-anchor", href: href(route.view, route.view === "icons" || route.view === "utilities" ? head.dataset.section : route.id, head.dataset.section), "aria-label": `Link to ${head.textContent}` }, AppIcon({ name: "link", size: 14 })));
-    }
+        view.node.append(pageFoot(ctx, target.key));
+        for (const head of view.node.querySelectorAll("h2[data-section]")) {
+          const section = head.dataset.section;
+          head.after(h("a", { class: "site-anchor", href: href(route.view, SINGLE_PAGES.includes(route.view) ? section : route.id, section), "aria-label": `Link to ${head.textContent}` }, AppIcon({ name: "link", size: 14 })));
+        }
+      }
       view.ready?.();
       shown = key;
       currentKey = target.key;

@@ -1,4 +1,4 @@
-import { h, uid } from "../../core/element.js";
+import { h, uid, withDefaults, assignOptions } from "../../core/element.js";
 import { listen, warnUnless } from "../../core/events.js";
 import { msg } from "../../core/i18n.js";
 import { AppIcon } from "../../core/icons.js";
@@ -14,7 +14,7 @@ const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"];
  * @param {{ children?: any, focusable?: boolean, as?: "span"|"div"|"p", className?: string }} [options]
  */
 export function VisuallyHidden(options = {}) {
-  const props = { as: "span", ...options };
+  const props = withDefaults({ as: "span" }, options);
   const root = h(props.as, { class: ["vui-vh", props.className].filter(Boolean).join(" ") });
   const render = () => {
     root.dataset.focusable = String(Boolean(props.focusable));
@@ -23,7 +23,7 @@ export function VisuallyHidden(options = {}) {
   render();
   return defineComponent(root, "visually-hidden", new Disposer(), {
     /** Change the text or `focusable`. */
-    update(patch) { Object.assign(props, patch); render(); },
+    update(patch) { assignOptions(props, patch); render(); },
   });
 }
 
@@ -35,7 +35,7 @@ export function VisuallyHidden(options = {}) {
  *   balance?: boolean, id?: string, className?: string }} [options]
  */
 export function Heading(options = {}) {
-  const props = { level: 2, balance: true, ...options };
+  const props = withDefaults({ level: 2, balance: true }, options);
   const level = Math.min(6, Math.max(1, Math.round(Number(props.level) || 2)));
   const root = h(`h${level}`, { id: props.id, class: ["vui-heading", props.className].filter(Boolean).join(" ") });
   const render = () => {
@@ -66,7 +66,7 @@ export function Heading(options = {}) {
  *   weight?: "regular"|"medium"|"semibold", lines?: number, mono?: boolean, align?: "start"|"center"|"end", className?: string }} [options]
  */
 export function Text(options = {}) {
-  const props = { as: "p", ...options };
+  const props = withDefaults({ as: "p" }, options);
   const root = h(props.as, { class: ["vui-text", props.className].filter(Boolean).join(" ") });
   const render = () => {
     root.dataset.size = props.size ?? "md";
@@ -78,7 +78,7 @@ export function Text(options = {}) {
     root.replaceChildren(...nodes(props.children));
   };
   render();
-  return defineComponent(root, "text", new Disposer(), { update(patch) { Object.assign(props, patch); render(); } });
+  return defineComponent(root, "text", new Disposer(), { update(patch) { assignOptions(props, patch); render(); } });
 }
 
 /**
@@ -89,7 +89,7 @@ export function Text(options = {}) {
  *   download?: string|boolean, onClick?: (event: MouseEvent) => void, className?: string }} options
  */
 export function Link(options) {
-  const props = { underline: "always", ...options };
+  const props = withDefaults({ underline: "always" }, options);
   const disposer = new Disposer();
   const root = h("a", { class: ["vui-link", props.className].filter(Boolean).join(" ") });
   listen(disposer, root, "click", (event) => props.onClick?.(event));
@@ -107,7 +107,7 @@ export function Link(options) {
       ...(external ? [AppIcon({ name: "external-link", size: 14, className: "vui-link__icon" }), h("span", { class: "ui:sr-only" }, ` (${msg("opens in a new tab")})`)] : []));
   };
   render();
-  return defineComponent(root, "link", disposer, { update(patch) { Object.assign(props, patch); render(); } });
+  return defineComponent(root, "link", disposer, { update(patch) { assignOptions(props, patch); render(); } });
 }
 
 /**
@@ -116,7 +116,7 @@ export function Link(options) {
  * @param {{ children: any, author?: string, source?: string, href?: string, size?: "md"|"lg", className?: string }} options
  */
 export function Blockquote(options) {
-  const props = { size: "md", ...options };
+  const props = withDefaults({ size: "md" }, options);
   const root = h("figure", { class: ["vui-quote", props.className].filter(Boolean).join(" ") });
   const render = () => {
     root.dataset.size = props.size;
@@ -128,7 +128,7 @@ export function Blockquote(options) {
     root.replaceChildren(quote, ...(caption ? [caption] : []));
   };
   render();
-  return defineComponent(root, "blockquote", new Disposer(), { update(patch) { Object.assign(props, patch); render(); } });
+  return defineComponent(root, "blockquote", new Disposer(), { update(patch) { assignOptions(props, patch); render(); } });
 }
 
 /**
@@ -138,7 +138,7 @@ export function Blockquote(options) {
  *   loading?: "lazy"|"eager", className?: string }} options
  */
 export function Figure(options = {}) {
-  const props = { loading: "lazy", fit: "cover", ...options };
+  const props = withDefaults({ loading: "lazy", fit: "cover" }, options);
   const disposer = new Disposer();
   const root = h("figure", { class: ["vui-figure", props.className].filter(Boolean).join(" ") });
   const render = () => {
@@ -155,7 +155,7 @@ export function Figure(options = {}) {
     root.replaceChildren(h("div", { class: "vui-figure__media" }, media), ...(caption ? [caption] : []));
   };
   render();
-  return defineComponent(root, "figure", disposer, { update(patch) { Object.assign(props, patch); render(); } });
+  return defineComponent(root, "figure", disposer, { update(patch) { assignOptions(props, patch); render(); } });
 }
 
 /**
@@ -166,7 +166,7 @@ export function Figure(options = {}) {
  *   className?: string }} [options]
  */
 export function Truncate(options = {}) {
-  const props = { lines: 1, expandable: true, ...options };
+  const props = withDefaults({ lines: 1, expandable: true }, options);
   const disposer = new Disposer();
   const id = uid("truncate");
   const body = h("span", { id, class: "vui-truncate__text" });
@@ -195,7 +195,7 @@ export function Truncate(options = {}) {
   render();
   return defineComponent(root, "truncate", disposer, {
     /** Re-measures after the change. */
-    update(patch) { Object.assign(props, patch); render(); },
+    update(patch) { assignOptions(props, patch); render(); },
     isOpen: () => open,
     setOpen(next) { open = Boolean(next); paint(); measure(); },
     /** Measure again (after fonts load, or when the container changed without resizing the component). */
@@ -209,12 +209,12 @@ export function Truncate(options = {}) {
  * @param {{ children: any, tone?: "accent"|"success"|"warning"|"danger", label?: string, className?: string }} options
  */
 export function Mark(options) {
-  const props = { tone: "accent", ...options };
+  const props = withDefaults({ tone: "accent" }, options);
   const root = h("mark", { class: ["vui-mark", props.className].filter(Boolean).join(" ") });
   const render = () => {
     root.dataset.tone = props.tone;
     root.replaceChildren(...(props.label ? [h("span", { class: "ui:sr-only" }, `${props.label} `)] : []), ...nodes(props.children));
   };
   render();
-  return defineComponent(root, "mark", new Disposer(), { update(patch) { Object.assign(props, patch); render(); } });
+  return defineComponent(root, "mark", new Disposer(), { update(patch) { assignOptions(props, patch); render(); } });
 }

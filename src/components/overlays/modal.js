@@ -1,6 +1,6 @@
 import { msg } from "../../core/i18n.js";
 import { AppIcon } from "../../core/icons.js";
-import { append, cx, h, uid } from "../../core/element.js";
+import { append, cx, h, uid, withDefaults, assignOptions } from "../../core/element.js";
 import { listen, warnUnless } from "../../core/events.js";
 import { rememberFocus } from "../../core/focus.js";
 import { Disposer, defineComponent } from "../../core/lifecycle.js";
@@ -17,7 +17,7 @@ const SIDES = ["right", "left", "bottom"];
  * dialog closes first), backdrop-click rules, and a `reason` for every close.
  */
 function createDialogComponent(options, kind) {
-  const props = { size: "md", closeOnBackdrop: true, closeOnEscape: true, showClose: true, side: "right", ...options };
+  const props = withDefaults({ size: "md", closeOnBackdrop: true, closeOnEscape: true, showClose: true, side: "right" }, options);
   const isAlert = kind === "alert-dialog";
   warnUnless(props.title || props.ariaLabel, "Dialog without `title` or `ariaLabel` has no accessible name");
 
@@ -64,8 +64,24 @@ function createDialogComponent(options, kind) {
     (target ?? dialog.querySelector("[data-autofocus]"))?.focus();
   }
 
+  function letGo() {
+    const held = release;
+    release = null;
+    if (dialog.open) dialog.close();
+    held?.layer?.();
+    held?.unlock?.();
+    held?.focus.restore();
+  }
+  function finishClose() {
+    const reason = pendingReason;
+    pendingReason = "api";
+    letGo();
+    props.onClose?.(reason);
+  }
+
   function open() {
     if (dialog.open) return;
+    if (release) finishClose();
     if (!root.isConnected) {
       document.body.append(root);
       ownsMount = true;
@@ -90,13 +106,7 @@ function createDialogComponent(options, kind) {
   }
   // Fires for every close path (dialog.close(), native form method=dialog, etc.).
   listen(disposer, dialog, "close", () => {
-    const reason = pendingReason;
-    pendingReason = "api";
-    release?.layer?.();
-    release?.unlock?.();
-    release?.focus.restore();
-    release = null;
-    props.onClose?.(reason);
+    if (release && !dialog.open) finishClose();
   });
   // The browser's own Escape handling: we always take over so closeOnEscape and the layer stack decide.
   listen(disposer, dialog, "cancel", (event) => {
@@ -116,12 +126,8 @@ function createDialogComponent(options, kind) {
   setSlot(footer, props.footer);
   sync();
   disposer.add(() => {
-    if (dialog.open) {
-      release?.layer?.();
-      release?.unlock?.();
-      release = null;
-      dialog.removeAttribute("open");
-    }
+    if (dialog.open) letGo();
+    else if (release) finishClose();
     closeBtn.destroy();
     if (ownsMount) root.remove();
   });
@@ -139,7 +145,7 @@ function createDialogComponent(options, kind) {
     setContent: (content) => setSlot(body, content),
     setFooter: (content) => setSlot(footer, content),
     update(patch = {}) {
-      Object.assign(props, patch);
+      assignOptions(props, patch);
       if ("children" in patch) setSlot(body, patch.children);
       if ("footer" in patch) setSlot(footer, patch.footer);
       sync();

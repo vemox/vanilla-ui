@@ -1,5 +1,5 @@
 /** Explore nested data, search it, copy paths and, when allowed, change it. The input object is never mutated. */
-import { h } from "../../core/element.js";
+import { h, withDefaults } from "../../core/element.js";
 import { listen, warnUnless } from "../../core/events.js";
 import { msg } from "../../core/i18n.js";
 import { AppIcon } from "../../core/icons.js";
@@ -54,7 +54,7 @@ function read(text, type) {
  *   className?: string }} options
  */
 export function DataInspector(options) {
-  const props = { editable: false, expandDepth: 1, search: true, ...options };
+  const props = withDefaults({ editable: false, expandDepth: 1, search: true }, options);
   warnUnless(props.label, "DataInspector needs a `label`");
   const disposer = new Disposer();
   let data = props.data;

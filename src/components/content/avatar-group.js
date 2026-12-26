@@ -8,6 +8,7 @@ import { make } from "./content-shared.js";
  * @param {{ people?: { name: string, src?: string }[], max?: number, size?: import("../../types.js").Size, label?: string, className?: string }} [options]
  */
 export function AvatarGroup({ people = [], max = 4, size = "md", label = msg("People"), className } = {}) {
+  people ??= [];
   const avatars = people.slice(0, max).map((p) => Avatar({ ...p, size }));
   const rest = people.length - avatars.length;
   const root = h("div", { role: "group", "aria-label": label, class: ["vui-avatars", className] }, ...avatars,

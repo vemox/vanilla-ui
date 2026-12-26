@@ -9,6 +9,7 @@ import { Disposer, defineComponent } from "../../core/lifecycle.js";
  * @param {{ label: string, items: {id: string, label: string, icon: Node|string, onSelect?: () => void}[], current?: string, onSelect?: (id: string) => void }} options
  */
 export function Dock({ label, items = [], current, onSelect } = {}) {
+  items ??= [];
   assertProp(label, "Dock needs a `label`");
   assertProp(items.length, "Dock needs `items`");
   const disposer = new Disposer();

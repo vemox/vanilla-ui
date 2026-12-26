@@ -1,6 +1,6 @@
 # Built-in text
 
-The 998 strings the components write themselves. Pass any of them to `setMessages()`; `{name}` parts are filled in by the component.
+The 999 strings the components write themselves. Pass any of them to `setMessages()`; `{name}` parts are filled in by the component.
 A value may be a function of those parts, for plurals. Text you pass in as an option is yours and needs no entry.
 
 ```js
@@ -581,6 +581,7 @@ A value may be a function of those parts, for plurals. Text you pass in as an op
 "No matching commands.": "No matching commands.",
 "No more items": "No more items",
 "No one matches": "No one matches",
+"No picture chosen.": "No picture chosen.",
 "no picture is loaded yet": "no picture is loaded yet",
 "No preview for this kind of file.": "No preview for this kind of file.",
 "No results": "No results",

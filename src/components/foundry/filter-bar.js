@@ -1,4 +1,4 @@
-import { h } from "../../core/element.js";
+import { h, withDefaults } from "../../core/element.js";
 import { listen, warnUnless } from "../../core/events.js";
 import { createValueState } from "../../core/form.js";
 import { msg } from "../../core/i18n.js";
@@ -25,7 +25,7 @@ const isEmpty = (v) => v == null || v === "" || (Array.isArray(v) && v.length ==
  *   onChange?: (value: FilterValue[]) => void }} options `label` names the group (default "Filters").
  */
 export function FilterBar(options) {
-  const props = { filters: [], label: msg("Filters"), ...options };
+  const props = withDefaults({ filters: [], label: msg("Filters") }, options);
   warnUnless(Array.isArray(props.filters) && props.filters.length > 0, "FilterBar needs `filters`");
   const disposer = new Disposer();
   const state = createValueState({ value: props.value, defaultValue: props.defaultValue, fallback: [] });

@@ -9,6 +9,7 @@ import { link } from "./navigation-shared.js";
  * @param {{ items?: { label: string, href?: string, icon?: string|Node, badge?: string|number, id?: string, items?: any[] }[], label?: string, maxItems?: number, onNavigate?: (item: any, event: Event) => void, className?: string }} [options]
  */
 export function Breadcrumbs({ items = [], label = msg("Breadcrumb"), maxItems, onNavigate, className } = {}) {
+  items ??= [];
   const disposer = new Disposer();
   const list = h("ol", { class: "vui-breadcrumbs__list" });
   const root = h("nav", { "aria-label": label, class: ["vui-breadcrumbs", className] }, list);

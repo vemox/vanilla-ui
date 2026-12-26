@@ -1,5 +1,5 @@
-import { h, uid } from "../../core/element.js";
-import { listen, warnUnless } from "../../core/events.js";
+import { h, uid, withDefaults, assignOptions } from "../../core/element.js";
+import { listen, warnUnless, assertProp } from "../../core/events.js";
 import { msg } from "../../core/i18n.js";
 import { AppIcon } from "../../core/icons.js";
 import { Disposer, defineComponent } from "../../core/lifecycle.js";
@@ -19,9 +19,10 @@ const money = (amount, currency, locale, digits) => new Intl.NumberFormat(locale
  * @param {{ media?: HTMLMediaElement, value?: number, rates?: number[], label?: string, onChange?: (rate: number) => void, className?: string }} [options]
  */
 export function PlaybackRate(options = {}) {
-  const props = { rates: [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2], label: msg("Playback speed"), ...options };
+  const props = withDefaults({ rates: [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2], label: msg("Playback speed") }, options);
   const disposer = new Disposer();
-  let rate = props.value ?? props.media?.playbackRate ?? 1;
+  const wanted = Number(props.value ?? props.media?.playbackRate);
+  let rate = wanted > 0 ? wanted : 1;
   const trigger = h("button", { type: "button", class: "vui-rate__trigger" });
   const format = (r) => `${new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(r)}×`;
   const items = () => props.rates.map((r) => ({ type: "radio", group: "rate", label: r === 1 ? msg("{rate} (normal)", { rate: format(r) }) : format(r), checked: r === rate, onSelect: () => set(r, true) }));
@@ -33,7 +34,7 @@ export function PlaybackRate(options = {}) {
     menu.update?.({ items: items() });
   }
   function set(next, user = false) {
-    rate = Number(next) || 1;
+    rate = Number(next) > 0 ? Number(next) : 1;
     if (props.media && props.media.playbackRate !== rate) props.media.playbackRate = rate;
     paint();
     if (user) props.onChange?.(rate);
@@ -53,7 +54,7 @@ export function PlaybackRate(options = {}) {
   return defineComponent(root, "playback-rate", disposer, {
     getValue: () => rate,
     setValue: (r) => set(r),
-    update(patch) { Object.assign(props, patch); if ("media" in patch) bind(); paint(); },
+    update(patch) { assignOptions(props, patch); if ("media" in patch) bind(); paint(); },
     trigger,
   });
 }
@@ -67,9 +68,10 @@ export function PlaybackRate(options = {}) {
  * @param {{ media?: HTMLMediaElement, value?: number, muted?: boolean, label?: string, onChange?: (state: { volume: number, muted: boolean }) => void, className?: string }} [options]
  */
 export function VolumeControl(options = {}) {
-  const props = { label: msg("Volume"), ...options };
+  const props = withDefaults({ label: msg("Volume") }, options);
   const disposer = new Disposer();
-  let volume = props.value ?? props.media?.volume ?? 1;
+  const level = (value, fallback) => (Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : fallback);
+  let volume = level(props.value ?? props.media?.volume, 1);
   let muted = props.muted ?? props.media?.muted ?? false;
   let last = volume || 1;
   const toggle = h("button", { type: "button", class: "vui-volume__mute" });
@@ -115,8 +117,8 @@ export function VolumeControl(options = {}) {
   paint();
   return defineComponent(root, "volume-control", disposer, {
     getValue: () => ({ volume, muted }),
-    setValue(next) { if (typeof next === "number") volume = next; else { volume = next.volume ?? volume; muted = next.muted ?? muted; } apply(false); },
-    update(patch) { Object.assign(props, patch); if ("media" in patch) bind(); paint(); },
+    setValue(next) { if (typeof next === "number") volume = level(next, volume); else { volume = level(next?.volume, volume); muted = next?.muted ?? muted; } apply(false); },
+    update(patch) { assignOptions(props, patch); if ("media" in patch) bind(); paint(); },
   });
 }
 
@@ -130,7 +132,7 @@ export function VolumeControl(options = {}) {
  *   className?: string }} options
  */
 export function CoverImage(options) {
-  const props = { focal: { x: 50, y: 50 }, height: "12rem", ...options };
+  const props = withDefaults({ focal: { x: 50, y: 50 }, height: "12rem" }, options);
   warnUnless(typeof props.alt === "string", "CoverImage needs `alt` (\"\" when decorative)");
   const disposer = new Disposer();
   const root = h("div", { class: ["vui-cover", props.className].filter(Boolean).join(" ") });
@@ -176,7 +178,7 @@ export function CoverImage(options) {
   });
   render();
   return defineComponent(root, "cover-image", disposer, {
-    update(patch) { Object.assign(props, patch); render(); },
+    update(patch) { assignOptions(props, patch); render(); },
     getFocal: () => ({ ...props.focal }),
   });
 }
@@ -190,7 +192,7 @@ export function CoverImage(options) {
  *   onChange?: (seats: number) => void, className?: string }} [options]
  */
 export function SeatCounter(options = {}) {
-  const props = { min: 1, max: 999, used: 0, currency: "EUR", label: msg("Seats"), ...options };
+  const props = withDefaults({ min: 1, max: 999, used: 0, currency: "EUR", label: msg("Seats") }, options);
   const disposer = new Disposer();
   const id = uid("seats");
   let seats = Math.max(props.value ?? props.min, props.min, props.used);
@@ -227,7 +229,7 @@ export function SeatCounter(options = {}) {
   return defineComponent(root, "seat-counter", disposer, {
     getValue: () => seats,
     setValue: (n) => set(n),
-    update(patch) { Object.assign(props, patch); set(seats); },
+    update(patch) { assignOptions(props, patch); set(seats); },
     focus: (o) => input.focus(o),
   });
 }
@@ -276,7 +278,7 @@ export function LicenseBadge(options) {
   }
   disposer.add(() => pop?.destroy?.());
   render();
-  return defineComponent(root, "license-badge", disposer, { update(patch) { Object.assign(props, patch); render(); }, isKnown: () => Boolean(LICENSES[props.spdx]) });
+  return defineComponent(root, "license-badge", disposer, { update(patch) { assignOptions(props, patch); render(); }, isKnown: () => Boolean(LICENSES[props.spdx]) });
 }
 
 /* ------------------------------------------------------------------ UsageBar */
@@ -289,7 +291,7 @@ export function LicenseBadge(options) {
  *   format?: (value: number) => string, className?: string }} options
  */
 export function UsageBar(options) {
-  const props = { unit: "", warnAt: 0.8, segments: [], ...options };
+  const props = withDefaults({ unit: "", warnAt: 0.8, segments: [] }, options);
   warnUnless(props.label, "UsageBar needs a `label`");
   const disposer = new Disposer();
   const labelId = uid("usage");
@@ -310,7 +312,7 @@ export function UsageBar(options) {
       track, ...(props.segments.length ? [h("ul", { class: "vui-usage__legend" }, ...props.segments.map((seg, i) => h("li", {}, h("span", { class: "vui-usage__swatch", "data-index": String(i % 4), "aria-hidden": "true" }), `${seg.label} `, h("span", { class: "vui-usage__value" }, fmt(seg.value)))))] : []));
   }
   render();
-  return defineComponent(root, "usage-bar", disposer, { update(patch) { Object.assign(props, patch); render(); } });
+  return defineComponent(root, "usage-bar", disposer, { update(patch) { assignOptions(props, patch); render(); } });
 }
 
 /* ------------------------------------------------------------------ Price */
@@ -322,7 +324,7 @@ export function UsageBar(options) {
  * @param {{ amount: number, currency?: string, period?: string, compareAt?: number, locale?: string, digits?: number, size?: "sm"|"md"|"lg", free?: boolean, className?: string }} options
  */
 export function Price(options) {
-  const props = { currency: "EUR", size: "md", free: true, ...options };
+  const props = withDefaults({ currency: "EUR", size: "md", free: true }, options);
   const root = h("span", { class: ["vui-price", props.className].filter(Boolean).join(" ") });
   function render() {
     root.dataset.size = props.size;
@@ -335,7 +337,7 @@ export function Price(options) {
   }
   render();
   return defineComponent(root, "price", new Disposer(), {
-    update(patch) { Object.assign(props, patch); render(); },
+    update(patch) { assignOptions(props, patch); render(); },
     /** The price as one string ("€16 / month"). */
     text: () => root.querySelector(".ui\\:sr-only")?.textContent ?? root.textContent,
   });
@@ -350,7 +352,7 @@ export function Price(options) {
  *   period?: "monthly"|"yearly", currency?: string, locale?: string, label?: string, onChange?: (value: { plan: string, period: string }) => void, className?: string }} options
  */
 export function PlanPicker(options) {
-  const props = { plans: [], period: "monthly", currency: "EUR", label: msg("Plan"), ...options };
+  const props = withDefaults({ plans: [], period: "monthly", currency: "EUR", label: msg("Plan") }, options);
   const disposer = new Disposer();
   const name = uid("plan");
   let plan = props.value ?? props.plans[0]?.id;
@@ -394,8 +396,8 @@ export function PlanPicker(options) {
   render();
   return defineComponent(root, "plan-picker", disposer, {
     getValue: () => ({ plan, period }),
-    setValue(next) { plan = next.plan ?? plan; period = next.period ?? period; render(); },
-    update(patch) { Object.assign(props, patch); if (patch.value) plan = patch.value; if (patch.period) period = patch.period; render(); },
+    setValue(next) { plan = next?.plan ?? plan; period = next?.period ?? period; render(); },
+    update(patch) { assignOptions(props, patch); if (patch.value) plan = patch.value; if (patch.period) period = patch.period; render(); },
   });
 }
 
@@ -409,7 +411,7 @@ export function PlanPicker(options) {
  *   applyLabel?: string, className?: string }} options
  */
 export function CouponInput(options) {
-  const props = { label: msg("Discount code"), ...options };
+  const props = withDefaults({ label: msg("Discount code") }, options);
   const disposer = new Disposer();
   const id = uid("coupon");
   const root = h("div", { class: ["vui-coupon", props.className].filter(Boolean).join(" ") });
@@ -476,7 +478,7 @@ export function CouponInput(options) {
     getValue: () => applied?.code ?? null,
     apply,
     removeCode: remove,
-    update(patch) { Object.assign(props, patch); if ("applied" in patch) applied = patch.applied ? { ...patch.applied } : null; render(); },
+    update(patch) { assignOptions(props, patch); if ("applied" in patch) applied = patch.applied ? { ...patch.applied } : null; render(); },
   });
 }
 
@@ -489,8 +491,8 @@ export function CouponInput(options) {
  * @param {{ keys: string[], onTrigger?: () => void, timeout?: number, for?: HTMLElement, target?: HTMLElement|Document, disabled?: boolean, className?: string }} options
  */
 export function KbdChord(options) {
-  const props = { timeout: 1200, ...options };
-  warnUnless(Array.isArray(props.keys) && props.keys.length > 1, "KbdChord needs `keys`: two or more keys pressed one after another");
+  const props = withDefaults({ timeout: 1200 }, options);
+  assertProp(Array.isArray(props.keys) && props.keys.length > 1, "KbdChord needs `keys`: two or more keys pressed one after another");
   const disposer = new Disposer();
   const root = h("kbd", { class: ["vui-kbd vui-hotkey vui-chord", props.className].filter(Boolean).join(" ") });
   let at = 0;
@@ -522,7 +524,7 @@ export function KbdChord(options) {
   render();
   return defineComponent(root, "kbd-chord", disposer, {
     update(patch) {
-      Object.assign(props, patch);
+      assignOptions(props, patch);
       const next = props.target ?? document;
       if (next !== bound) { bound.removeEventListener("keydown", onKey); bound = next; bound.addEventListener("keydown", onKey); }
       reset();

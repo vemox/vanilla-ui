@@ -9,6 +9,7 @@ import { Disposer, defineComponent } from "../../core/lifecycle.js";
  * @param {{ steps: {label: string, description?: string}[], current?: number, label?: string, orientation?: "horizontal"|"vertical", onSelect?: Function, className?: string }} options
  */
 export function Stepper({ steps = [], current = 0, label = msg("Progress"), orientation = "horizontal", onSelect, className } = {}) {
+  steps ??= [];
   assertProp(steps.length > 0, "Stepper needs `steps`");
   const disposer = new Disposer();
   const list = h("ol", { class: "vui-stepper__list", "aria-label": label });

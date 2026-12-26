@@ -37,7 +37,7 @@ import "@vemox/vanilla-ui/styles.css";
 JSR ships the JavaScript and its types only, so with JSR load the stylesheet from a CDN:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@vemox/vanilla-ui@0.1.1/dist/vanilla-ui.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@vemox/vanilla-ui@0.1.2/dist/vanilla-ui.css">
 ```
 
 <details>
@@ -46,9 +46,9 @@ JSR ships the JavaScript and its types only, so with JSR load the stylesheet fro
 The package is plain ES modules with no bare imports, so a browser can load it straight from a CDN:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@vemox/vanilla-ui@0.1.1/dist/vanilla-ui.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@vemox/vanilla-ui@0.1.2/dist/vanilla-ui.css">
 <script type="module">
-  import { Button, toast } from "https://cdn.jsdelivr.net/npm/@vemox/vanilla-ui@0.1.1/dist/index.js";
+  import { Button, toast } from "https://cdn.jsdelivr.net/npm/@vemox/vanilla-ui@0.1.2/dist/index.js";
 
   document.body.append(Button({ label: "Hello", onClick: () => toast.success("Hi!") }));
 </script>
@@ -256,10 +256,10 @@ methods, keyboard behaviour and accessibility notes.
 - **Accessibility.** Native elements first, a keyboard path for every pointer action, visible focus, and
   `prefers-reduced-motion` respected. Every component page passes axe-core in light and dark; no screen-reader testing yet.
 - **Security.** Text you pass is inserted as text, never parsed as HTML. `RichTextEditor` sanitises HTML with an
-  allow-list; sanitise it again on the server. `Terminal` runs only the commands you register.
+  allow-list; sanitise it again on the server. Addresses that would run script (`javascript:`) are dropped. `Terminal` runs only the commands you register.
 - **Server rendering.** Importing the package is safe in Node. Create the components in the browser.
 - **TypeScript.** Declarations ship with the package.
-- **Size.** About 10 kB of JavaScript and 5 kB of CSS gzipped with `Input` alone; the complete stylesheet is about 53 kB.
+- **Size.** About 11 kB of JavaScript and 6 kB of CSS gzipped with `Input` alone; the complete stylesheet is about 58 kB.
 
 ## License
 

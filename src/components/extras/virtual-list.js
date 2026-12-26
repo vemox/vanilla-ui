@@ -9,6 +9,7 @@ import { clamp } from "../../core/utilities.js";
  * @param {{ label: string, items: any[], rowHeight?: number, height?: number, render?: (item: any, index: number) => any, overscan?: number }} options
  */
 export function VirtualList({ label = msg("List"), items = [], rowHeight = 36, height = 288, render = (item) => String(item), overscan = 4 } = {}) {
+  items ??= [];
   assertProp(rowHeight > 0 && height > 0, "VirtualList `rowHeight` and `height` must be positive");
   const disposer = new Disposer();
   let data = items;

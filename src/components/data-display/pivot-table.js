@@ -1,5 +1,5 @@
 import { msg } from "../../core/i18n.js";
-import { h, uid } from "../../core/element.js";
+import { h, uid, withDefaults, assignOptions } from "../../core/element.js";
 import { listen, warnUnless } from "../../core/events.js";
 import { AppIcon } from "../../core/icons.js";
 import { Disposer, defineComponent } from "../../core/lifecycle.js";
@@ -77,7 +77,7 @@ export function pivot(data, { rows, columns = [], values }) {
  *   fieldLabels?: Record<string, string>, totals?: boolean, collapsed?: boolean, maxHeight?: string, className?: string }} options
  */
 export function PivotTable(options) {
-  const props = { data: [], columns: [], totals: true, collapsed: false, ...options };
+  const props = withDefaults({ data: [], rows: [], columns: [], values: [], totals: true, collapsed: false }, options);
   warnUnless(props.label, "PivotTable needs a `label`");
   const disposer = new Disposer();
   const id = uid("pivot");
@@ -166,7 +166,7 @@ export function PivotTable(options) {
   return defineComponent(root, "pivot-table", disposer, {
     /** Change data or configuration; open and closed groups are kept. */
     update(patch) {
-      Object.assign(props, patch);
+      assignOptions(props, patch);
       build();
     },
     getModel: () => structuredClone(model),

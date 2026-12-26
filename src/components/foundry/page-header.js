@@ -1,4 +1,4 @@
-import { h } from "../../core/element.js";
+import { h, withDefaults, assignOptions } from "../../core/element.js";
 import { warnUnless } from "../../core/events.js";
 import { Disposer, defineComponent } from "../../core/lifecycle.js";
 
@@ -13,7 +13,7 @@ const nodes = (value) => (value == null || value === false ? [] : (Array.isArray
  *   size?: "page"|"section", level?: 1|2|3|4|5|6, className?: string }} options `meta`: small items beside the title (a Badge, a date).
  */
 export function PageHeader(options) {
-  const props = { size: "page", ...options };
+  const props = withDefaults({ size: "page" }, options);
   warnUnless(props.title != null, "PageHeader needs a `title`");
   const disposer = new Disposer();
   const root = h("header", { class: ["vui-page-header", props.className].filter(Boolean).join(" ") });
@@ -35,6 +35,6 @@ export function PageHeader(options) {
   render();
   return defineComponent(root, "page-header", disposer, {
     /** Change any option; slots you pass again replace the old ones. */
-    update(patch) { Object.assign(props, patch); render(); },
+    update(patch) { assignOptions(props, patch); render(); },
   });
 }

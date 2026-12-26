@@ -1,6 +1,6 @@
 import { AppIcon } from "../../core/icons.js";
 import { msg } from "../../core/i18n.js";
-import { cx, h, uid } from "../../core/element.js";
+import { cx, h, uid, withDefaults, assignOptions } from "../../core/element.js";
 import { assertProp, listen, warnUnless } from "../../core/events.js";
 import { createValueState } from "../../core/form.js";
 import { Disposer, defineComponent } from "../../core/lifecycle.js";
@@ -22,7 +22,7 @@ const star = () => AppIcon({ name: "star", inline: false });
  * @param {{ label?: string, ariaLabel?: string, max?: number, value?: number, defaultValue?: number, readOnly?: boolean, allowClear?: boolean, size?: import("../../types.js").Size, name?: string, disabled?: boolean, className?: string, onChange?: (value: number, event: Event) => void }} [options]
  */
 export function Rating(options = {}) {
-  const props = { max: 5, allowClear: true, size: "md", ...options };
+  const props = withDefaults({ max: 5, allowClear: true, size: "md" }, options);
   warnUnless(props.label || props.ariaLabel, "Rating without `label` or `ariaLabel` has no accessible name");
   assertProp(Number.isInteger(props.max) && props.max >= 1, "Rating max must be a positive integer");
   const disposer = new Disposer();
@@ -112,7 +112,7 @@ export function Rating(options = {}) {
     focus() { (radios().find((r) => r.checked) ?? radios()[0])?.focus(); },
     update(patch = {}) {
       const { value, ...rest } = patch;
-      Object.assign(props, rest);
+      assignOptions(props, rest);
       assertProp(Number.isInteger(props.max) && props.max >= 1, "Rating max must be a positive integer");
       if (value !== undefined) state.set(Number(value) || 0);
       build();

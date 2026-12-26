@@ -1,4 +1,4 @@
-import { cx, h, uid } from "../../core/element.js";
+import { cx, h, uid, withDefaults, assignOptions } from "../../core/element.js";
 import { Disposer, defineComponent } from "../../core/lifecycle.js";
 
 const SIZES = ["sm", "md", "lg"];
@@ -14,7 +14,7 @@ const FILLS = ["primary", "success", "error", "warning"];
  * @returns with track, setValue(value | null), update(patch), destroy()
  */
 export function ProgressBar(options = {}) {
-  const props = { max: 100, size: "md", variant: "primary", showValue: false, ...options };
+  const props = withDefaults({ max: 100, size: "md", variant: "primary", showValue: false }, options);
   const id = uid("progress");
   const fill = h("div", { class: "vui-progress__fill" });
   const track = h("div", { role: "progressbar", id, class: "vui-progress__track" }, fill);
@@ -50,7 +50,7 @@ export function ProgressBar(options = {}) {
       render();
     },
     update(patch = {}) {
-      Object.assign(props, patch);
+      assignOptions(props, patch);
       render();
     },
   });

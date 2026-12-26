@@ -1,4 +1,4 @@
-import { h } from "../../core/element.js";
+import { h, withDefaults } from "../../core/element.js";
 import { assertProp, listen } from "../../core/events.js";
 import { msg } from "../../core/i18n.js";
 import { AppIcon } from "../../core/icons.js";
@@ -12,7 +12,7 @@ import { group } from "./pickers-shared.js";
  * @param {{ label: string, options: {value: string, label: string}[], value?: string[], defaultValue?: string[], name?: string, availableLabel?: string, chosenLabel?: string, onChange?: Function }} options
  */
 export function TransferList(options = {}) {
-  const props = { options: [], availableLabel: msg("Available"), chosenLabel: msg("Chosen"), ...options };
+  const props = withDefaults({ options: [], availableLabel: msg("Available"), chosenLabel: msg("Chosen") }, options);
   assertProp(props.label, "TransferList needs a `label`");
   const disposer = new Disposer();
   const left = ListBox({ label: props.availableLabel, multiple: true });

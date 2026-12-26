@@ -1,3 +1,4 @@
+import { assertProp } from "../../core/events.js";
 import { cx, h, setAttr, uid } from "../../core/element.js";
 import { Disposer, defineComponent } from "../../core/lifecycle.js";
 
@@ -67,6 +68,7 @@ export function createField({ id, label, required, hideLabel, description, error
  * @param {{ control: HTMLElement, label?: string, description?: string, error?: string, required?: boolean, hideLabel?: boolean, id?: string, className?: string }} props
  */
 export function Field({ control, label, description, error, required, hideLabel, id, className } = {}) {
+  assertProp(control instanceof HTMLElement, "Field needs a `control` element");
   const fieldId = id ?? control.id ?? uid("field");
   control.id = fieldId;
   const field = createField({ id: fieldId, label, required, hideLabel, description, error, className });

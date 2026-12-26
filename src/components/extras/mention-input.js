@@ -1,4 +1,4 @@
-import { append, h, uid } from "../../core/element.js";
+import { append, h, uid, withDefaults } from "../../core/element.js";
 import { assertProp, keepNativeMenuOff, listen } from "../../core/events.js";
 import { msg } from "../../core/i18n.js";
 import { Disposer } from "../../core/lifecycle.js";
@@ -13,7 +13,7 @@ import { formControl } from "../inputs/form-control.js";
  * @param {{ label: string, people: {value: string, label: string}[], trigger?: string, name?: string, value?: string, defaultValue?: string, rows?: number, onChange?: Function, onMention?: (person: {value: string, label: string}) => void }} options
  */
 export function MentionInput(options = {}) {
-  const props = { people: [], trigger: "@", rows: 3, ...options };
+  const props = withDefaults({ people: [], trigger: "@", rows: 3 }, options);
   assertProp(props.label, "MentionInput needs a `label`");
   const disposer = new Disposer();
   const id = props.id ?? uid("mention");

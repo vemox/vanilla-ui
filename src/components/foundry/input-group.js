@@ -1,5 +1,5 @@
 import { AppIcon } from "../../core/icons.js";
-import { h } from "../../core/element.js";
+import { h, withDefaults } from "../../core/element.js";
 import { listen } from "../../core/events.js";
 import { Disposer } from "../../core/lifecycle.js";
 import { fieldFor, named } from "../extras/inputs-shared.js";
@@ -19,7 +19,7 @@ const content = (value) => (value == null ? null : value instanceof Node ? value
  *   className?: string, onInput?: (value: string, event: Event) => void, onChange?: (value: string, event: Event) => void }} [options]
  */
 export function InputGroup(options = {}) {
-  const props = { type: "text", size: "md", ...options };
+  const props = withDefaults({ type: "text", size: "md" }, options);
   named(props, "InputGroup");
   const disposer = new Disposer();
   const { id, field } = fieldFor(props, "input-group");

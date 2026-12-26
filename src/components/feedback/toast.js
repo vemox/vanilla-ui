@@ -1,6 +1,6 @@
 import { msg } from "../../core/i18n.js";
 import { AppIcon } from "../../core/icons.js";
-import { h, uid } from "../../core/element.js";
+import { h, uid, withDefaults } from "../../core/element.js";
 import { assertProp } from "../../core/events.js";
 import { Disposer, defineComponent } from "../../core/lifecycle.js";
 import { animateChildren } from "../../animation/animate-children.js";
@@ -30,7 +30,7 @@ const VARIANTS = ["info", "success", "warning", "error"];
  *   show({ title, description, variant, duration, action: { label, onClick }, dismissible, id }) returns the toast id.
  */
 export function Toaster(options = {}) {
-  const props = { position: "bottom-right", max: 4, duration: 5000, label: msg("Notifications"), ...options };
+  const props = withDefaults({ position: "bottom-right", max: 4, duration: 5000, label: msg("Notifications") }, options);
   assertProp(props.position in POSITIONS, `unknown toast position "${props.position}"`);
   const disposer = new Disposer();
   // `popover="manual"` puts the region in the browser's TOP LAYER, the only way to paint above an open modal <dialog> (z-index cannot). The

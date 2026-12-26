@@ -7,6 +7,7 @@ import { make } from "./content-shared.js";
  * @param {{ items?: { title: string, description?: string, meta?: string, leading?: any, trailing?: any, href?: string, onClick?: (event: Event) => void }[], label?: string, className?: string }} [options]
  */
 export function List({ items = [], label, className } = {}) {
+  items ??= [];
   const disposer = new Disposer();
   const root = h("ul", { class: ["vui-list", className], "aria-label": label });
   function setItems(next) {

@@ -1,5 +1,5 @@
 /** A music and voice player over the native audio element: waveform, playlist and optional non-destructive editing. */
-import { h } from "../../core/element.js";
+import { h, withDefaults } from "../../core/element.js";
 import { listen, warnUnless } from "../../core/events.js";
 import { msg } from "../../core/i18n.js";
 import { AppIcon } from "../../core/icons.js";
@@ -27,7 +27,7 @@ import { createWaveform } from "./waveform.js";
  *   onRateChange?: (rate: number) => void, className?: string }} options
  */
 export function AudioPlayer(options) {
-  const props = { layout: "expanded", repeat: "off", ...options };
+  const props = withDefaults({ layout: "expanded", repeat: "off" }, options);
   warnUnless(props.label, "AudioPlayer needs a `label`");
   const disposer = new Disposer();
   const single = { src: props.src, sources: props.sources, title: props.title, artist: props.artist, album: props.album, artwork: props.artwork, peaks: props.peaks, chapters: props.chapters };

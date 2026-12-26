@@ -8,6 +8,7 @@ import { Disposer, defineComponent } from "../../core/lifecycle.js";
  * @param {{ label: string, messages?: {author: string, text: string, time?: string|Date, own?: boolean}[], onSend?: (text: string) => void, placeholder?: string, locale?: string, height?: number }} options
  */
 export function ChatThread({ label, messages = [], onSend, placeholder = msg("Write a message"), locale, height = 280 } = {}) {
+  messages ??= [];
   assertProp(label, "ChatThread needs a `label`");
   const disposer = new Disposer();
   const time = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" });

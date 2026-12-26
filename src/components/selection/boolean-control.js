@@ -1,5 +1,5 @@
 import { msg } from "../../core/i18n.js";
-import { cx, h, setAttr, uid } from "../../core/element.js";
+import { cx, h, setAttr, uid, withDefaults, assignOptions } from "../../core/element.js";
 import { listen, warnUnless } from "../../core/events.js";
 import { createValueState } from "../../core/form.js";
 import { Disposer, defineComponent } from "../../core/lifecycle.js";
@@ -13,7 +13,7 @@ const SIZES = ["sm", "md", "lg"];
  * Switch adds role="switch". Value semantics: `checked` = controlled, `defaultChecked` = uncontrolled.
  */
 export function createBooleanControl(options, kind) {
-  const props = { size: "md", value: "on", ...options };
+  const props = withDefaults({ size: "md", value: "on" }, options);
   const isSwitch = kind === "switch";
   warnUnless(props.label || props.ariaLabel, `${isSwitch ? "Switch" : "Checkbox"} without \`label\` or \`ariaLabel\` has no accessible name`);
 
@@ -112,7 +112,7 @@ export function createBooleanControl(options, kind) {
     focus: (opts) => input.focus(opts),
     update(patch = {}) {
       const { checked, ...rest } = patch;
-      Object.assign(props, rest);
+      assignOptions(props, rest);
       sync();
       if (checked !== undefined) {
         state.set(Boolean(checked));

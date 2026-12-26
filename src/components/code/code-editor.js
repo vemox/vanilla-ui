@@ -1,5 +1,5 @@
 import { msg } from "../../core/i18n.js";
-import { h, uid } from "../../core/element.js";
+import { h, uid, withDefaults } from "../../core/element.js";
 import { keepNativeMenuOff, listen, warnUnless } from "../../core/events.js";
 import { AppIcon } from "../../core/icons.js";
 import { rovingTabindex } from "../../core/keyboard.js";
@@ -64,7 +64,7 @@ function lineSet(list = []) {
  *   suggestOnType?: boolean }} [options]
  */
 export function CodeEditor(options = {}) {
-  const props = { language: "text", languageSelector: true, toolbar: true, statusBar: true, lineNumbers: true, folding: true, wrap: false, minimap: false, fontSize: 14, autoClose: true, highlightLines: [], theme: "auto", suggestOnType: false, ...options };
+  const props = withDefaults({ language: "text", languageSelector: true, toolbar: true, statusBar: true, lineNumbers: true, folding: true, wrap: false, minimap: false, fontSize: 14, autoClose: true, highlightLines: [], theme: "auto", suggestOnType: false }, options);
   warnUnless(props.label || props.ariaLabel, "CodeEditor without `label` or `ariaLabel` has no accessible name");
   const disposer = new Disposer();
   const id = props.id ?? uid("code");

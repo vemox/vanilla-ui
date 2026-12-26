@@ -1,5 +1,5 @@
 import { msg } from "../../core/i18n.js";
-import { h, uid } from "../../core/element.js";
+import { h, uid, withDefaults } from "../../core/element.js";
 import { listen, warnUnless } from "../../core/events.js";
 import { Disposer } from "../../core/lifecycle.js";
 import { lockScroll, pushLayer } from "../../core/overlay.js";
@@ -33,7 +33,7 @@ const graphemes = (text) => (typeof Intl.Segmenter === "function" ? [...new Intl
  *   toolbar?: boolean, bubbleMenu?: boolean, slashMenu?: boolean, showCount?: boolean }} [options]
  */
 export function RichTextEditor(options = {}) {
-  const props = { placeholder: msg("Write here…"), toolbar: true, bubbleMenu: true, slashMenu: true, showCount: true, autosaveDelay: 1000, ...options };
+  const props = withDefaults({ placeholder: msg("Write here…"), toolbar: true, bubbleMenu: true, slashMenu: true, showCount: true, autosaveDelay: 1000 }, options);
   warnUnless(props.label || props.ariaLabel, "RichTextEditor without `label` or `ariaLabel` has no accessible name");
   warnUnless(!props.upload || props.upload.adapter?.upload, "RichTextEditor `upload` needs an `adapter` with an upload() method");
   const disposer = new Disposer();

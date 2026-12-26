@@ -465,6 +465,8 @@
   .vui-feed__item, .vui-feed__list > article { padding: 0.875rem 1rem; border: 1px solid var(--vui-border); border-radius: var(--vui-radius-md); background: var(--vui-surface); }
   .vui-feed__list > article:focus-visible { outline: 2px solid var(--vui-focus-ring); outline-offset: 2px; }
   .vui-feed__sentinel { block-size: 1px; }
+  :is(.vui-activity__toggle, .vui-preview__download, .vui-version__note, .vui-inspect__toggle, .vui-legal__button, .vui-empty-search__suggestion) { position: relative; }
+  :is(.vui-activity__toggle, .vui-preview__download, .vui-version__note, .vui-inspect__toggle, .vui-legal__button, .vui-empty-search__suggestion)::after { content: ""; position: absolute; inset: -0.25rem -0.125rem; }
   .vui-feed__more { justify-self: center; block-size: 2.25rem; padding-inline: 1rem; border: 1px solid var(--vui-border); border-radius: var(--vui-radius-md); background: var(--vui-surface); color: var(--vui-text); font: inherit; font-size: var(--vui-text-sm); cursor: pointer; }
   .vui-feed__more[hidden] { display: none; }
   .vui-feed__more:hover { background: var(--vui-surface-hover); }

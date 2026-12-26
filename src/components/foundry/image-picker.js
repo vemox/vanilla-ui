@@ -1,4 +1,4 @@
-import { h, uid } from "../../core/element.js";
+import { h, uid, withDefaults, assignOptions } from "../../core/element.js";
 import { listen } from "../../core/events.js";
 import { msg } from "../../core/i18n.js";
 import { AppIcon } from "../../core/icons.js";
@@ -21,7 +21,7 @@ import { mediaUrl } from "../media/media-url.js";
  *   `size` is the smallest tile width (CSS length, default "7rem"); `ratio` the image aspect ratio (default "1 / 1").
  */
 export function ImagePicker(options = {}) {
-  const props = { items: [], multiple: false, size: "7rem", ratio: "1 / 1", ...options };
+  const props = withDefaults({ items: [], multiple: false, size: "7rem", ratio: "1 / 1" }, options);
   named(props, "ImagePicker");
   const disposer = new Disposer();
   const id = props.id ?? uid("images");
@@ -83,7 +83,7 @@ export function ImagePicker(options = {}) {
       /** The option elements, in order. */
       options: () => optionEls,
       update(patch) {
-        Object.assign(props, patch);
+        assignOptions(props, patch);
         if ("items" in patch || "disabled" in patch) { build(); form.commit(coerce(form.get())); }
       },
     } });

@@ -1,5 +1,5 @@
 /** Edit environment variables. Secret values stay masked until the reader asks, and are left out of exports unless asked. */
-import { h, uid } from "../../core/element.js";
+import { h, uid, withDefaults } from "../../core/element.js";
 import { listen, warnUnless } from "../../core/events.js";
 import { msg } from "../../core/i18n.js";
 import { AppIcon } from "../../core/icons.js";
@@ -40,7 +40,7 @@ export function serializeEnv(variables) {
  *   onExport?: (text: string) => void, className?: string }} options
  */
 export function EnvironmentVariableEditor(options) {
-  const props = { variables: [], readOnly: false, isSecret: (key) => SECRET.test(key), ...options };
+  const props = withDefaults({ variables: [], readOnly: false, isSecret: (key) => SECRET.test(key) }, options);
   warnUnless(props.label, "EnvironmentVariableEditor needs a `label`");
   const disposer = new Disposer();
   const shown = new Set();

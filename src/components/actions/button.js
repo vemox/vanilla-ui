@@ -1,5 +1,5 @@
 import { iconFrom } from "../../core/icons.js";
-import { append, cx, h, replaceChildren, setAttr } from "../../core/element.js";
+import { append, cx, h, replaceChildren, setAttr, withDefaults, assignOptions } from "../../core/element.js";
 import { assertProp, listen, warnUnless } from "../../core/events.js";
 import { createValueState } from "../../core/form.js";
 import { Disposer, defineComponent } from "../../core/lifecycle.js";
@@ -38,7 +38,7 @@ function iconNode(icon) {
  * @param {{ label?: string, children?: any, variant?: import("../../types.js").ButtonVariant, size?: import("../../types.js").Size, type?: "button"|"submit"|"reset", href?: string, disabled?: boolean, loading?: boolean, fullWidth?: boolean, iconStart?: string|Node, iconEnd?: string|Node, ariaLabel?: string, title?: string, name?: string, value?: string, id?: string, className?: string, iconOnly?: boolean, pressed?: boolean, onClick?: (event: MouseEvent) => void }} [options]
  */
 export function Button(options = {}) {
-  const props = { variant: "primary", size: "md", type: "button", ...options };
+  const props = withDefaults({ variant: "primary", size: "md", type: "button" }, options);
   const disposer = new Disposer();
   const isLink = props.href != null;
   const el = document.createElement(isLink ? "a" : "button");
@@ -84,7 +84,7 @@ export function Button(options = {}) {
   return defineComponent(el, "button", disposer, {
     /** Patch any option (label, variant, size, disabled, loading, onClick, ...). */
     update(patch = {}) {
-      Object.assign(props, patch);
+      assignOptions(props, patch);
       sync();
     },
     /** @param {boolean} loading */

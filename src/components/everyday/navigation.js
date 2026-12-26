@@ -1,4 +1,4 @@
-import { h, uid } from "../../core/element.js";
+import { h, uid, withDefaults, assignOptions } from "../../core/element.js";
 import { listen, warnUnless } from "../../core/events.js";
 import { msg } from "../../core/i18n.js";
 import { Disposer, defineComponent } from "../../core/lifecycle.js";
@@ -21,7 +21,7 @@ import { nodes, prefersReducedMotion, readStored, writeStored } from "./shared.j
  *   onNavigate?: (href: string) => void, className?: string }} options
  */
 export function AnchorLinks(options) {
-  const props = { label: msg("On this page"), links: [], orientation: "horizontal", offset: 0, ...options };
+  const props = withDefaults({ label: msg("On this page"), links: [], orientation: "horizontal", offset: 0 }, options);
   const disposer = new Disposer();
   const list = h("ul", { class: "vui-anchors__list" });
   const root = h("nav", { class: ["vui-anchors", props.className].filter(Boolean).join(" ") }, list);
@@ -70,7 +70,7 @@ export function AnchorLinks(options) {
   disposer.add(() => io?.disconnect());
   render();
   return defineComponent(root, "anchor-links", disposer, {
-    update(patch) { Object.assign(props, patch); render(); },
+    update(patch) { assignOptions(props, patch); render(); },
     go: (href) => go(href),
     getCurrent: () => current,
   });
@@ -86,7 +86,7 @@ export function AnchorLinks(options) {
  *   onDismiss?: () => void, className?: string }} options
  */
 export function Coachmark(options) {
-  const props = { placement: "bottom-start", storageKey: "vui-coachmarks", ...options };
+  const props = withDefaults({ placement: "bottom-start", storageKey: "vui-coachmarks" }, options);
   warnUnless(props.id && props.title, "Coachmark needs an `id` and a `title`");
   const disposer = new Disposer();
   const root = h("span", { class: ["vui-coachmark", props.className].filter(Boolean).join(" ") });
@@ -117,7 +117,7 @@ export function Coachmark(options) {
   disposer.add(() => { pop?.destroy?.(); got?.destroy?.(); });
   render();
   return defineComponent(root, "coachmark", disposer, {
-    update(patch) { Object.assign(props, patch); render(); },
+    update(patch) { assignOptions(props, patch); render(); },
     open: () => pop?.open?.(),
     close: () => pop?.close?.(),
     dismiss,
@@ -135,7 +135,7 @@ export function Coachmark(options) {
  * @param {{ src: string, alt: string, spots: { x: number, y: number, label: string, content?: any }[], ratio?: string, list?: boolean, className?: string }} options
  */
 export function Hotspot(options) {
-  const props = { spots: [], list: true, ...options };
+  const props = withDefaults({ spots: [], list: true }, options);
   warnUnless(typeof props.alt === "string", "Hotspot needs `alt` for the picture");
   const disposer = new Disposer();
   const stage = h("div", { class: "vui-hotspot__stage" });
@@ -177,7 +177,7 @@ export function Hotspot(options) {
   disposer.add(() => { for (const p of pops) p.destroy?.(); });
   render();
   return defineComponent(root, "hotspot", disposer, {
-    update(patch) { Object.assign(props, patch); render(); },
+    update(patch) { assignOptions(props, patch); render(); },
     /** Open the panel of the point at this index. */
     openSpot: (index) => pops[index]?.open?.(),
   });
@@ -193,7 +193,7 @@ export function Hotspot(options) {
  *   required?: boolean, validate?: (text: string) => string|null, className?: string }} options
  */
 export function PromptDialog(options) {
-  const props = { confirmLabel: msg("OK"), cancelLabel: msg("Cancel"), required: true, ...options };
+  const props = withDefaults({ confirmLabel: msg("OK"), cancelLabel: msg("Cancel"), required: true }, options);
   const disposer = new Disposer();
   const root = h("div", { class: ["vui-contents", props.className].filter(Boolean).join(" ") });
   let dialog = null;
@@ -233,7 +233,7 @@ export function PromptDialog(options) {
   build();
   return defineComponent(root, "prompt-dialog", disposer, {
     ask,
-    update(patch) { Object.assign(props, patch); if (!pending) build(); },
+    update(patch) { assignOptions(props, patch); if (!pending) build(); },
     isOpen: () => Boolean(pending),
   });
 }
@@ -248,7 +248,7 @@ export function PromptDialog(options) {
  *   onSubmit?: (values: Record<string, any>) => any, className?: string }} options
  */
 export function FormDialog(options) {
-  const props = { submitLabel: msg("Save"), cancelLabel: msg("Cancel"), size: "md", ...options };
+  const props = withDefaults({ submitLabel: msg("Save"), cancelLabel: msg("Cancel"), size: "md" }, options);
   warnUnless(typeof props.fields === "function", "FormDialog needs `fields`: a function that returns the fields");
   const disposer = new Disposer();
   const root = h("div", { class: ["vui-contents", props.className].filter(Boolean).join(" ") });
@@ -279,7 +279,7 @@ export function FormDialog(options) {
   build();
   return defineComponent(root, "form-dialog", disposer, {
     ask,
-    update(patch) { Object.assign(props, patch); if (!pending) build(); },
+    update(patch) { assignOptions(props, patch); if (!pending) build(); },
     isOpen: () => Boolean(pending),
     getForm: () => form,
   });

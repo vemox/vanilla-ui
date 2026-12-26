@@ -1,4 +1,4 @@
-import { h, svg } from "../../core/element.js";
+import { h, svg, withDefaults, assignOptions } from "../../core/element.js";
 import { listen } from "../../core/events.js";
 import { Disposer, defineComponent } from "../../core/lifecycle.js";
 import { prefersReducedMotion } from "../../core/motion.js";
@@ -14,7 +14,7 @@ const nodes = (value) => (value == null || value === false ? [] : (Array.isArray
  *   `duration` ms per lap (default 4000); `length` share of the perimeter the segment covers (default 0.22); `width` stroke px (default 1).
  */
 export function BorderTrace(options = {}) {
-  const props = { duration: 4000, length: 0.22, glow: false, width: 1, ...options };
+  const props = withDefaults({ duration: 4000, length: 0.22, glow: false, width: 1 }, options);
   const disposer = new Disposer();
   const content = h("div", { class: "vui-border-trace__content" }, ...nodes(props.children));
   const shape = () => svg("rect", { x: "0.5", y: "0.5", pathLength: "1", fill: "none" });
@@ -67,7 +67,7 @@ export function BorderTrace(options = {}) {
     content,
     /** Change duration, length, glow or width; `children` replaces the content. */
     update(patch) {
-      Object.assign(props, patch);
+      assignOptions(props, patch);
       if ("children" in patch) content.replaceChildren(...nodes(patch.children));
       style();
       size();

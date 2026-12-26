@@ -13,6 +13,7 @@ import { make } from "./content-shared.js";
  *   wrap?: boolean, className?: string }} [options]
  */
 export function CodeBlock({ code = "", language, label = language ? msg("{language} code", { language }) : msg("Code"), lineNumbers = false, highlightLines = [], wrap = false, className } = {}) {
+  highlightLines ??= [];
   const disposer = new Disposer();
   const codeEl = h("code", {});
   const status = h("span", { class: "vui-code__status", role: "status" });

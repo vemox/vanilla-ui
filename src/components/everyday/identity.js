@@ -1,4 +1,4 @@
-import { h, uid } from "../../core/element.js";
+import { h, uid, withDefaults, assignOptions } from "../../core/element.js";
 import { listen, warnUnless } from "../../core/events.js";
 import { msg } from "../../core/i18n.js";
 import { AppIcon } from "../../core/icons.js";
@@ -21,7 +21,7 @@ const statusLabel = (status) => ({ online: msg("Online"), away: msg("Away"), bus
  *   onChange?: (value: string) => void, className?: string }} [options]
  */
 export function Presence(options = {}) {
-  const props = { statuses: STATUSES, ...options };
+  const props = withDefaults({ statuses: STATUSES }, options);
   const disposer = new Disposer();
   let value = props.value ?? props.defaultValue ?? "online";
   const dot = h("span", { class: "vui-presence__dot", "aria-hidden": "true" });
@@ -47,7 +47,7 @@ export function Presence(options = {}) {
   return defineComponent(root, "presence", disposer, {
     getValue: () => value,
     setValue: (next) => set(next),
-    update(patch) { Object.assign(props, patch); if (patch.value) value = patch.value; paint(); },
+    update(patch) { assignOptions(props, patch); if (patch.value) value = patch.value; paint(); },
     open: () => menu.open?.(),
     trigger,
   });
@@ -60,7 +60,7 @@ export function Presence(options = {}) {
  *   countLabel?: (count: number) => string, className?: string }} options
  */
 export function AvatarBadge(options) {
-  const props = { max: 99, ...options };
+  const props = withDefaults({ max: 99 }, options);
   const root = h("span", { class: ["vui-avatar-badge", props.className].filter(Boolean).join(" "), role: "img" });
   let avatar = null;
   const render = () => {
@@ -85,7 +85,7 @@ export function AvatarBadge(options) {
   };
   render();
   return defineComponent(root, "avatar-badge", new Disposer(), {
-    update(patch) { Object.assign(props, patch); render(); },
+    update(patch) { assignOptions(props, patch); render(); },
   });
 }
 
@@ -96,7 +96,7 @@ export function AvatarBadge(options) {
  *   actions?: any, headingLevel?: number, className?: string }} options
  */
 export function UserCard(options) {
-  const props = { headingLevel: 3, ...options };
+  const props = withDefaults({ headingLevel: 3 }, options);
   warnUnless(props.name, "UserCard needs a `name`");
   const disposer = new Disposer();
   const root = h("article", { class: ["vui-user-card", props.className].filter(Boolean).join(" ") });
@@ -117,7 +117,7 @@ export function UserCard(options) {
   };
   disposer.add(() => badge?.destroy?.());
   render();
-  return defineComponent(root, "user-card", disposer, { update(patch) { Object.assign(props, patch); render(); } });
+  return defineComponent(root, "user-card", disposer, { update(patch) { assignOptions(props, patch); render(); } });
 }
 
 /**
@@ -127,7 +127,7 @@ export function UserCard(options) {
  *   onRoleChange?: (role: string) => void, onRemove?: () => void, className?: string }} options
  */
 export function MemberRow(options) {
-  const props = { roles: [], ...options };
+  const props = withDefaults({ roles: [] }, options);
   const disposer = new Disposer();
   const root = h("div", { class: ["vui-member-row", props.className].filter(Boolean).join(" "), role: "group" });
   let parts = [];
@@ -151,7 +151,7 @@ export function MemberRow(options) {
   disposer.add(() => { for (const p of parts) p.destroy?.(); });
   render();
   return defineComponent(root, "member-row", disposer, {
-    update(patch) { Object.assign(props, patch); render(); },
+    update(patch) { assignOptions(props, patch); render(); },
     getRole: () => props.role,
   });
 }
@@ -166,7 +166,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
  *   onInvite: (emails: string[], role: string|undefined) => any, className?: string }} options
  */
 export function InviteForm(options) {
-  const props = { label: msg("Invite people"), roles: [], existing: [], maxInvites: 20, ...options };
+  const props = withDefaults({ label: msg("Invite people"), roles: [], existing: [], maxInvites: 20 }, options);
   const disposer = new Disposer();
   const statusId = uid("invite");
   const status = h("p", { id: statusId, class: "vui-invite__status", role: "status" });
@@ -205,7 +205,7 @@ export function InviteForm(options) {
   listen(disposer, form, "submit", (event) => { event.preventDefault(); submit(); });
   disposer.add(() => { emails.destroy?.(); roleSelect?.destroy?.(); send.destroy?.(); });
   return defineComponent(form, "invite-form", disposer, {
-    update(patch) { Object.assign(props, patch); form.setAttribute("aria-label", props.label); },
+    update(patch) { assignOptions(props, patch); form.setAttribute("aria-label", props.label); },
     getValue: () => ({ emails: emails.getValue(), role }),
     submit,
     reset() { emails.setValue([]); status.textContent = ""; },
@@ -223,6 +223,15 @@ export function timeZoneOffset(zone, date = new Date()) {
     return 0;
   }
 }
+const QUARTER_HOUR = 15 * 60_000;
+let offsetsAt = NaN;
+let offsets = new Map();
+function cachedOffset(zone, date) {
+  const slot = Math.floor(date.getTime() / QUARTER_HOUR);
+  if (slot !== offsetsAt) { offsetsAt = slot; offsets = new Map(); }
+  if (!offsets.has(zone)) offsets.set(zone, timeZoneOffset(zone, date));
+  return offsets.get(zone);
+}
 const formatOffset = (minutes) => `UTC${minutes < 0 ? "−" : "+"}${String(Math.floor(Math.abs(minutes) / 60)).padStart(2, "0")}:${String(Math.abs(minutes) % 60).padStart(2, "0")}`;
 const FALLBACK_ZONES = ["UTC", "Europe/London", "Europe/Berlin", "Europe/Paris", "America/New_York", "America/Chicago", "America/Denver", "America/Los_Angeles", "Asia/Tokyo", "Asia/Kolkata", "Australia/Sydney"];
 
@@ -233,7 +242,7 @@ const FALLBACK_ZONES = ["UTC", "Europe/London", "Europe/Berlin", "Europe/Paris",
  *   onChange?: (zone: string) => void, className?: string }} [options]
  */
 export function TimezoneSelect(options = {}) {
-  const props = { label: msg("Time zone"), ...options };
+  const props = withDefaults({ label: msg("Time zone") }, options);
   const disposer = new Disposer();
   const here = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { return "UTC"; } })();
   const zones = () => {
@@ -242,7 +251,7 @@ export function TimezoneSelect(options = {}) {
     if (!list.includes("UTC")) list = ["UTC", ...list];
     const date = props.date ?? new Date();
     return list.map((zone) => {
-      const offset = timeZoneOffset(zone, date);
+      const offset = cachedOffset(zone, date);
       const [region, ...rest] = zone.split("/");
       const city = (rest.at(-1) ?? region).replace(/_/g, " ");
       return { value: zone, offset, label: `${formatOffset(offset)} ${rest.length ? `${city}, ${region.replace(/_/g, " ")}` : city}` };
@@ -264,7 +273,7 @@ export function TimezoneSelect(options = {}) {
     setValue: (zone) => combo.setValue(zone),
     validate: () => combo.validate(),
     focus: (o) => combo.focus?.(o),
-    update(patch) { Object.assign(props, patch); render(); },
+    update(patch) { assignOptions(props, patch); render(); },
     offsetOf: (zone) => timeZoneOffset(zone, props.date ?? new Date()),
   });
 }

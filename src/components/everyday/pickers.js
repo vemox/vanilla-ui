@@ -1,4 +1,4 @@
-import { h, uid } from "../../core/element.js";
+import { h, uid, withDefaults, assignOptions } from "../../core/element.js";
 import { keepNativeMenuOff, listen, warnUnless } from "../../core/events.js";
 import { msg } from "../../core/i18n.js";
 import { AppIcon } from "../../core/icons.js";
@@ -55,7 +55,7 @@ function walk(nodes, parents = []) {
  *   selectable?: "all"|"leaves", placeholder?: string, value?: any, defaultValue?: any, onChange?: (value: any, event?: Event) => void }} options
  */
 export function TreeSelect(options) {
-  const props = { options: [], selectable: "all", placeholder: msg("Choose…"), ...options };
+  const props = withDefaults({ options: [], selectable: "all", placeholder: msg("Choose…") }, options);
   warnUnless(props.label || props.ariaLabel, "TreeSelect needs a `label`");
   const disposer = new Disposer();
   const id = props.id ?? uid("tree-select");
@@ -86,7 +86,7 @@ export function TreeSelect(options) {
       if (pop?.isOpen()) draw();
     },
     api: {
-      update(patch) { Object.assign(props, patch); form.element.setValue(form.get()); },
+      update(patch) { assignOptions(props, patch); form.element.setValue(form.get()); },
       open: () => openTree(),
       close: () => pop.close(false),
       isOpen: () => pop.isOpen(),
@@ -196,7 +196,7 @@ export function TreeSelect(options) {
  *   separator?: string, changeOnSelect?: boolean, value?: string[], defaultValue?: string[], onChange?: (path: string[], event?: Event) => void }} options
  */
 export function Cascader(options) {
-  const props = { options: [], placeholder: msg("Choose…"), separator: " / ", ...options };
+  const props = withDefaults({ options: [], placeholder: msg("Choose…"), separator: " / " }, options);
   warnUnless(props.label || props.ariaLabel, "Cascader needs a `label`");
   const disposer = new Disposer();
   const id = props.id ?? uid("cascader");
@@ -217,7 +217,7 @@ export function Cascader(options) {
     props, name: "cascader", root: field.root, control: trigger, disposer, messages: field, fallback: [], coerce: (v) => (Array.isArray(v) ? v.map(String) : []),
     render: (value) => { valueText.textContent = value.length ? labelsOf(value).join(props.separator) : props.placeholder; valueText.toggleAttribute("data-placeholder", !value.length); trigger.disabled = Boolean(props.disabled); },
     api: {
-      update(patch) { Object.assign(props, patch); form.element.setValue(form.get()); },
+      update(patch) { assignOptions(props, patch); form.element.setValue(form.get()); },
       open: () => pop.open(),
       isOpen: () => pop.isOpen(),
       /** Labels of the chosen path. */
@@ -309,7 +309,7 @@ export const EMOJI_GROUPS = EMOJI;
  *   searchLabel?: string, className?: string }} [options]
  */
 export function EmojiPicker(options = {}) {
-  const props = { label: msg("Emoji"), columns: 8, recentLimit: 16, ...options };
+  const props = withDefaults({ label: msg("Emoji"), columns: 8, recentLimit: 16 }, options);
   const disposer = new Disposer();
   const search = h("input", { type: "search", class: "vui-control vui-emoji__search", autocomplete: "off", spellcheck: "false" });
   const grid = h("div", { class: "vui-emoji__grid" });
@@ -370,7 +370,7 @@ export function EmojiPicker(options = {}) {
   listen(disposer, grid, "focusin", (event) => { const at = cells.indexOf(/** @type {any} */ (event.target)); if (at >= 0) focusIndex = at; });
   draw();
   return defineComponent(root, "emoji-picker", disposer, {
-    update(patch) { Object.assign(props, patch); draw(); },
+    update(patch) { assignOptions(props, patch); draw(); },
     /** Filter as if typed into the search field. */
     search(query) { search.value = query; focusIndex = 0; draw(); },
     getRecent: recent,
@@ -387,7 +387,7 @@ export function EmojiPicker(options = {}) {
  *   defaultValue?: { field: string, direction: "asc"|"desc" }, label?: string, size?: string, onChange?: (value: { field: string, direction: string }) => void, className?: string }} options
  */
 export function SortMenu(options) {
-  const props = { fields: [], label: msg("Sort"), size: "sm", ...options };
+  const props = withDefaults({ fields: [], label: msg("Sort"), size: "sm" }, options);
   const disposer = new Disposer();
   let value = { field: props.fields[0]?.value, direction: "asc", ...(props.defaultValue ?? {}), ...(props.value ?? {}) };
   const trigger = Button({ label: "", variant: "outline", size: props.size, iconStart: "sort" });
@@ -420,7 +420,7 @@ export function SortMenu(options) {
   return defineComponent(root, "sort-menu", disposer, {
     getValue: () => ({ ...value }),
     setValue: (next) => set({ ...value, ...next }, false),
-    update(patch) { Object.assign(props, patch); if (patch.value) value = { ...value, ...patch.value }; paint(); },
+    update(patch) { assignOptions(props, patch); if (patch.value) value = { ...value, ...patch.value }; paint(); },
     open: () => menu.open?.(),
     trigger,
   });
@@ -435,7 +435,7 @@ export function SortMenu(options) {
  *   controls?: string, iconOnly?: boolean, onChange?: (value: string) => void, className?: string }} options
  */
 export function ViewSwitcher(options) {
-  const props = { label: msg("View"), views: [], iconOnly: true, ...options };
+  const props = withDefaults({ label: msg("View"), views: [], iconOnly: true }, options);
   const disposer = new Disposer();
   const name = uid("view");
   const root = h("div", { class: ["vui-view-switcher", props.className].filter(Boolean).join(" "), role: "radiogroup" });
@@ -463,7 +463,7 @@ export function ViewSwitcher(options) {
   return defineComponent(root, "view-switcher", disposer, {
     getValue: () => value,
     setValue: (next) => set(next),
-    update(patch) { Object.assign(props, patch); if (patch.value) value = patch.value; draw(); },
+    update(patch) { assignOptions(props, patch); if (patch.value) value = patch.value; draw(); },
   });
 }
 
@@ -479,7 +479,7 @@ const DENSITIES = ["compact", "normal", "comfortable"];
  *   onChange?: (value: string) => void, className?: string }} [options]
  */
 export function DensityControl(options = {}) {
-  const props = { label: msg("Density"), ...options };
+  const props = withDefaults({ label: msg("Density") }, options);
   const disposer = new Disposer();
   const name = uid("density");
   const root = h("div", { class: ["vui-density", props.className].filter(Boolean).join(" "), role: "radiogroup" });
@@ -518,7 +518,7 @@ export function DensityControl(options = {}) {
   return defineComponent(root, "density-control", disposer, {
     getValue: () => value,
     setValue: (next) => set(next),
-    update(patch) { Object.assign(props, patch); if (patch.value) value = patch.value; draw(); apply(); },
+    update(patch) { assignOptions(props, patch); if (patch.value) value = patch.value; draw(); apply(); },
   });
 }
 
@@ -532,7 +532,7 @@ export function DensityControl(options = {}) {
  *   onApply?: (view: { id: string, name: string, state?: any }) => void, onChange?: (views: any[]) => void, className?: string }} [options]
  */
 export function SavedViewMenu(options = {}) {
-  const props = { label: msg("Views"), views: [], ...options };
+  const props = withDefaults({ label: msg("Views"), views: [] }, options);
   const disposer = new Disposer();
   const load = () => { try { const saved = JSON.parse(readStored(props.storageKey) ?? "null"); return Array.isArray(saved) ? saved : props.views; } catch { return props.views; } };
   let views = load();
@@ -596,7 +596,7 @@ export function SavedViewMenu(options = {}) {
     apply,
     save,
     deleteView,
-    update(patch) { Object.assign(props, patch); if (patch.views) views = patch.views; if (patch.current) current = patch.current; paint(); },
+    update(patch) { assignOptions(props, patch); if (patch.views) views = patch.views; if (patch.current) current = patch.current; paint(); },
     trigger,
   });
 }
@@ -660,7 +660,7 @@ export function Hotkey(options) {
   render();
   return defineComponent(root, "hotkey", disposer, {
     update(patch) {
-      Object.assign(props, patch);
+      assignOptions(props, patch);
       if (where() !== bound) { bound.removeEventListener("keydown", onKey); bound = where(); bound.addEventListener("keydown", onKey); }
       render();
     },

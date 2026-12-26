@@ -8,7 +8,9 @@
  */
 export function listen(disposer, target, type, handler, options) {
   target.addEventListener(type, handler, options);
-  disposer.add(() => target.removeEventListener(type, handler, options));
+  const remove = () => target.removeEventListener(type, handler, options);
+  if (target instanceof Element && disposer.addFor) disposer.addFor(target, remove);
+  else disposer.add(remove);
 }
 
 /**

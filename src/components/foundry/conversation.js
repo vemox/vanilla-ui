@@ -1,4 +1,4 @@
-import { h, uid } from "../../core/element.js";
+import { h, uid, withDefaults, assignOptions } from "../../core/element.js";
 import { listen, warnUnless } from "../../core/events.js";
 import { msg } from "../../core/i18n.js";
 import { AppIcon } from "../../core/icons.js";
@@ -20,7 +20,7 @@ const timeText = (time) => (time instanceof Date ? time.toLocaleTimeString([], {
  *   status?: string, className?: string }} options `authorId` groups by id when two people share a name; `status` is small text under it ("Sent", "Edited").
  */
 export function Message(options) {
-  const props = { align: "start", ...options };
+  const props = withDefaults({ align: "start" }, options);
   warnUnless(props.author, "Message needs an `author`");
   const disposer = new Disposer();
   const root = h("div", { class: ["vui-message", props.className].filter(Boolean).join(" "), role: "group" });
@@ -52,7 +52,7 @@ export function Message(options) {
     body,
     /** Change author, avatar, time, align, continued or status; `children` replaces the content. */
     update(patch) {
-      Object.assign(props, patch);
+      assignOptions(props, patch);
       render();
       if ("children" in patch) body.replaceChildren(...nodes(patch.children));
     },
@@ -79,7 +79,7 @@ export function groupMessages(container) {
  * @param {{ children?: any, variant?: "neutral"|"primary", reactions?: Node|Node[], lines?: number, className?: string }} [options]
  */
 export function Bubble(options = {}) {
-  const props = { variant: "neutral", lines: 8, ...options };
+  const props = withDefaults({ variant: "neutral", lines: 8 }, options);
   const disposer = new Disposer();
   const id = uid("bubble");
   const text = h("div", { id: `${id}-text`, class: "vui-bubble__text" });
@@ -114,7 +114,7 @@ export function Bubble(options = {}) {
     text,
     /** Change variant, lines or reactions; `children` replaces the text. */
     update(patch) {
-      Object.assign(props, patch);
+      assignOptions(props, patch);
       render();
       if ("children" in patch) text.replaceChildren(...nodes(patch.children));
       measure();
@@ -181,7 +181,7 @@ export function Attachment(options) {
   disposer.add(() => bar?.destroy());
   return defineComponent(root, "attachment", disposer, {
     /** Change name, size, type, url, progress, error or actions. */
-    update(patch) { Object.assign(props, patch); render(); },
+    update(patch) { assignOptions(props, patch); render(); },
   });
 }
 
@@ -191,7 +191,7 @@ export function Attachment(options) {
  * @param {{ text: string, kind?: "divider"|"status", icon?: string, className?: string }} options
  */
 export function Marker(options) {
-  const props = { kind: "divider", ...options };
+  const props = withDefaults({ kind: "divider" }, options);
   warnUnless(props.text, "Marker needs `text`");
   const disposer = new Disposer();
   const label = h("span", { class: "vui-marker__text" });
@@ -208,6 +208,6 @@ export function Marker(options) {
   render();
   return defineComponent(root, "marker", disposer, {
     /** Change text, kind or icon. */
-    update(patch) { Object.assign(props, patch); render(); },
+    update(patch) { assignOptions(props, patch); render(); },
   });
 }

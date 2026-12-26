@@ -9,6 +9,7 @@ import { Disposer, defineComponent } from "../../core/lifecycle.js";
  * @param {{ target?: HTMLElement|Window, threshold?: number, label?: string, fixed?: boolean }} options `fixed: false` keeps it in the flow
  */
 export function BackToTop({ target = window, threshold = 300, label = msg("Back to top"), fixed = true } = {}) {
+  target ??= window;
   const disposer = new Disposer();
   const button = h("button", { type: "button", class: "vui-backtotop", "data-fixed": String(fixed), "aria-label": label, title: label }, AppIcon({ name: "arrow-up" }));
   const offset = () => (target === window ? window.scrollY : target.scrollTop);

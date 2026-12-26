@@ -1,5 +1,5 @@
 /** A live log: virtualised rows, search and severity filters, pause, follow and export. */
-import { h } from "../../core/element.js";
+import { h, withDefaults } from "../../core/element.js";
 import { listen, warnUnless } from "../../core/events.js";
 import { msg } from "../../core/i18n.js";
 import { Disposer, defineComponent } from "../../core/lifecycle.js";
@@ -27,7 +27,7 @@ const defaultTime = (ms) => {
  *   onSelect?: (entry: LogEntry) => void, className?: string }} options
  */
 export function LogViewer(options) {
-  const props = { entries: [], height: 320, rowHeight: 28, maxEntries: 10000, follow: true, formatTime: defaultTime, ...options };
+  const props = withDefaults({ entries: [], height: 320, rowHeight: 28, maxEntries: 10000, follow: true, formatTime: defaultTime }, options);
   warnUnless(props.label, "LogViewer needs a `label`");
   const disposer = new Disposer();
   let entries = [];

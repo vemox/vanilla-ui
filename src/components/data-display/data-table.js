@@ -1,7 +1,7 @@
 import { msg } from "../../core/i18n.js";
 import { AppIcon } from "../../core/icons.js";
 import { animateChildren } from "../../animation/animate-children.js";
-import { cx, h, uid } from "../../core/element.js";
+import { cx, h, uid, assignOptions, withDefaults } from "../../core/element.js";
 import { assertProp, listen, warnUnless } from "../../core/events.js";
 import { createValueState } from "../../core/form.js";
 import { Disposer, defineComponent } from "../../core/lifecycle.js";
@@ -83,8 +83,8 @@ import { createCellRange } from "./table/range.js";
  *   setReorderable(on), getView(), setView(patch), resetView(), expandAll(), collapseAll(), getCsv(scope), update(patch), refresh(), scroll, destroy()
  */
 export function DataTable(options = /** @type {any} */ ({})) {
-  const props = { mode: "client", selectable: false, pageSizeOptions: [10, 25, 50], searchable: true, searchPlaceholder: msg("Search"), searchDebounce: 200, columnToggle: true,
-    emptyMessage: msg("No data to display."), noResultsMessage: msg("No results match your search."), getRowId: (row) => row.id, rows: [], columns: [], ...options };
+  const props = withDefaults({ mode: "client", selectable: false, pageSizeOptions: [10, 25, 50], searchable: true, searchPlaceholder: msg("Search"), searchDebounce: 200, columnToggle: true,
+    emptyMessage: msg("No data to display."), noResultsMessage: msg("No results match your search."), getRowId: (row) => row.id, rows: [], columns: [] }, options);
   assertProp(props.mode === "client" || props.mode === "server", `mode must be "client" or "server"`);
   warnUnless(props.label, "DataTable without `label` has no accessible name");
   const virtual = props.virtual ? { rowHeight: 44, overscan: 8, ...(typeof props.virtual === "object" ? props.virtual : {}) } : null;
@@ -93,7 +93,7 @@ export function DataTable(options = /** @type {any} */ ({})) {
   const id = props.id ?? uid("table");
   // one level of column groups: { header, columns } entries become their leaf columns plus a map leaf key -> group
   let groupOf = new Map();
-  const takeColumns = (list) => { const flat = model.flattenColumns(list); groupOf = flat.groupOf; return flat.leaves; };
+  const takeColumns = (list) => { const flat = model.flattenColumns(list ?? []); groupOf = flat.groupOf; return flat.leaves; };
   props.columns = takeColumns(props.columns);
   const column = (key) => props.columns.find((c) => c.key === key);
   const view = createViewState({ columns: () => props.columns, density: props.density, storage: props.storage ?? (props.storageKey ? localViewStorage(props.storageKey) : undefined),
@@ -941,7 +941,7 @@ export function DataTable(options = /** @type {any} */ ({})) {
     /** Patch rows, columns, loading, error, total, messages... and re-render. */
     update(patch = {}) {
       if ("columns" in patch) patch = { ...patch, columns: takeColumns(patch.columns) };
-      Object.assign(props, patch);
+      assignOptions(props, patch);
       // like any other render input, a controlled order or expansion can be handed back through update()
       if (patch.rowOrder !== undefined) slots.order.set([...patch.rowOrder]);
       if (patch.expandedIds !== undefined) slots.expanded.set([...patch.expandedIds]);

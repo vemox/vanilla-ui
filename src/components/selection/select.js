@@ -1,5 +1,5 @@
 import { msg } from "../../core/i18n.js";
-import { h, setAttr, uid } from "../../core/element.js";
+import { h, setAttr, uid, withDefaults, assignOptions } from "../../core/element.js";
 import { assertProp, keepNativeMenuOff, listen, warnUnless } from "../../core/events.js";
 import { createValueState } from "../../core/form.js";
 import { Disposer, defineComponent } from "../../core/lifecycle.js";
@@ -94,7 +94,7 @@ function createSelectField(props, kind, buildControl) {
     focus: (opts) => ctl.control.focus(opts),
     update(patch = {}) {
       const { value, ...rest } = patch;
-      Object.assign(props, rest);
+      assignOptions(props, rest);
       if ("options" in rest) flatten(props.options);
       if (value !== undefined) state.set(String(value));
       sync();
@@ -117,7 +117,7 @@ function createSelectField(props, kind, buildControl) {
  * @param {(value: string, event: Event) => void} [options.onChange] @param {"blur"|"submit"} [options.validateOn]
  */
 export function NativeSelect(options = {}) {
-  const props = { options: [], size: "md", validateOn: "blur", ...options };
+  const props = withDefaults({ options: [], size: "md", validateOn: "blur" }, options);
   flatten(props.options);
   return createSelectField(props, "native-select", ({ id, shell, state, disposer, notify }) => {
     const select = h("select", { id, class: "vui-input__control vui-select__native" });
@@ -156,7 +156,7 @@ export function NativeSelect(options = {}) {
  * Same options (including `{ group, options }` groups) and API as NativeSelect; single selection.
  */
 export function Select(options = {}) {
-  const props = { options: [], size: "md", validateOn: "blur", placeholder: msg("Select…"), ...options };
+  const props = withDefaults({ options: [], size: "md", validateOn: "blur", placeholder: msg("Select…") }, options);
   flatten(props.options);
   return createSelectField(props, "select", ({ id, shell, state, disposer, notify }) => {
     const listId = `${id}-list`;

@@ -1,5 +1,5 @@
 import { msg } from "../../core/i18n.js";
-import { h } from "../../core/element.js";
+import { h, withDefaults } from "../../core/element.js";
 import { listen, warnUnless } from "../../core/events.js";
 import { AppIcon } from "../../core/icons.js";
 import { Disposer, defineComponent } from "../../core/lifecycle.js";
@@ -15,7 +15,7 @@ import { mediaUrl } from "./media-url.js";
  * @param {{ label: string, items?: GalleryItem[], onOpen?: (index: number) => void, className?: string }} options
  */
 export function MediaGallery(options) {
-  const props = { items: [], ...options };
+  const props = withDefaults({ items: [] }, options);
   warnUnless(props.label, "MediaGallery needs a `label`");
   const disposer = new Disposer();
   const grid = h("ul", { class: "vui-gallery__grid", "aria-label": props.label });

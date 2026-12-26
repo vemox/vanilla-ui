@@ -9,6 +9,7 @@ import { Disposer, defineComponent } from "../../core/lifecycle.js";
  * @param {{ label: string, slides: any[], onChange?: (index: number) => void }} options
  */
 export function Carousel({ label, slides = [], onChange } = {}) {
+  slides ??= [];
   assertProp(label, "Carousel needs a `label`");
   assertProp(slides.length, "Carousel needs `slides`");
   const disposer = new Disposer();

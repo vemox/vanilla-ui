@@ -8,6 +8,7 @@ import { DropdownMenu } from "../overlays/menu.js";
  * @param {{ label: string, menus: {label: string, items: object[]}[], onSelect?: Function }} options `items` as for DropdownMenu
  */
 export function Menubar({ label, menus = [], onSelect } = {}) {
+  menus ??= [];
   assertProp(menus.length, "Menubar needs `menus`");
   warnUnless(label, "Menubar without `label` has no accessible name");
   const disposer = new Disposer();

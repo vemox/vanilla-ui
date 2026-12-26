@@ -52,6 +52,7 @@ export function buildCatalog(api, meta, guides) {
     { kind: "page", id: "studio", title: "Theme studio", description: "Make your own light and dark theme: colours, type, corners, depth, motion, every token, contrast checks and export as CSS.", href: "#/studio" },
     { kind: "page", id: "icons", title: "Icons", description: "Every built-in icon, searchable, with the AppIcon options.", href: "#/icons" },
     { kind: "page", id: "utilities", title: "Utilities", description: "Functions exported next to the components: theme, config, motion, forms, DOM helpers.", href: "#/utilities" },
+    { kind: "page", id: "changelog", title: "Changelog", description: "What was added, changed and fixed in every version.", href: "#/changelog" },
   ];
   const utilities = api.filter((entry) => !entry.component).map((entry) => entry.name).sort((a, b) => a.localeCompare(b));
   return { components, groups, guides: guidePages, pages, utilities, byId: new Map(components.map((c) => [c.id, c])), byName: new Map(components.map((c) => [c.name, c])) };

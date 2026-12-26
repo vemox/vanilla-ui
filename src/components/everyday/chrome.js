@@ -1,4 +1,4 @@
-import { h, uid } from "../../core/element.js";
+import { h, uid, withDefaults, assignOptions } from "../../core/element.js";
 import { listen, warnUnless } from "../../core/events.js";
 import { msg } from "../../core/i18n.js";
 import { AppIcon } from "../../core/icons.js";
@@ -25,7 +25,7 @@ function onWidth(disposer, el, fn) {
  *   menuLabel?: string, onNavigate?: (item: object, event: MouseEvent) => void, className?: string }} options
  */
 export function Navbar(options) {
-  const props = { items: [], ...options };
+  const props = withDefaults({ items: [] }, options);
   warnUnless(props.label, "Navbar needs a `label` (it names the navigation landmark)");
   const disposer = new Disposer();
   const listId = uid("navbar");
@@ -73,7 +73,7 @@ export function Navbar(options) {
   onWidth(disposer, root, fit);
   render();
   return defineComponent(root, "navbar", disposer, {
-    update(patch) { Object.assign(props, patch); render(); },
+    update(patch) { assignOptions(props, patch); render(); },
     /** Mark the link with this href as the current page. */
     setCurrent(href) { props.items = props.items.map((item) => ({ ...item, current: item.href === href })); render(); },
     isCollapsed: () => collapsed,
@@ -90,7 +90,7 @@ export function Navbar(options) {
  *   navigationLabel?: string, navigationControls?: string, navigationOpen?: boolean, sticky?: boolean, className?: string }} options
  */
 export function AppBar(options) {
-  const props = { actions: [], sticky: true, ...options };
+  const props = withDefaults({ actions: [], sticky: true }, options);
   const disposer = new Disposer();
   const titleId = uid("appbar");
   const nav = h("div", { class: "vui-app-bar__nav" });
@@ -140,7 +140,7 @@ export function AppBar(options) {
   disposer.add(() => overflow?.destroy?.());
   render();
   return defineComponent(root, "app-bar", disposer, {
-    update(patch) { Object.assign(props, patch); render(); },
+    update(patch) { assignOptions(props, patch); render(); },
     /** How many actions are shown as buttons (the rest are in the menu). */
     visibleActions: () => Math.min(shown, (props.actions ?? []).length),
     fit,
@@ -155,7 +155,7 @@ const NOTE_ICONS = { neutral: "info", info: "info", tip: "star", caution: "warni
  * @param {{ title?: string, children?: any, tone?: "neutral"|"info"|"tip"|"caution", icon?: string|false, className?: string }} options
  */
 export function Note(options = {}) {
-  const props = { tone: "neutral", ...options };
+  const props = withDefaults({ tone: "neutral" }, options);
   const id = uid("note");
   const root = h("aside", { class: ["vui-note", props.className].filter(Boolean).join(" "), role: "note" });
   const render = () => {
@@ -166,7 +166,7 @@ export function Note(options = {}) {
     root.replaceChildren(...(icon ? [icon] : []), h("div", { class: "vui-note__body" }, ...(head ? [head] : []), h("div", { class: "vui-note__text" }, ...nodes(props.children))));
   };
   render();
-  return defineComponent(root, "note", new Disposer(), { update(patch) { Object.assign(props, patch); render(); } });
+  return defineComponent(root, "note", new Disposer(), { update(patch) { assignOptions(props, patch); render(); } });
 }
 
 const INLINE_ICONS = { info: "info", success: "success", warning: "warning", error: "error" };
@@ -177,7 +177,7 @@ const INLINE_ICONS = { info: "info", success: "success", warning: "warning", err
  * @param {{ children?: any, tone?: "info"|"success"|"warning"|"error", live?: boolean, className?: string }} [options]
  */
 export function InlineMessage(options = {}) {
-  const props = { tone: "info", live: false, ...options };
+  const props = withDefaults({ tone: "info", live: false }, options);
   const root = h("p", { class: ["vui-inline-message", props.className].filter(Boolean).join(" ") });
   const text = h("span", { class: "vui-inline-message__text" });
   const render = () => {
@@ -189,7 +189,7 @@ export function InlineMessage(options = {}) {
   };
   render();
   return defineComponent(root, "inline-message", new Disposer(), {
-    update(patch) { Object.assign(props, patch); render(); },
+    update(patch) { assignOptions(props, patch); render(); },
     /** Show a new message (announced when `live`); an empty message hides it. */
     set(children, tone = props.tone) { props.children = children; props.tone = tone; render(); },
     clear() { props.children = ""; render(); },
@@ -212,7 +212,7 @@ const matchesAccept = (file, accept) => {
  *   icon?: string, disabled?: boolean, onSelect?: (files: File[], rejected: { file: File, reason: string }[]) => void, className?: string }} options
  */
 export function FileButton(options) {
-  const props = { icon: "upload", variant: "outline", ...options };
+  const props = withDefaults({ icon: "upload", variant: "outline" }, options);
   warnUnless(props.label, "FileButton needs a `label`");
   const disposer = new Disposer();
   const input = h("input", { type: "file", class: "ui:sr-only", tabindex: "-1", "aria-hidden": "true", "aria-label": props.label });
@@ -244,7 +244,7 @@ export function FileButton(options) {
   disposer.add(() => button.destroy?.());
   render();
   return defineComponent(root, "file-button", disposer, {
-    update(patch) { Object.assign(props, patch); render(); },
+    update(patch) { assignOptions(props, patch); render(); },
     /** The files accepted by the last pick. */
     getFiles: () => [...last],
     take,
@@ -260,7 +260,7 @@ export function FileButton(options) {
  *   className?: string }} options
  */
 export function ActionBar(options) {
-  const props = { actions: [], size: "sm", ...options };
+  const props = withDefaults({ actions: [], size: "sm" }, options);
   warnUnless(props.label, "ActionBar needs a `label` (it names the toolbar)");
   const disposer = new Disposer();
   const root = h("div", { class: ["vui-action-bar", props.className].filter(Boolean).join(" "), role: "toolbar", "aria-orientation": "horizontal" });
@@ -313,7 +313,7 @@ export function ActionBar(options) {
   disposer.add(() => overflow?.destroy?.());
   render();
   return defineComponent(root, "action-bar", disposer, {
-    update(patch) { Object.assign(props, patch); render(); },
+    update(patch) { assignOptions(props, patch); render(); },
     visibleActions: () => Math.min(shown, (props.actions ?? []).length),
     fit,
   });

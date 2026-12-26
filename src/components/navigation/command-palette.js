@@ -18,6 +18,7 @@ const SHORTCUT_OWNERS = [];
  *   (groups appear in the order their first command does). Use it for ranking, recent picks or a list for the empty query.
  */
 export function CommandPalette({ commands = [], label = msg("Command palette"), placeholder = msg("Type a command…"), shortcut = true, onSelect, filter } = {}) {
+  commands ??= [];
   const disposer = new Disposer();
   const id = uid("palette");
   let all = commands;

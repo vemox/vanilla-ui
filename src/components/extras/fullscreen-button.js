@@ -17,7 +17,13 @@ export function FullscreenButton({ target = document.documentElement, label = ms
       else await target.requestFullscreen();
     } catch (error) { onError?.(error); }
   } });
-  listen(disposer, document, "fullscreenchange", () => button.update({ label: document.fullscreenElement === target ? exitLabel : label }));
+  let active = false;
+  listen(disposer, document, "fullscreenchange", () => {
+    const left = active && !document.fullscreenElement;
+    active = document.fullscreenElement === target;
+    button.update({ label: active ? exitLabel : label });
+    if (left && document.activeElement === document.body) button.focus({ preventScroll: true });
+  });
   disposer.add(() => button.destroy());
   return wrap("fullscreen-button", disposer, { button }, button);
 }

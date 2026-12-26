@@ -1,6 +1,6 @@
 import { msg } from "../../core/i18n.js";
 import { AppIcon } from "../../core/icons.js";
-import { h, uid } from "../../core/element.js";
+import { h, uid, withDefaults } from "../../core/element.js";
 import { assertProp, keepNativeMenuOff, listen, warnUnless } from "../../core/events.js";
 import { Disposer } from "../../core/lifecycle.js";
 import { onOutsidePress, pushLayer } from "../../core/overlay.js";
@@ -21,7 +21,7 @@ function chip(label, onRemove, disabled) {
 }
 
 function createCombobox(options, multiple) {
-  const props = { options: [], debounce: 200, placeholder: "", emptyText: msg("No matches."), loadingText: msg("Loading…"), errorText: msg("Could not load options."), ...options };
+  const props = withDefaults({ options: [], debounce: 200, placeholder: "", emptyText: msg("No matches."), loadingText: msg("Loading…"), errorText: msg("Could not load options.") }, options);
   warnUnless(props.label || props.ariaLabel, "Combobox without `label` or `ariaLabel` has no accessible name");
   assertProp(!props.loadOptions || typeof props.loadOptions === "function", "loadOptions must be a function");
   const disposer = new Disposer();
@@ -256,7 +256,7 @@ export const MultiSelect = (options = {}) => createCombobox(options, true);
  * @param {import("../../types.js").FieldOptions & { value?: string[], defaultValue?: string[], placeholder?: string, maxTags?: number, validateTag?: (tag: string, tags: string[]) => string|null, onChange?: (value: string[], event: Event) => void }} [options]
  */
 export function TagInput(options = {}) {
-  const props = { placeholder: msg("Add a tag…"), ...options };
+  const props = withDefaults({ placeholder: msg("Add a tag…") }, options);
   warnUnless(props.label || props.ariaLabel, "TagInput without `label` or `ariaLabel` has no accessible name");
   const disposer = new Disposer();
   const id = props.id ?? uid("tags");

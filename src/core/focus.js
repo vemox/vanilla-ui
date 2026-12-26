@@ -74,3 +74,35 @@ export function focusAdjacent(from, backwards = false, skip) {
   const next = index >= 0 ? all[index + (backwards ? -1 : 1)] : undefined;
   (next ?? from).focus?.();
 }
+
+/**
+ * Before `from` is disabled, hidden or removed: hand its focus on, or a keyboard user is thrown back to the top of the page.
+ * After a click or tap nothing moves, so no on-screen keyboard opens.
+ * @param {Element} from @param {HTMLElement|null|undefined} to
+ */
+export function handOnFocus(from, to) {
+  const active = document.activeElement;
+  if (active && from.contains(active) && active.matches(":focus-visible")) to?.focus({ preventScroll: true });
+}
+
+const FOCUSABLE = "a[href], button, input, select, textarea, [tabindex]";
+const nameOf = (el) => el.getAttribute("aria-label") ?? el.getAttribute("name") ?? el.textContent;
+
+/**
+ * Remember where the focus is inside `root`; the returned function brings it back to the same control after a redraw replaced it.
+ * @param {Element} root @returns {() => void}
+ */
+export function holdFocus(root) {
+  const active = /** @type {HTMLElement|null} */ (document.activeElement);
+  if (!active || active === root || !root.contains(active)) return () => {};
+  const alike = () => /** @type {HTMLElement[]} */ ([...root.querySelectorAll(FOCUSABLE)].filter((el) => el.tagName === active.tagName));
+  const index = Math.max(0, alike().indexOf(active));
+  const name = nameOf(active);
+  return () => {
+    if (document.activeElement !== document.body) return;
+    if (root.contains(active)) { active.focus({ preventScroll: true }); return; }
+    const now = alike();
+    const same = now[index] && nameOf(now[index]) === name ? now[index] : now.find((el) => nameOf(el) === name);
+    (same ?? now[index])?.focus({ preventScroll: true });
+  };
+}

@@ -1,6 +1,6 @@
 import { msg } from "../../core/i18n.js";
 import { AppIcon, iconFrom } from "../../core/icons.js";
-import { cx, h, uid } from "../../core/element.js";
+import { cx, h, uid, withDefaults, assignOptions } from "../../core/element.js";
 import { assertProp, listen, warnUnless } from "../../core/events.js";
 import { focusAdjacent } from "../../core/focus.js";
 import { Disposer, defineComponent } from "../../core/lifecycle.js";
@@ -229,8 +229,8 @@ const validate = (items) => {
  * @returns wrapper around the trigger with panel, open(), close(), isOpen(), update(patch), destroy()
  */
 export function DropdownMenu(options = {}) {
-  const props = { placement: "bottom-start", ...options };
-  warnUnless(props.trigger instanceof HTMLElement, "DropdownMenu needs a `trigger` element");
+  const props = withDefaults({ placement: "bottom-start" }, options);
+  assertProp(props.trigger instanceof HTMLElement, "DropdownMenu needs a `trigger` element");
   warnUnless(props.label || props.trigger?.textContent?.trim() || props.trigger?.getAttribute?.("aria-label"), "DropdownMenu without `label` has no accessible name");
   const disposer = new Disposer();
   const trigger = props.trigger;
@@ -255,7 +255,7 @@ export function DropdownMenu(options = {}) {
     close: () => menu.close(true),
     isOpen: menu.isOpen,
     update(patch = {}) {
-      Object.assign(props, patch);
+      assignOptions(props, patch);
     },
   });
 }
@@ -293,7 +293,7 @@ export function SplitButton({ label, onClick, items, variant = "primary", size =
 export function ContextMenu(options = {}) {
   const props = { ...options };
   const target = props.target;
-  warnUnless(target instanceof HTMLElement, "ContextMenu needs a `target` element");
+  assertProp(target instanceof HTMLElement, "ContextMenu needs a `target` element");
   const disposer = new Disposer();
   const wrapper = h("span", { class: "vui-contents" }, target);
   let point = { x: 0, y: 0 };

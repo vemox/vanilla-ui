@@ -1,5 +1,5 @@
 import { AppIcon } from "../../core/icons.js";
-import { h, uid } from "../../core/element.js";
+import { h, uid, withDefaults } from "../../core/element.js";
 import { keepNativeMenuOff, listen } from "../../core/events.js";
 import { msg } from "../../core/i18n.js";
 import { Disposer } from "../../core/lifecycle.js";
@@ -67,7 +67,7 @@ export function toE164(country, national) {
  *   onChange?: (value: string, event?: Event) => void, onCountryChange?: (code: string) => void }} [options]
  */
 export function PhoneInput(options = {}) {
-  const props = { size: "md", defaultCountry: "US", ...options };
+  const props = withDefaults({ size: "md", defaultCountry: "US" }, options);
   named(props, "PhoneInput");
   const countries = props.countries?.length ? props.countries : PHONE_COUNTRIES;
   const disposer = new Disposer();

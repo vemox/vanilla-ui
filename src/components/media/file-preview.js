@@ -1,5 +1,5 @@
 import { msg } from "../../core/i18n.js";
-import { h } from "../../core/element.js";
+import { h, withDefaults } from "../../core/element.js";
 import { warnUnless } from "../../core/events.js";
 import { AppIcon } from "../../core/icons.js";
 import { Disposer, defineComponent } from "../../core/lifecycle.js";
@@ -31,7 +31,7 @@ export function previewKind(type = "", name = "") {
  * @param {{ file?: Blob, src?: string, name?: string, type?: string, size?: number, maxTextBytes?: number, height?: string, className?: string }} options
  */
 export function FilePreview(options) {
-  const props = { maxTextBytes: 200_000, ...options };
+  const props = withDefaults({ maxTextBytes: 200_000 }, options);
   warnUnless(props.file || props.src, "FilePreview needs a `file` or a `src`");
   const name = props.name ?? /** @type {File|undefined} */ (props.file)?.name ?? String(props.src ?? "").split(/[?#]/)[0].split("/").pop() ?? "";
   const type = props.type ?? props.file?.type ?? "";

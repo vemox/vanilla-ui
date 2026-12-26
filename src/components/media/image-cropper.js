@@ -1,5 +1,5 @@
 /** Crop, rotate and flip a picture in the browser, and export the result through a canvas. */
-import { h } from "../../core/element.js";
+import { h, withDefaults } from "../../core/element.js";
 import { listen, warnUnless } from "../../core/events.js";
 import { startDrag } from "../../core/drag.js";
 import { msg } from "../../core/i18n.js";
@@ -65,7 +65,7 @@ const HANDLES = ["n", "ne", "e", "se", "s", "sw", "w", "nw"];
  *   onError?: (message: string) => void, className?: string }} options
  */
 export function ImageCropper(options) {
-  const props = { aspect: null, presets: [{ label: msg("Free"), value: null }, { label: "1:1", value: 1 }, { label: "4:3", value: 4 / 3 }, { label: "16:9", value: 16 / 9 }], output: {}, ...options };
+  const props = withDefaults({ aspect: null, presets: [{ label: msg("Free"), value: null }, { label: "1:1", value: 1 }, { label: "4:3", value: 4 / 3 }, { label: "16:9", value: 16 / 9 }], output: {} }, options);
   warnUnless(props.label, "ImageCropper needs a `label`");
   const disposer = new Disposer();
   let aspect = props.aspect;
@@ -223,6 +223,8 @@ export function ImageCropper(options) {
     ready = false;
     root.removeAttribute("data-error");
     if (objectUrl) URL.revokeObjectURL(objectUrl);
+    objectUrl = null;
+    if (!source) return fail(msg("No picture chosen."));
     objectUrl = typeof source === "string" ? null : URL.createObjectURL(source);
     const url = objectUrl ?? (mediaUrl(source) ? source : null);
     if (!url) return fail(msg("This picture address is not allowed."));

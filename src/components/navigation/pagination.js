@@ -1,6 +1,6 @@
 import { msg } from "../../core/i18n.js";
 import { AppIcon } from "../../core/icons.js";
-import { cx, h } from "../../core/element.js";
+import { cx, h, withDefaults, assignOptions } from "../../core/element.js";
 import { listen } from "../../core/events.js";
 import { createValueState } from "../../core/form.js";
 import { Disposer, defineComponent } from "../../core/lifecycle.js";
@@ -18,7 +18,7 @@ import { getPageItems } from "../data-display/data-table-model.js";
  * @returns <nav> with getValue(), setValue(page), setPageCount(n), update(patch), destroy()
  */
 export function Pagination(options = {}) {
-  const props = { siblings: 1, label: msg("Pagination"), pageCount: 1, ...options };
+  const props = withDefaults({ siblings: 1, label: msg("Pagination"), pageCount: 1 }, options);
   const disposer = new Disposer();
   const state = createValueState({ value: props.page, defaultValue: props.defaultPage, fallback: 1 });
   const list = h("ul", { class: "vui-pagination__list" });
@@ -70,7 +70,7 @@ export function Pagination(options = {}) {
     },
     update(patch = {}) {
       const { page, ...rest } = patch;
-      Object.assign(props, rest);
+      assignOptions(props, rest);
       if (page !== undefined) state.set(page);
       root.setAttribute("aria-label", props.label);
       render();
