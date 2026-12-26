@@ -1,6 +1,6 @@
 import { msg } from "../../core/i18n.js";
 import { AppIcon } from "../../core/icons.js";
-import { cx, h, setAttr, uid } from "../../core/element.js";
+import { cx, h, setAttr, uid, withDefaults, assignOptions } from "../../core/element.js";
 import { assertProp, listen, warnUnless } from "../../core/events.js";
 import { createValueState } from "../../core/form.js";
 import { Disposer, defineComponent } from "../../core/lifecycle.js";
@@ -19,7 +19,7 @@ const ICON_BUTTON = "vui-input__action";
  * @returns root element with the public API documented on `Input`
  */
 function createTextControl(options, kind) {
-  const props = { type: "text", size: "md", validateOn: "blur", rows: 3, ...options };
+  const props = withDefaults({ type: "text", size: "md", validateOn: "blur", rows: 3 }, options);
   const isTextarea = kind === "textarea";
   assertProp(isTextarea || TYPES.has(props.type), `unsupported input type "${props.type}"`);
   warnUnless(props.label || props.ariaLabel, "Input without `label` or `ariaLabel` has no accessible name");
@@ -211,7 +211,7 @@ function createTextControl(options, kind) {
     /** Patch options after creation (label, description, disabled, readOnly, placeholder, size, required, rules, ...). `value` calls setValue. */
     update(patch = {}) {
       const { value, ...rest } = patch;
-      Object.assign(props, rest);
+      assignOptions(props, rest);
       sync();
       if (value !== undefined) {
         state.set(String(value));

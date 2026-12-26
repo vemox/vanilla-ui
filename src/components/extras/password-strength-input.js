@@ -1,4 +1,4 @@
-import { h } from "../../core/element.js";
+import { h, withDefaults } from "../../core/element.js";
 import { AppIcon } from "../../core/icons.js";
 import { listen } from "../../core/events.js";
 import { msg } from "../../core/i18n.js";
@@ -21,7 +21,7 @@ export function passwordScore(value) {
  * @param {{ label?: string, name?: string, value?: string, defaultValue?: string, required?: boolean, minLength?: number, autocomplete?: string, onChange?: Function }} options
  */
 export function PasswordStrengthInput(options = {}) {
-  const props = { minLength: 8, autocomplete: "new-password", ...options };
+  const props = withDefaults({ minLength: 8, autocomplete: "new-password" }, options);
   named(props, "PasswordStrengthInput");
   const disposer = new Disposer();
   const { id, field } = fieldFor(props, "password");

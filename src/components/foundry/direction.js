@@ -1,4 +1,4 @@
-import { h } from "../../core/element.js";
+import { h, withDefaults, assignOptions } from "../../core/element.js";
 import { warnUnless } from "../../core/events.js";
 import { Disposer, defineComponent } from "../../core/lifecycle.js";
 
@@ -8,7 +8,7 @@ import { Disposer, defineComponent } from "../../core/lifecycle.js";
  * @param {{ dir?: "ltr"|"rtl", lang?: string, children?: any, className?: string }} [options] `lang` sets the language of the subtree too.
  */
 export function Direction(options = {}) {
-  const props = { dir: "ltr", ...options };
+  const props = withDefaults({ dir: "ltr" }, options);
   const disposer = new Disposer();
   const root = h("div", { class: ["vui-direction", props.className].filter(Boolean).join(" ") });
   const apply = () => {
@@ -23,6 +23,6 @@ export function Direction(options = {}) {
   return defineComponent(root, "direction", disposer, {
     getDir: () => root.getAttribute("dir"),
     /** Change dir or lang. */
-    update(patch) { Object.assign(props, patch); apply(); },
+    update(patch) { assignOptions(props, patch); apply(); },
   });
 }

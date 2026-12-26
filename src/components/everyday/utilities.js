@@ -1,4 +1,4 @@
-import { h } from "../../core/element.js";
+import { h, withDefaults, assignOptions } from "../../core/element.js";
 import { listen, warnUnless } from "../../core/events.js";
 import { msg } from "../../core/i18n.js";
 import { AppIcon } from "../../core/icons.js";
@@ -18,7 +18,7 @@ import { nodes, prefersReducedMotion, readStored, writeStored } from "./shared.j
  * @param {{ politeness?: "polite"|"assertive", visible?: boolean, clearAfter?: number, className?: string }} [options]
  */
 export function LiveRegion(options = {}) {
-  const props = { politeness: "polite", visible: false, clearAfter: 0, ...options };
+  const props = withDefaults({ politeness: "polite", visible: false, clearAfter: 0 }, options);
   const disposer = new Disposer();
   const root = h("div", { class: ["vui-live-region", props.className].filter(Boolean).join(" ") });
   let timer = 0;
@@ -42,7 +42,7 @@ export function LiveRegion(options = {}) {
   return defineComponent(root, "live-region", disposer, {
     announce,
     clear() { clearTimeout(timer); root.textContent = ""; },
-    update(patch) { Object.assign(props, patch); paint(); },
+    update(patch) { assignOptions(props, patch); paint(); },
   });
 }
 
@@ -55,7 +55,7 @@ export function LiveRegion(options = {}) {
  * @param {{ message?: string, onRetry: () => any, auto?: boolean, maxAttempts?: number, delays?: number[], onSuccess?: () => void, className?: string }} options
  */
 export function RetryAction(options) {
-  const props = { auto: false, maxAttempts: 3, delays: [2, 4, 8], ...options };
+  const props = withDefaults({ auto: false, maxAttempts: 3, delays: [2, 4, 8] }, options);
   const disposer = new Disposer();
   const text = h("p", { class: "vui-retry__text" });
   const status = h("p", { class: "vui-retry__status", role: "status" });
@@ -68,16 +68,19 @@ export function RetryAction(options) {
   let state = "failed";
   let parts = [];
   function paint() {
+    const focused = actions.contains(document.activeElement);
     for (const p of parts) p.destroy?.();
     parts = [];
     root.dataset.state = state;
     text.textContent = state === "done" ? msg("Loaded.") : props.message ?? msg("Couldn't load this.");
     const retry = Button({ label: wait > 0 ? msg("Retry now") : msg("Try again"), size: "sm", variant: "outline", onClick: () => run() });
-    retry.disabled = busy || state === "done";
     if (busy) retry.setLoading?.(true);
     parts.push(retry);
     if (wait > 0) parts.push(Button({ label: msg("Cancel"), size: "sm", variant: "ghost", onClick: () => { clearInterval(timer); wait = 0; status.textContent = ""; paint(); } }));
     actions.replaceChildren(...(state === "done" ? [] : parts));
+    if (!focused) return;
+    root.tabIndex = -1;
+    (state === "done" ? root : retry).focus({ preventScroll: true });
   }
   function schedule() {
     if (!props.auto || attempts >= props.maxAttempts) {
@@ -123,7 +126,7 @@ export function RetryAction(options) {
     retry: run,
     getAttempts: () => attempts,
     getState: () => state,
-    update(patch) { Object.assign(props, patch); paint(); },
+    update(patch) { assignOptions(props, patch); paint(); },
     /** Show the failure again (after new trouble) and start counting tries from zero. */
     reset(message) { clearInterval(timer); wait = 0; if (message) props.message = message; attempts = 0; state = "failed"; status.textContent = ""; paint(); },
   });
@@ -159,7 +162,7 @@ export function UnsavedGuard(options = {}) {
       if (!isDirty()) return true;
       return confirm({ title: props.title ?? msg("Leave without saving?"), description: msg("Your changes will be lost."), confirmLabel: props.leaveLabel ?? msg("Leave"), cancelLabel: props.stayLabel ?? msg("Stay"), destructive: true });
     },
-    update(patch) { Object.assign(props, patch); paint(); },
+    update(patch) { assignOptions(props, patch); paint(); },
   });
 }
 
@@ -174,7 +177,7 @@ const autonym = (locale) => { try { const name = new Intl.DisplayNames([locale],
  * @param {{ label?: string, value?: string, defaultValue?: string, locales?: string[], onChange?: (locale: string) => void, className?: string }} [options]
  */
 export function LocaleSelect(options = {}) {
-  const props = { label: msg("Language and region"), locales: LOCALES, ...options };
+  const props = withDefaults({ label: msg("Language and region"), locales: LOCALES }, options);
   const disposer = new Disposer();
   const sample = h("p", { class: "vui-locale__sample", "aria-live": "polite" });
   const root = h("div", { class: ["vui-locale", props.className].filter(Boolean).join(" ") });
@@ -200,7 +203,7 @@ export function LocaleSelect(options = {}) {
   return defineComponent(root, "locale-select", disposer, {
     getValue: () => value,
     setValue(next) { if (props.locales.includes(next)) { value = next; render(); } },
-    update(patch) { Object.assign(props, patch); if (patch.value) value = patch.value; render(); },
+    update(patch) { assignOptions(props, patch); if (patch.value) value = patch.value; render(); },
   });
 }
 
@@ -222,7 +225,7 @@ const clock = (ms) => {
  * @param {{ label?: string, laps?: boolean, onLap?: (ms: number) => void, className?: string }} [options]
  */
 export function Stopwatch(options = {}) {
-  const props = { label: msg("Stopwatch"), laps: true, ...options };
+  const props = withDefaults({ label: msg("Stopwatch"), laps: true }, options);
   const disposer = new Disposer();
   const display = h("p", { class: "vui-stopwatch__time", role: "timer", "aria-live": "off" });
   const status = h("p", { class: "ui:sr-only", role: "status" });
@@ -270,7 +273,7 @@ export function Stopwatch(options = {}) {
     elapsed,
     getLaps: () => laps.map((l) => ({ ...l })),
     isRunning: () => running,
-    update(patch) { Object.assign(props, patch); paint(); },
+    update(patch) { assignOptions(props, patch); paint(); },
   });
 }
 
@@ -283,7 +286,7 @@ export function Stopwatch(options = {}) {
  * @param {{ timeZone?: string, label?: string, locale?: string, seconds?: boolean, hour12?: boolean, showOffset?: boolean, className?: string }} [options]
  */
 export function Clock(options = {}) {
-  const props = { showOffset: true, ...options };
+  const props = withDefaults({ showOffset: true }, options);
   const disposer = new Disposer();
   const time = h("time", { class: "vui-clock__time" });
   const place = h("span", { class: "vui-clock__place" });
@@ -318,7 +321,7 @@ export function Clock(options = {}) {
   disposer.add(() => clearTimeout(timer));
   paint();
   schedule();
-  return defineComponent(root, "clock", disposer, { update(patch) { Object.assign(props, patch); paint(); schedule(); }, text: () => time.textContent });
+  return defineComponent(root, "clock", disposer, { update(patch) { assignOptions(props, patch); paint(); schedule(); }, text: () => time.textContent });
 }
 
 /* ------------------------------------------------------------------ SearchHighlight */
@@ -332,7 +335,7 @@ const fold = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
  * @param {{ text: string, query?: string, caseSensitive?: boolean, minLength?: number, as?: "span"|"p"|"div", className?: string }} options
  */
 export function SearchHighlight(options) {
-  const props = { query: "", minLength: 1, as: "span", ...options };
+  const props = withDefaults({ query: "", minLength: 1, as: "span" }, options);
   const root = h(props.as, { class: ["vui-search-highlight", props.className].filter(Boolean).join(" ") });
   let matches = 0;
   function render() {
@@ -360,7 +363,7 @@ export function SearchHighlight(options) {
     root.replaceChildren(...out);
   }
   render();
-  return defineComponent(root, "search-highlight", new Disposer(), { update(patch) { Object.assign(props, patch); render(); }, getMatches: () => matches });
+  return defineComponent(root, "search-highlight", new Disposer(), { update(patch) { assignOptions(props, patch); render(); }, getMatches: () => matches });
 }
 
 /* ------------------------------------------------------------------ Beacon */
@@ -371,7 +374,7 @@ export function SearchHighlight(options) {
  * @param {{ label: string, tone?: "accent"|"success"|"warning"|"danger", pulse?: boolean, className?: string }} options
  */
 export function Beacon(options) {
-  const props = { tone: "accent", pulse: true, ...options };
+  const props = withDefaults({ tone: "accent", pulse: true }, options);
   warnUnless(props.label, "Beacon needs a `label` (what it marks, for screen readers)");
   const root = h("span", { class: ["vui-beacon", props.className].filter(Boolean).join(" "), role: "img" });
   const render = () => {
@@ -380,7 +383,7 @@ export function Beacon(options) {
     root.dataset.pulse = String(Boolean(props.pulse) && !prefersReducedMotion());
   };
   render();
-  return defineComponent(root, "beacon", new Disposer(), { update(patch) { Object.assign(props, patch); render(); } });
+  return defineComponent(root, "beacon", new Disposer(), { update(patch) { assignOptions(props, patch); render(); } });
 }
 
 /* ------------------------------------------------------------------ ConsentBanner */
@@ -394,7 +397,7 @@ export function Beacon(options) {
  *   onSave?: (consent: Record<string, boolean>) => void, className?: string }} options
  */
 export function ConsentBanner(options) {
-  const props = { storageKey: "vui-consent", categories: [], ...options };
+  const props = withDefaults({ storageKey: "vui-consent", categories: [] }, options);
   const disposer = new Disposer();
   const root = h("div", { class: ["vui-consent", props.className].filter(Boolean).join(" "), role: "region" });
   let choosing = false;
@@ -434,7 +437,7 @@ export function ConsentBanner(options) {
     getConsent: () => stored()?.consent ?? null,
     open() { root.hidden = false; choosing = true; draft = Object.fromEntries(props.categories.map((c) => [c.id, Boolean(c.required || stored()?.consent?.[c.id])])); render(); root.querySelector("[role=switch]:not(:disabled)")?.focus(); },
     save,
-    update(patch) { Object.assign(props, patch); render(); },
+    update(patch) { assignOptions(props, patch); render(); },
     reset() { writeStored(props.storageKey, null); choosing = false; render(); root.hidden = false; },
   });
 }

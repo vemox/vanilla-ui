@@ -1,4 +1,4 @@
-import { h, uid } from "../../core/element.js";
+import { h, uid, withDefaults } from "../../core/element.js";
 import { keepNativeMenuOff, listen, warnUnless } from "../../core/events.js";
 import { Disposer } from "../../core/lifecycle.js";
 import { normalizeText } from "../data-display/data-table-model.js";
@@ -11,7 +11,7 @@ import { formControl } from "../inputs/form-control.js";
  * @param {{ label: string, options: {value: string, label: string, disabled?: boolean}[], multiple?: boolean, value?: any, defaultValue?: any, name?: string, required?: boolean, onChange?: Function }} options
  */
 export function ListBox(options = {}) {
-  const props = { options: [], multiple: false, ...options };
+  const props = withDefaults({ options: [], multiple: false }, options);
   warnUnless(props.label || props.ariaLabel, "ListBox without `label` or `ariaLabel` has no accessible name");
   const disposer = new Disposer();
   const id = props.id ?? uid("listbox");

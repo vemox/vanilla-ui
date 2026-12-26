@@ -2059,10 +2059,6 @@ Import: `import { uid } from "@vemox/vanilla-ui/dom"` (or from `"@vemox/vanilla-
 class Disposer
 ```
 
-```text
-Cleanup management. Every component that registers global listeners/observers owns a Disposer.
-```
-
 Import: `import { Disposer } from "@vemox/vanilla-ui/dom"` (or from `"@vemox/vanilla-ui"`).
 
 ### defineComponent
@@ -3228,7 +3224,7 @@ Import: `import { Meter } from "@vemox/vanilla-ui/meter"` (or from `"@vemox/vani
 ### Table
 
 ```js
-function Table({ caption, columns = [], rows = [], rowHeader = columns[0]?.key, hideCaption = false, striped = false, emptyMessage = msg("No data.") } = {})
+function Table({ caption, columns = [], rows = [], rowHeader = columns?.[0]?.key, hideCaption = false, striped = false, emptyMessage = msg("No data.") } = {})
 ```
 
 ```text

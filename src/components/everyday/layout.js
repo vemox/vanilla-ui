@@ -1,4 +1,4 @@
-import { h, uid } from "../../core/element.js";
+import { h, uid, withDefaults, assignOptions } from "../../core/element.js";
 import { listen } from "../../core/events.js";
 import { msg } from "../../core/i18n.js";
 import { Disposer, defineComponent } from "../../core/lifecycle.js";
@@ -12,7 +12,7 @@ const length = (value, fallback) => (value == null ? fallback : typeof value ===
  * @param {{ size?: number|string, axis?: "block"|"inline", grow?: boolean, className?: string }} [options]
  */
 export function Spacer(options = {}) {
-  const props = { axis: "block", ...options };
+  const props = withDefaults({ axis: "block" }, options);
   const root = h("span", { class: ["vui-spacer-x", props.className].filter(Boolean).join(" "), "aria-hidden": "true" });
   const render = () => {
     root.dataset.grow = String(Boolean(props.grow));
@@ -20,7 +20,7 @@ export function Spacer(options = {}) {
     root.style.setProperty("--vui-spacer-size", length(props.size, "1rem"));
   };
   render();
-  return defineComponent(root, "spacer", new Disposer(), { update(patch) { Object.assign(props, patch); render(); } });
+  return defineComponent(root, "spacer", new Disposer(), { update(patch) { assignOptions(props, patch); render(); } });
 }
 
 /**
@@ -29,7 +29,7 @@ export function Spacer(options = {}) {
  * @param {{ children?: any, axis?: "both"|"inline"|"block", minHeight?: string, inline?: boolean, gap?: number|string, className?: string }} [options]
  */
 export function Center(options = {}) {
-  const props = { axis: "both", ...options };
+  const props = withDefaults({ axis: "both" }, options);
   const root = h("div", { class: ["vui-center", props.className].filter(Boolean).join(" ") });
   const render = () => {
     root.dataset.axis = props.axis;
@@ -39,7 +39,7 @@ export function Center(options = {}) {
     root.replaceChildren(...nodes(props.children));
   };
   render();
-  return defineComponent(root, "center", new Disposer(), { update(patch) { Object.assign(props, patch); render(); } });
+  return defineComponent(root, "center", new Disposer(), { update(patch) { assignOptions(props, patch); render(); } });
 }
 
 /**
@@ -50,7 +50,7 @@ export function Center(options = {}) {
  *   onToggle?: (open: boolean) => void, className?: string }} [options]
  */
 export function Wrap(options = {}) {
-  const props = { maxLines: 1, ...options };
+  const props = withDefaults({ maxLines: 1 }, options);
   const disposer = new Disposer();
   const listId = uid("wrap");
   const list = h("div", { id: listId, class: "vui-wrap__items", role: props.label ? "group" : undefined, "aria-label": props.label });
@@ -106,7 +106,7 @@ export function Wrap(options = {}) {
   disposer.add(() => cancelAnimationFrame(frame));
   render();
   return defineComponent(root, "wrap", disposer, {
-    update(patch) { Object.assign(props, patch); render(); },
+    update(patch) { assignOptions(props, patch); render(); },
     /** How many items are hidden right now. */
     hiddenCount: () => items.filter((item) => item.hidden).length,
     setOpen(next) { open = Boolean(next); layout(); },
@@ -159,7 +159,7 @@ export function Sticky(options = {}) {
   }
   render();
   return defineComponent(root, "sticky", disposer, {
-    update(patch) { Object.assign(props, patch); render(); },
+    update(patch) { assignOptions(props, patch); render(); },
     isStuck: () => stuck,
     /** The element that sticks. */
     box,
@@ -172,7 +172,7 @@ export function Sticky(options = {}) {
  * @param {{ children?: any, label: string, maxHeight?: string, maxWidth?: string, orientation?: "vertical"|"horizontal", className?: string }} options
  */
 export function ScrollShadow(options) {
-  const props = { orientation: "vertical", ...options };
+  const props = withDefaults({ orientation: "vertical" }, options);
   const disposer = new Disposer();
   const view = h("div", { class: "vui-scroll-shadow__view", tabindex: "0", role: "region" });
   const root = h("div", { class: ["vui-scroll-shadow", props.className].filter(Boolean).join(" ") }, view);
@@ -199,7 +199,7 @@ export function ScrollShadow(options) {
   }
   render();
   return defineComponent(root, "scroll-shadow", disposer, {
-    update(patch) { Object.assign(props, patch); render(); },
+    update(patch) { assignOptions(props, patch); render(); },
     /** The element that scrolls. */
     viewport: view,
     refresh: edges,
@@ -212,7 +212,7 @@ export function ScrollShadow(options) {
  * @param {{ children?: any, inline?: string, full?: boolean, className?: string }} [options]
  */
 export function Bleed(options = {}) {
-  const props = { inline: "1rem", ...options };
+  const props = withDefaults({ inline: "1rem" }, options);
   const root = h("div", { class: ["vui-bleed", props.className].filter(Boolean).join(" ") });
   const render = () => {
     root.dataset.full = String(Boolean(props.full));
@@ -220,7 +220,7 @@ export function Bleed(options = {}) {
     root.replaceChildren(...nodes(props.children));
   };
   render();
-  return defineComponent(root, "bleed", new Disposer(), { update(patch) { Object.assign(props, patch); render(); } });
+  return defineComponent(root, "bleed", new Disposer(), { update(patch) { assignOptions(props, patch); render(); } });
 }
 
 /**
@@ -229,7 +229,7 @@ export function Bleed(options = {}) {
  * @param {{ start?: any, end?: any, children?: any, label: string, sticky?: boolean, className?: string }} options
  */
 export function FooterBar(options) {
-  const props = { sticky: true, ...options };
+  const props = withDefaults({ sticky: true }, options);
   const root = h("div", { class: ["vui-footer-bar", props.className].filter(Boolean).join(" "), role: "region" });
   const render = () => {
     root.setAttribute("aria-label", props.label ?? msg("Page actions"));
@@ -239,5 +239,5 @@ export function FooterBar(options) {
     root.replaceChildren(h("div", { class: "vui-footer-bar__start" }, ...start), h("div", { class: "vui-footer-bar__end" }, ...end));
   };
   render();
-  return defineComponent(root, "footer-bar", new Disposer(), { update(patch) { Object.assign(props, patch); render(); } });
+  return defineComponent(root, "footer-bar", new Disposer(), { update(patch) { assignOptions(props, patch); render(); } });
 }

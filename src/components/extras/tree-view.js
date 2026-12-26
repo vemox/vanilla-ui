@@ -9,6 +9,8 @@ import { Disposer, defineComponent } from "../../core/lifecycle.js";
  * @param {{ label: string, items: {id: string, label: string, children?: object[]}[], expanded?: string[], selected?: string, onSelect?: (id: string, item: {id: string, label: string, children?: object[]}) => void, onToggle?: (id: string, open: boolean) => void }} options
  */
 export function TreeView({ label, items = [], expanded = [], selected, onSelect, onToggle } = {}) {
+  items ??= [];
+  expanded ??= [];
   warnUnless(label, "TreeView without `label` has no accessible name");
   const disposer = new Disposer();
   const open = new Set(expanded);

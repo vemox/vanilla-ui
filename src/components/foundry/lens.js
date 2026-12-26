@@ -1,4 +1,4 @@
-import { h, uid } from "../../core/element.js";
+import { h, uid, withDefaults, assignOptions } from "../../core/element.js";
 import { listen, warnUnless } from "../../core/events.js";
 import { msg } from "../../core/i18n.js";
 import { Disposer, defineComponent } from "../../core/lifecycle.js";
@@ -12,7 +12,7 @@ import { mediaUrl } from "../media/media-url.js";
  * @param {{ src: string, alt: string, zoom?: number, size?: number, className?: string }} options `size` is the disc diameter in px (default 160).
  */
 export function Lens(options) {
-  const props = { zoom: 2.5, size: 160, ...options };
+  const props = withDefaults({ zoom: 2.5, size: 160 }, options);
   warnUnless(typeof props.alt === "string", "Lens needs `alt` text for its image");
   const disposer = new Disposer();
   const id = uid("lens");
@@ -65,7 +65,7 @@ export function Lens(options) {
     hide,
     /** Change zoom or size. */
     update(patch) {
-      Object.assign(props, patch);
+      assignOptions(props, patch);
       root.style.setProperty("--vui-lens-size", `${props.size}px`);
       if (!disc.hidden) place(at.x, at.y);
     },

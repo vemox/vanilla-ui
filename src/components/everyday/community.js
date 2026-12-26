@@ -1,4 +1,4 @@
-import { h, uid } from "../../core/element.js";
+import { h, uid, withDefaults, assignOptions } from "../../core/element.js";
 import { keepNativeMenuOff, listen, warnUnless } from "../../core/events.js";
 import { msg } from "../../core/i18n.js";
 import { AppIcon } from "../../core/icons.js";
@@ -21,7 +21,7 @@ const typeName = (t) => ({ added: msg("Added"), changed: msg("Changed"), fixed: 
  * @param {{ entries: { version: string, date?: string, items: { type: string, text: string }[] }[], label?: string, headingLevel?: number, locale?: string, className?: string }} options
  */
 export function ChangelogList(options) {
-  const props = { entries: [], label: msg("Changelog"), headingLevel: 3, ...options };
+  const props = withDefaults({ entries: [], label: msg("Changelog"), headingLevel: 3 }, options);
   const disposer = new Disposer();
   const filters = h("div", { class: "vui-changelog__filters", role: "group" });
   const status = h("p", { class: "ui:sr-only", role: "status" });
@@ -53,7 +53,7 @@ export function ChangelogList(options) {
   }
   render();
   return defineComponent(root, "changelog-list", disposer, {
-    update(patch) { Object.assign(props, patch); render(); },
+    update(patch) { assignOptions(props, patch); render(); },
     filter(type) { only = type ?? null; render(true); },
     getFilter: () => only,
   });
@@ -92,7 +92,7 @@ export function VersionBadge(options) {
       ...(note ? [href && state === "behind" ? h("a", { href, class: "vui-version__note vui-link" }, note) : h("span", { class: "vui-version__note" }, note)] : []));
   }
   render();
-  return defineComponent(root, "version-badge", new Disposer(), { update(patch) { Object.assign(props, patch); render(); }, getState: () => state });
+  return defineComponent(root, "version-badge", new Disposer(), { update(patch) { assignOptions(props, patch); render(); }, getState: () => state });
 }
 
 /* ------------------------------------------------------------------ AssigneePicker */
@@ -105,7 +105,7 @@ export function VersionBadge(options) {
  *   className?: string }} options
  */
 export function AssigneePicker(options) {
-  const props = { people: [], multiple: true, label: msg("Assignees"), ...options };
+  const props = withDefaults({ people: [], multiple: true, label: msg("Assignees") }, options);
   const disposer = new Disposer();
   let value = [...(props.value ?? [])];
   let active = 0;
@@ -179,7 +179,7 @@ export function AssigneePicker(options) {
     getValue: () => [...value],
     setValue(ids) { value = [...(ids ?? [])]; paintTrigger(); },
     open: () => pop.open?.(),
-    update(patch) { Object.assign(props, patch); if (patch.value) value = [...patch.value]; paintTrigger(); },
+    update(patch) { assignOptions(props, patch); if (patch.value) value = [...patch.value]; paintTrigger(); },
     trigger,
   });
 }
@@ -194,7 +194,7 @@ export function AssigneePicker(options) {
  *   className?: string }} options
  */
 export function Poll(options) {
-  const props = { options: [], ...options };
+  const props = withDefaults({ options: [] }, options);
   warnUnless(props.question, "Poll needs a `question`");
   const disposer = new Disposer();
   const root = h("section", { class: ["vui-poll", props.className].filter(Boolean).join(" ") });
@@ -251,7 +251,7 @@ export function Poll(options) {
     vote: submit,
     getResults: () => ({ ...counts }),
     hasVoted: () => Boolean(voted),
-    update(patch) { Object.assign(props, patch); if (patch.options) counts = Object.fromEntries(patch.options.map((o) => [o.id, o.votes ?? 0])); render(); },
+    update(patch) { assignOptions(props, patch); if (patch.options) counts = Object.fromEntries(patch.options.map((o) => [o.id, o.votes ?? 0])); render(); },
   });
 }
 
@@ -265,7 +265,7 @@ export function Poll(options) {
  *   onChange?: (value: Record<string, number>) => void, className?: string }} options
  */
 export function Likert(options) {
-  const props = { statements: [], label: msg("Survey"), ...options };
+  const props = withDefaults({ statements: [], label: msg("Survey") }, options);
   const disposer = new Disposer();
   const scale = () => props.scale ?? [msg("Strongly disagree"), msg("Disagree"), msg("Neutral"), msg("Agree"), msg("Strongly agree")];
   const root = h("div", { class: ["vui-likert", props.className].filter(Boolean).join(" "), role: "group" });
@@ -303,7 +303,7 @@ export function Likert(options) {
       if (missing.length) root.querySelector(`[data-id="${CSS.escape(missing[0].id)}"] input`)?.focus();
       return !missing.length;
     },
-    update(patch) { Object.assign(props, patch); if (patch.value) value = { ...patch.value }; render(); },
+    update(patch) { assignOptions(props, patch); if (patch.value) value = { ...patch.value }; render(); },
   });
 }
 
@@ -316,7 +316,7 @@ export function Likert(options) {
  * @param {{ items: { id: string, label: string }[], label?: string, onChange?: (ids: string[]) => void, className?: string }} options
  */
 export function RankingList(options) {
-  const props = { items: [], label: msg("Your ranking"), ...options };
+  const props = withDefaults({ items: [], label: msg("Your ranking") }, options);
   const disposer = new Disposer();
   const list = h("ol", { class: "vui-ranking__list" });
   const status = h("p", { class: "ui:sr-only", role: "status" });
@@ -334,7 +334,8 @@ export function RankingList(options) {
     status.textContent = msg("{item}: rank {rank} of {total}", { item: label(id), rank: target + 1, total: order.length });
     props.onChange?.([...order]);
     const row = list.querySelector(`[data-id="${CSS.escape(id)}"]`);
-    (focusPart === "row" ? row : row?.querySelector(focusPart === "up" ? ".vui-ranking__up" : focusPart === "down" ? ".vui-ranking__down" : "select"))?.focus();
+    const part = row?.querySelector(`.vui-ranking__${focusPart}:enabled`) ?? row?.querySelector("select");
+    (focusPart === "row" ? row : part)?.focus();
   }
   function render() {
     for (const p of parts) p.destroy?.();
@@ -367,9 +368,9 @@ export function RankingList(options) {
   render();
   return defineComponent(root, "ranking-list", disposer, {
     getValue: () => [...order],
-    setValue(ids) { order = ids.filter((id) => props.items.some((i) => i.id === id)); render(); },
+    setValue(ids) { order = [...(ids ?? [])].filter((id) => props.items.some((i) => i.id === id)); render(); },
     move: (id, rank) => move(id, rank - 1),
-    update(patch) { Object.assign(props, patch); if (patch.items) order = patch.items.map((i) => i.id); render(); },
+    update(patch) { assignOptions(props, patch); if (patch.items) order = patch.items.map((i) => i.id); render(); },
   });
 }
 
@@ -382,7 +383,7 @@ export function RankingList(options) {
  * @param {{ owner: string, links?: { label: string, href: string }[], year?: number, since?: number, label?: string, onCookieSettings?: () => void, className?: string }} options
  */
 export function LegalLinks(options) {
-  const props = { links: [], label: msg("Legal"), ...options };
+  const props = withDefaults({ links: [], label: msg("Legal") }, options);
   const disposer = new Disposer();
   const root = h("div", { class: ["vui-legal", props.className].filter(Boolean).join(" ") });
   let button = null;
@@ -397,7 +398,7 @@ export function LegalLinks(options) {
       h("nav", { class: "vui-legal__nav", "aria-label": props.label }, h("ul", { class: "vui-legal__list" }, ...links.map((l) => h("li", {}, h("a", { href: l.href, class: "vui-link", "data-tone": "muted", "data-underline": "hover" }, l.label))), ...(button ? [h("li", {}, button)] : []))));
   }
   render();
-  return defineComponent(root, "legal-links", disposer, { update(patch) { Object.assign(props, patch); render(); } });
+  return defineComponent(root, "legal-links", disposer, { update(patch) { assignOptions(props, patch); render(); } });
 }
 
 /* ------------------------------------------------------------------ ShortcutHint */
@@ -409,7 +410,7 @@ export function LegalLinks(options) {
  * @param {{ keys: string, action: string, onTrigger?: (event: KeyboardEvent) => void, uses?: number, storageKey?: string, target?: HTMLElement|Document, className?: string }} options
  */
 export function ShortcutHint(options) {
-  const props = { uses: 3, ...options };
+  const props = withDefaults({ uses: 3 }, options);
   warnUnless(props.keys && props.action, "ShortcutHint needs `keys` and `action`");
   const disposer = new Disposer();
   const root = h("span", { class: ["vui-shortcut-hint", props.className].filter(Boolean).join(" ") });
@@ -438,7 +439,7 @@ export function ShortcutHint(options) {
   disposer.add(() => where.removeEventListener("keydown", onKey));
   render();
   return defineComponent(root, "shortcut-hint", disposer, {
-    update(patch) { Object.assign(props, patch); render(); },
+    update(patch) { assignOptions(props, patch); render(); },
     getUses: () => used,
     reset() { used = 0; writeStored(props.storageKey, null); render(); },
   });
@@ -453,7 +454,7 @@ export function ShortcutHint(options) {
  *   onSuggestion?: (query: string) => void, headingLevel?: number, className?: string }} options
  */
 export function EmptySearch(options) {
-  const props = { suggestions: [], headingLevel: 2, ...options };
+  const props = withDefaults({ suggestions: [], headingLevel: 2 }, options);
   const disposer = new Disposer();
   const root = h("section", { class: ["vui-empty-search", props.className].filter(Boolean).join(" "), role: "status" });
   let parts = [];
@@ -477,5 +478,5 @@ export function EmptySearch(options) {
   }
   disposer.add(() => { for (const p of parts) p.destroy?.(); });
   render();
-  return defineComponent(root, "empty-search", disposer, { update(patch) { Object.assign(props, patch); render(); } });
+  return defineComponent(root, "empty-search", disposer, { update(patch) { assignOptions(props, patch); render(); } });
 }

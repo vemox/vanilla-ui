@@ -1,4 +1,4 @@
-import { h } from "../../core/element.js";
+import { h, withDefaults, assignOptions } from "../../core/element.js";
 import { Disposer, defineComponent } from "../../core/lifecycle.js";
 import { prefersReducedMotion } from "../../core/motion.js";
 import { onThemeChange } from "../../themes/theme-manager.js";
@@ -18,7 +18,7 @@ const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
  *   `strength` line opacity (0-1, default 0.1). `animate` false draws the final frame at once.
  */
 export function PerspectiveGrid(options = {}) {
-  const props = { density: 18, horizon: 0.42, fade: 0.85, vanishX: 0.5, strength: 0.1, animate: true, ...options };
+  const props = withDefaults({ density: 18, horizon: 0.42, fade: 0.85, vanishX: 0.5, strength: 0.1, animate: true }, options);
   const disposer = new Disposer();
   const canvas = h("canvas", { class: "vui-pgrid__canvas" });
   const root = h("div", { class: ["vui-pgrid", props.className].filter(Boolean).join(" "), "aria-hidden": "true" }, canvas);
@@ -120,7 +120,7 @@ export function PerspectiveGrid(options = {}) {
     /** Draw the grid in again (instant under reduced motion). */
     replay: play,
     /** Change options and repaint. @param {Partial<typeof props>} patch */
-    update(patch = {}) { Object.assign(props, patch); measure(); },
+    update(patch = {}) { assignOptions(props, patch); measure(); },
     /** Repaint, e.g. after the theme changed the line colour. */
     redraw: draw,
   });

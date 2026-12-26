@@ -9,6 +9,7 @@ import { onOutsidePress, pushLayer } from "../../core/overlay.js";
  * @param {{ label: string, actions: {label: string, icon?: Node|string, onSelect?: () => void}[], fixed?: boolean }} options `fixed: false` keeps it in the flow
  */
 export function SpeedDial({ label, actions = [], fixed = true } = {}) {
+  actions ??= [];
   assertProp(label, "SpeedDial needs a `label`");
   assertProp(actions.length, "SpeedDial needs `actions`");
   const disposer = new Disposer();

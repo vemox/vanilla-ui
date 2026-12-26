@@ -33,7 +33,7 @@ export function parseISODate(value) {
 export const formatISODate = (date) => `${pad(date.year, 4)}-${pad(date.month, 2)}-${pad(date.day, 2)}`;
 
 /** Accepts an ISO string or a CalendarDate; returns a CalendarDate or null. */
-export const toDate = (value) => (value == null || value === "" ? null : typeof value === "string" ? parseISODate(value) : { year: value.year, month: value.month, day: value.day });
+export const toDate = (value) => (value == null || value === "" ? null : typeof value === "string" ? parseISODate(value) : Number.isInteger(value.year) ? { year: value.year, month: value.month, day: value.day } : null);
 
 /** Today in the user's LOCAL timezone (not UTC). @param {Date} [now] */
 export const today = (now = new Date()) => ({ year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() });

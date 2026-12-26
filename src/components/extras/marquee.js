@@ -10,6 +10,7 @@ import { Disposer, defineComponent } from "../../core/lifecycle.js";
  * @param {{ label: string, items: (Node|string)[], speed?: number, reverse?: boolean }} options `speed` in pixels per second
  */
 export function Marquee({ label, items = [], speed = 40, reverse = false } = {}) {
+  items ??= [];
   assertProp(label, "Marquee needs a `label`");
   assertProp(items.length, "Marquee needs `items`");
   const disposer = new Disposer();

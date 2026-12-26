@@ -1,4 +1,4 @@
-import { h } from "../../core/element.js";
+import { h, withDefaults } from "../../core/element.js";
 import { assertProp } from "../../core/events.js";
 import { msg } from "../../core/i18n.js";
 import { Disposer } from "../../core/lifecycle.js";
@@ -11,7 +11,7 @@ import { group } from "./pickers-shared.js";
  * @param {{ label: string, name?: string, value?: string, defaultValue?: string, required?: boolean, step?: number, locale?: string, onChange?: Function }} options
  */
 export function DateTimePicker(options = {}) {
-  const props = { step: 30, ...options };
+  const props = withDefaults({ step: 30 }, options);
   assertProp(props.label, "DateTimePicker needs a `label`");
   const disposer = new Disposer();
   const coerce = (v) => (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v ?? "") ? v : "");

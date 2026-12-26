@@ -1,4 +1,4 @@
-import { h } from "../../core/element.js";
+import { h, withDefaults } from "../../core/element.js";
 import { listen } from "../../core/events.js";
 import { msg } from "../../core/i18n.js";
 import { Disposer } from "../../core/lifecycle.js";
@@ -10,7 +10,7 @@ import { groupFor, named } from "./inputs-shared.js";
  * @param {{ label: string, name?: string, required?: boolean, height?: number, onChange?: (dataUrl: string) => void }} options
  */
 export function SignaturePad(options = {}) {
-  const props = { height: 160, ...options };
+  const props = withDefaults({ height: 160 }, options);
   named(props, "SignaturePad");
   const disposer = new Disposer();
   const canvas = h("canvas", { class: "vui-signature__canvas", role: "img", "aria-label": `${props.label ?? props.ariaLabel}: drawing area, empty` });

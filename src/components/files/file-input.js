@@ -1,5 +1,5 @@
 import { msg } from "../../core/i18n.js";
-import { h, setAttr, uid } from "../../core/element.js";
+import { h, setAttr, uid, withDefaults, assignOptions } from "../../core/element.js";
 import { listen, warnUnless } from "../../core/events.js";
 import { Disposer, defineComponent } from "../../core/lifecycle.js";
 import { createField } from "../inputs/field.js";
@@ -18,7 +18,7 @@ import { validateFiles } from "./upload-model.js";
  * @returns with control, getFiles(), validate(), isValid(), setError(), clearError(), reset(), update(patch), destroy()
  */
 export function FileInput(options = {}) {
-  const props = { multiple: false, ...options };
+  const props = withDefaults({ multiple: false }, options);
   warnUnless(props.label || props.ariaLabel, "FileInput without `label` or `ariaLabel` has no accessible name");
   const disposer = new Disposer();
   const id = props.id ?? uid("fileinput");
@@ -92,7 +92,7 @@ export function FileInput(options = {}) {
     },
     focus: (opts) => control.focus(opts),
     update(patch = {}) {
-      Object.assign(props, patch);
+      assignOptions(props, patch);
       sync();
       if ("error" in patch) showError(patch.error ?? "");
     },

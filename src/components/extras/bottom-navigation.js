@@ -9,6 +9,7 @@ import { Disposer, defineComponent } from "../../core/lifecycle.js";
  * @param {{ items: {id: string, label: string, href?: string, icon?: string|Node, badge?: string|number}[], current?: string, label?: string, fixed?: boolean, onNavigate?: (item: {id: string, label: string, href?: string, icon?: string|Node, badge?: string|number}, event: Event) => void }} options
  */
 export function BottomNavigation({ items = [], current, label = msg("Primary"), fixed = false, onNavigate } = {}) {
+  items ??= [];
   assertProp(items.length, "BottomNavigation needs `items`");
   const disposer = new Disposer();
   const links = items.map((item) => h("a", { href: item.href ?? "#", class: "vui-bottomnav__link", "data-id": item.id },

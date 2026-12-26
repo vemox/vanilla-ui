@@ -9,6 +9,7 @@ import { Disposer, defineComponent } from "../../core/lifecycle.js";
  * @param {{ label: string, items: {id: string, label: string}[], onReorder?: (ids: string[]) => void }} options
  */
 export function SortableList({ label, items = [], onReorder } = {}) {
+  items ??= [];
   assertProp(label, "SortableList needs a `label`");
   const disposer = new Disposer();
   const status = h("p", { role: "status", class: "ui:sr-only" });

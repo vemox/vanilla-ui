@@ -3,7 +3,7 @@
  * small screens. It is a list of links and disclosure buttons (not an ARIA tree), so Tab works as people expect;
  * the arrow keys are an extra.
  */
-import { append, h, uid } from "../../core/element.js";
+import { append, h, uid, withDefaults } from "../../core/element.js";
 import { listen, warnUnless } from "../../core/events.js";
 import { msg } from "../../core/i18n.js";
 import { AppIcon, iconFrom } from "../../core/icons.js";
@@ -43,7 +43,7 @@ const idOf = (item) => String(item.id ?? item.href ?? item.label);
  *   onToggle?: (id: string, open: boolean) => void, onOpenChange?: (open: boolean) => void, className?: string }} [options]
  */
 export function Sidebar(options = {}) {
-  const props = { items: [], label: msg("Sidebar"), collapsible: true, collapsed: false, expand: "multiple", match: "exact", pinned: true, ...options };
+  const props = withDefaults({ items: [], label: msg("Sidebar"), collapsible: true, collapsed: false, expand: "multiple", match: "exact", pinned: true }, options);
   const disposer = new Disposer();
   const uidBase = uid("sidebar");
   const open = new Set();

@@ -9,6 +9,7 @@ import { clamp01 } from "./motion-shared.js";
  * @param {{ target?: HTMLElement|Window, label?: string, fixed?: boolean }} options `fixed: false` keeps it in the flow
  */
 export function ScrollProgress({ target = window, label = msg("Reading progress"), fixed = true } = {}) {
+  target ??= window;
   const disposer = new Disposer();
   const bar = h("div", { class: "vui-scrollprogress__bar" });
   const root = h("div", { id: uid("scroll"), class: "vui-scrollprogress", "data-fixed": String(fixed), role: "progressbar", "aria-label": label, "aria-valuemin": "0", "aria-valuemax": "100" }, bar);

@@ -12,6 +12,7 @@ import { autoUpdate, computePosition, getPortalRoot } from "../../core/position.
  * @returns a hidden element with start(), next(), previous(), end()
  */
 export function Tour({ steps = [], onEnd } = {}) {
+  steps ??= [];
   assertProp(steps.length, "Tour needs `steps`");
   const disposer = new Disposer();
   const titleId = uid("tour");

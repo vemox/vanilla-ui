@@ -1,6 +1,6 @@
 import { msg } from "../../core/i18n.js";
 import { slidingIndicator } from "../../core/indicator.js";
-import { h, uid } from "../../core/element.js";
+import { h, uid, withDefaults, assignOptions } from "../../core/element.js";
 import { assertProp, listen, warnUnless } from "../../core/events.js";
 import { createValueState } from "../../core/form.js";
 import { Disposer, defineComponent } from "../../core/lifecycle.js";
@@ -20,7 +20,7 @@ const SIZES = ["sm", "md", "lg"];
  * @returns with getValue(), setValue(v), reset(), validate(), isValid(), setError(), clearError(), focus(), update(patch), destroy()
  */
 export function SegmentedControl(options = {}) {
-  const props = { options: [], size: "md", ...options };
+  const props = withDefaults({ options: [], size: "md" }, options);
   warnUnless(props.label || props.ariaLabel, "SegmentedControl without `label` or `ariaLabel` has no accessible name");
   const disposer = new Disposer();
   const id = props.id ?? uid("segmented");
@@ -81,7 +81,7 @@ export function SegmentedControl(options = {}) {
     focus() { (radios().find((r) => r.checked) ?? radios().find((r) => !r.disabled))?.focus(); },
     update(patch = {}) {
       const { value, ...rest } = patch;
-      Object.assign(props, rest);
+      assignOptions(props, rest);
       if (value !== undefined) state.set(value);
       render();
       if ("error" in rest) showError(rest.error ?? "");
@@ -102,7 +102,7 @@ export function SegmentedControl(options = {}) {
  * @returns with getValue(): string[], setValue(values), reset(), validate(), isValid(), setError(), clearError(), focus(), update(patch), destroy()
  */
 export function CheckboxGroup(options = {}) {
-  const props = { options: [], orientation: "vertical", ...options };
+  const props = withDefaults({ options: [], orientation: "vertical" }, options);
   warnUnless(props.label || props.ariaLabel, "CheckboxGroup without `label` or `ariaLabel` has no accessible name");
   const disposer = new Disposer();
   const id = props.id ?? uid("checkboxgroup");
@@ -179,7 +179,7 @@ export function CheckboxGroup(options = {}) {
     focus() { (boxes().find((b) => !b.disabled))?.focus(); },
     update(patch = {}) {
       const { value, ...rest } = patch;
-      Object.assign(props, rest);
+      assignOptions(props, rest);
       if (value !== undefined) state.set([...value]);
       render();
       if ("error" in rest) showError(rest.error ?? "");

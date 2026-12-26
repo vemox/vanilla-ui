@@ -11,6 +11,7 @@ import { formatRelative } from "./relative-time.js";
  * @param {{ label?: string, items?: {id: string, title: string, body?: string, time?: string, unread?: boolean}[], onSelect?: (id: string) => void, onReadAll?: () => void }} options
  */
 export function NotificationCenter({ label = msg("Notifications"), items = [], onSelect, onReadAll } = {}) {
+  items ??= [];
   const disposer = new Disposer();
   let list = items.map((item) => ({ ...item }));
   const badge = h("span", { class: "vui-bell__badge", "aria-hidden": "true" });

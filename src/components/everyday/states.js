@@ -1,4 +1,4 @@
-import { h, uid } from "../../core/element.js";
+import { h, uid, withDefaults, assignOptions } from "../../core/element.js";
 import { listen, warnUnless } from "../../core/events.js";
 import { msg } from "../../core/i18n.js";
 import { AppIcon } from "../../core/icons.js";
@@ -17,7 +17,7 @@ import { nodes, readStored, writeStored } from "./shared.js";
  *   onAccept?: () => void, className?: string }} [options]
  */
 export function CookieNotice(options = {}) {
-  const props = { storageKey: "vui-cookie-notice", position: "bottom", ...options };
+  const props = withDefaults({ storageKey: "vui-cookie-notice", position: "bottom" }, options);
   const disposer = new Disposer();
   const root = h("div", { class: ["vui-cookie-notice", props.className].filter(Boolean).join(" "), role: "region" });
   let ok = null;
@@ -39,7 +39,7 @@ export function CookieNotice(options = {}) {
   disposer.add(() => ok?.destroy?.());
   render();
   return defineComponent(root, "cookie-notice", disposer, {
-    update(patch) { Object.assign(props, patch); render(); },
+    update(patch) { assignOptions(props, patch); render(); },
     accept,
     isAccepted: () => readStored(props.storageKey) === "accepted",
     /** Forget the dismissal and show the notice again. */
@@ -57,7 +57,7 @@ export function CookieNotice(options = {}) {
  *   className?: string }} [options]
  */
 export function OfflineBanner(options = {}) {
-  const props = { backOnlineFor: 3000, ...options };
+  const props = withDefaults({ backOnlineFor: 3000 }, options);
   const disposer = new Disposer();
   const text = h("span", { class: "vui-offline__text" });
   const icon = h("span", { class: "vui-offline__icon", "aria-hidden": "true" });
@@ -87,7 +87,7 @@ export function OfflineBanner(options = {}) {
   disposer.add(() => { clearTimeout(timer); retry?.destroy?.(); });
   paint(online ? "online" : "offline");
   return defineComponent(root, "offline-banner", disposer, {
-    update(patch) { Object.assign(props, patch); paint(root.dataset.state); },
+    update(patch) { assignOptions(props, patch); paint(root.dataset.state); },
     isOnline: () => online,
     /** Set the state by hand (for an app that checks its own server). */
     setOnline: (next) => set(Boolean(next)),
@@ -103,7 +103,7 @@ export function OfflineBanner(options = {}) {
  * @param {{ state?: "idle"|"saving"|"saved"|"error", savedAt?: Date|number, error?: string, onRetry?: () => void, locale?: string, className?: string }} [options]
  */
 export function SaveStatus(options = {}) {
-  const props = { state: "idle", ...options };
+  const props = withDefaults({ state: "idle" }, options);
   const disposer = new Disposer();
   const icon = h("span", { class: "vui-save-status__icon", "aria-hidden": "true" });
   const text = h("span", { class: "vui-save-status__text" });
@@ -135,7 +135,7 @@ export function SaveStatus(options = {}) {
   disposer.add(() => { clearInterval(tick); retry?.destroy?.(); });
   paint();
   return defineComponent(root, "save-status", disposer, {
-    update(patch) { Object.assign(props, patch); paint(); },
+    update(patch) { assignOptions(props, patch); paint(); },
     /** Change the state; "saved" stamps the time unless `savedAt` is given. */
     set(state, extra = {}) { Object.assign(props, { state, error: undefined }, extra); if (state === "saved" && !extra.savedAt) props.savedAt = Date.now(); paint(); },
     getState: () => props.state,
@@ -163,7 +163,7 @@ function pageState({ className, name, code, icon, title, description, level = 1,
  *   className?: string }} [options]
  */
 export function MaintenanceState(options = {}) {
-  const props = { headingLevel: 1, ...options };
+  const props = withDefaults({ headingLevel: 1 }, options);
   const disposer = new Disposer();
   const root = h("div", { class: "vui-contents" });
   const left = h("p", { class: "vui-page-state__countdown", role: "timer", "aria-live": "off" });
@@ -203,7 +203,7 @@ export function MaintenanceState(options = {}) {
   }
   disposer.add(() => { clearInterval(timer); retryButton?.destroy?.(); });
   render();
-  return defineComponent(root, "maintenance-state", disposer, { update(patch) { Object.assign(props, patch); render(); }, remaining: () => (until() == null ? null : Math.max(0, until() - Date.now())) });
+  return defineComponent(root, "maintenance-state", disposer, { update(patch) { assignOptions(props, patch); render(); }, remaining: () => (until() == null ? null : Math.max(0, until() - Date.now())) });
 }
 
 /**
@@ -213,7 +213,7 @@ export function MaintenanceState(options = {}) {
  *   headingLevel?: number, className?: string }} [options]
  */
 export function NotFoundState(options = {}) {
-  const props = { homeHref: "/", headingLevel: 1, links: [], ...options };
+  const props = withDefaults({ homeHref: "/", headingLevel: 1, links: [] }, options);
   const disposer = new Disposer();
   const root = h("div", { class: "vui-contents" });
   function render() {
@@ -231,7 +231,7 @@ export function NotFoundState(options = {}) {
       actions: home ? [h("a", { href: home, class: "vui-btn", "data-variant": "outline", "data-size": "md" }, AppIcon({ name: "home" }), h("span", {}, msg("Go to the home page")))] : [] }));
   }
   render();
-  return defineComponent(root, "not-found-state", disposer, { update(patch) { Object.assign(props, patch); render(); } });
+  return defineComponent(root, "not-found-state", disposer, { update(patch) { assignOptions(props, patch); render(); } });
 }
 
 /**
@@ -241,7 +241,7 @@ export function NotFoundState(options = {}) {
  * @param {{ title?: string, description?: any, resource?: string, onRequestAccess?: () => any, switchAccountHref?: string, headingLevel?: number, className?: string }} [options]
  */
 export function ForbiddenState(options = {}) {
-  const props = { headingLevel: 1, ...options };
+  const props = withDefaults({ headingLevel: 1 }, options);
   const disposer = new Disposer();
   const root = h("div", { class: "vui-contents" });
   const note = h("p", { class: "vui-page-state__note", role: "status" });
@@ -276,7 +276,7 @@ export function ForbiddenState(options = {}) {
   }
   disposer.add(() => request?.destroy?.());
   render();
-  return defineComponent(root, "forbidden-state", disposer, { update(patch) { Object.assign(props, patch); render(); }, requestAccess: ask, isSent: () => sent });
+  return defineComponent(root, "forbidden-state", disposer, { update(patch) { assignOptions(props, patch); render(); }, requestAccess: ask, isSent: () => sent });
 }
 
 /* ------------------------------------------------------------------ Announcement */
@@ -289,7 +289,7 @@ export function ForbiddenState(options = {}) {
  *   storageKey?: string, returnFocus?: HTMLElement, onDismiss?: () => void, className?: string }} options
  */
 export function Announcement(options) {
-  const props = { badge: msg("New"), storageKey: "vui-announcements", ...options };
+  const props = withDefaults({ badge: msg("New"), storageKey: "vui-announcements" }, options);
   warnUnless(props.id && props.title, "Announcement needs an `id` and a `title`");
   const disposer = new Disposer();
   const titleId = uid("announce");
@@ -317,7 +317,7 @@ export function Announcement(options) {
   disposer.add(() => dismiss?.destroy?.());
   render();
   return defineComponent(root, "announcement", disposer, {
-    update(patch) { Object.assign(props, patch); render(); },
+    update(patch) { assignOptions(props, patch); render(); },
     dismiss: close,
     isDismissed: () => seen().includes(props.id),
     /** Show it again (forget that this id was dismissed). */

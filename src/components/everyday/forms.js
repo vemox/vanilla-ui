@@ -1,4 +1,4 @@
-import { h, uid } from "../../core/element.js";
+import { h, uid, withDefaults, assignOptions } from "../../core/element.js";
 import { listen, warnUnless } from "../../core/events.js";
 import { resetForm, validateForm } from "../../core/form.js";
 import { msg } from "../../core/i18n.js";
@@ -30,7 +30,7 @@ const nameOf = (el) => el.dataset.name || el.control?.name || el.querySelector?.
  *   submitLabel?: string, resetLabel?: string, actions?: boolean, className?: string }} [options]
  */
 export function Form(options = {}) {
-  const props = { actions: true, ...options };
+  const props = withDefaults({ actions: true }, options);
   const disposer = new Disposer();
   const body = h("div", { class: "vui-form__body" });
   const status = h("p", { class: "vui-form__status", role: "status" });
@@ -91,7 +91,7 @@ export function Form(options = {}) {
   disposer.add(() => { submitButton?.destroy?.(); resetButton?.destroy?.(); });
   render();
   return defineComponent(form, "form", disposer, {
-    update(patch) { Object.assign(props, patch); render(); },
+    update(patch) { assignOptions(props, patch); render(); },
     getValues: values,
     submit,
     isDirty: () => snapshot() !== saved,
@@ -110,7 +110,7 @@ export function Form(options = {}) {
  *   description?: string, min?: number, minMessage?: string, disabled?: boolean, name?: string, onChange?: (value: string[], event?: Event) => void, className?: string }} options
  */
 export function SwitchGroup(options) {
-  const props = { items: [], ...options };
+  const props = withDefaults({ items: [] }, options);
   warnUnless(props.label, "SwitchGroup needs a `label` (the legend)");
   const disposer = new Disposer();
   const id = uid("switches");
@@ -127,7 +127,7 @@ export function SwitchGroup(options) {
     render: (value) => { for (const s of switches) s.setValue(value.includes(s.dataset.value)); },
     check: (value) => (props.min && value.length < props.min ? (props.minMessage ?? msg("Turn on at least {count}.", { count: props.min })) : null),
     api: {
-      update(patch) { Object.assign(props, patch); build(); },
+      update(patch) { assignOptions(props, patch); build(); },
       focus: (o) => switches.find((s) => !s.control?.disabled)?.focus?.(o),
     },
   });
@@ -161,7 +161,7 @@ export function SwitchGroup(options) {
  *   disabled?: boolean, required?: boolean, onChange?: (checked: boolean, event?: Event) => void, className?: string }} options
  */
 export function CheckboxCard(options) {
-  const props = { value: "on", ...options };
+  const props = withDefaults({ value: "on" }, options);
   const disposer = new Disposer();
   const id = uid("checkcard");
   const input = h("input", { id, type: "checkbox", class: "vui-checkbox vui-check-card__input" });
@@ -190,7 +190,7 @@ export function CheckboxCard(options) {
     props: { ...props, value: props.checked, defaultValue: props.defaultChecked, requiredMessage: props.requiredMessage ?? msg("Select this to continue.") },
     name: "checkbox-card", root, control: input, disposer, messages, fallback: false, coerce: (v) => Boolean(v),
     render: (checked) => { input.checked = checked; root.dataset.checked = String(checked); },
-    api: { update(patch) { Object.assign(props, patch); paintStatic(); } },
+    api: { update(patch) { assignOptions(props, patch); paintStatic(); } },
   });
   // required for a checkbox means "must be checked"
   if (props.required) input.required = true;
@@ -209,7 +209,7 @@ export function CheckboxCard(options) {
  *   required?: boolean, iconOnly?: boolean, size?: "sm"|"md", disabled?: boolean, onChange?: (value: any, event?: Event) => void, className?: string }} options
  */
 export function ToggleGroup(options) {
-  const props = { type: "single", items: [], size: "md", ...options };
+  const props = withDefaults({ type: "single", items: [], size: "md" }, options);
   warnUnless(props.label, "ToggleGroup needs a `label`");
   const disposer = new Disposer();
   const root = h("div", { class: ["vui-toggle-group", props.className].filter(Boolean).join(" "), role: "group" });
@@ -224,7 +224,7 @@ export function ToggleGroup(options) {
       for (const b of buttons) b.setAttribute("aria-pressed", String(multiple() ? value.includes(b.dataset.value) : value === b.dataset.value));
     },
     api: {
-      update(patch) { Object.assign(props, patch); build(); },
+      update(patch) { assignOptions(props, patch); build(); },
       focus: (o) => buttons[focusIndex]?.focus(o),
     },
   });
@@ -342,7 +342,7 @@ const regionName = (code, locale) => { try { return new Intl.DisplayNames(locale
  *   onChange?: (value: string, event?: Event) => void }} [options]
  */
 export function IBANInput(options = {}) {
-  const props = { label: msg("IBAN"), placeholder: "DE89 3704 0044 0532 0130 00", ...options };
+  const props = withDefaults({ label: msg("IBAN"), placeholder: "DE89 3704 0044 0532 0130 00" }, options);
   const group = (v) => v.replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 34).replace(/(.{4})(?=.)/g, "$1 ");
   const describe = (value) => {
     const { country } = checkIban(value);
@@ -359,7 +359,7 @@ export function IBANInput(options = {}) {
     },
     api: {
       getElectronic: () => parts.input.value.replace(/\s/g, ""),
-      update(patch) { Object.assign(props, patch); describe(parts.input.value); },
+      update(patch) { assignOptions(props, patch); describe(parts.input.value); },
     },
     onInput: (value) => describe(value),
   });
@@ -404,7 +404,7 @@ export function formatPostalCode(value, country) {
  * @param {import("../../types.js").FieldOptions & { country?: string, value?: string, defaultValue?: string, placeholder?: string, onChange?: (value: string, event?: Event) => void }} [options]
  */
 export function PostalCodeInput(options = {}) {
-  const props = { label: msg("Postal code"), country: "US", ...options };
+  const props = withDefaults({ label: msg("Postal code"), country: "US" }, options);
   const parts = formattedInput(props, {
     name: "postal-code-input", format: (v) => formatPostalCode(v, props.country),
     inputAttrs: { autocomplete: props.autocomplete ?? "postal-code", placeholder: props.placeholder ?? POSTAL[props.country]?.[1] ?? "", inputmode: /^(US|DE|FR|IT|ES|AT|CH|BE|DK|NO|FI|AU|NZ|IN|MX|JP|BR|PL|PT|SE|CZ)$/.test(props.country) ? "numeric" : "text" },
@@ -416,7 +416,7 @@ export function PostalCodeInput(options = {}) {
     },
     api: {
       update(patch) {
-        Object.assign(props, patch);
+        assignOptions(props, patch);
         parts.input.placeholder = props.placeholder ?? POSTAL[props.country]?.[1] ?? "";
         parts.form.element.setValue(parts.input.value);
       },
@@ -442,7 +442,7 @@ export function slugify(text, { maxLength = 80, separator = "-" } = {}) {
  *   followLabel?: string, onChange?: (value: string, event?: Event) => void }} [options]
  */
 export function SlugInput(options = {}) {
-  const props = { label: msg("URL"), maxLength: 80, ...options };
+  const props = withDefaults({ label: msg("URL"), maxLength: 80 }, options);
   let following = !props.value && !props.defaultValue;
   const relink = h("button", { type: "button", class: "vui-slug__follow", hidden: true }, AppIcon({ name: "link", size: 14 }), h("span", {}, ""));
   const clean = (v) => {
@@ -455,7 +455,7 @@ export function SlugInput(options = {}) {
     api: {
       isFollowing: () => following,
       follow() { following = true; sync(); paint(); },
-      update(patch) { Object.assign(props, patch); watch(); paint(); },
+      update(patch) { assignOptions(props, patch); watch(); paint(); },
     },
     onInput: () => { if (following) { following = false; paint(); } },
   });
@@ -496,7 +496,7 @@ export function SlugInput(options = {}) {
  *   pattern?: RegExp, delay?: number, value?: string, defaultValue?: string, onChange?: (value: string, event?: Event) => void }} [options]
  */
 export function UsernameInput(options = {}) {
-  const props = { label: msg("Username"), minLength: 3, maxLength: 30, pattern: /^[a-z0-9._-]+$/i, delay: 350, ...options };
+  const props = withDefaults({ label: msg("Username"), minLength: 3, maxLength: 30, pattern: /^[a-z0-9._-]+$/i, delay: 350 }, options);
   const status = h("p", { class: "vui-username__status", role: "status" });
   let state = "idle";
   let taken = "";
@@ -514,7 +514,7 @@ export function UsernameInput(options = {}) {
     check: (value) => local(value) ?? (state === "checking" ? msg("Still checking this name.") : state === "taken" ? taken : null),
     api: {
       getStatus: () => state,
-      update(patch) { Object.assign(props, patch); },
+      update(patch) { assignOptions(props, patch); },
       recheck: () => run(parts.input.value),
     },
     onInput: (value) => run(value),
@@ -550,7 +550,7 @@ export function UsernameInput(options = {}) {
  * @param {{ phrase: string, label?: string, actionLabel?: string, description?: string, ignoreCase?: boolean, onConfirm?: () => any, disabled?: boolean, className?: string }} options
  */
 export function ConfirmField(options) {
-  const props = { actionLabel: msg("Delete"), ...options };
+  const props = withDefaults({ actionLabel: msg("Delete") }, options);
   warnUnless(props.phrase, "ConfirmField needs a `phrase`");
   const disposer = new Disposer();
   const root = h("div", { class: ["vui-confirm-field", props.className].filter(Boolean).join(" ") });
@@ -582,7 +582,7 @@ export function ConfirmField(options) {
   disposer.add(() => { input?.destroy?.(); button?.destroy?.(); });
   render();
   return defineComponent(root, "confirm-field", disposer, {
-    update(patch) { Object.assign(props, patch); render(); },
+    update(patch) { assignOptions(props, patch); render(); },
     getValue: () => input.getValue(),
     isConfirmed: matches,
     confirm,
@@ -607,7 +607,7 @@ export const COUNTRY_CODES = Object.freeze([...REGIONS]);
  *   placeholder?: string, name?: string, onChange?: (code: string) => void, className?: string }} [options]
  */
 export function CountrySelect(options = {}) {
-  const props = { label: msg("Country"), priority: [], ...options };
+  const props = withDefaults({ label: msg("Country"), priority: [] }, options);
   const disposer = new Disposer();
   const root = h("div", { class: ["vui-country-select", props.className].filter(Boolean).join(" ") });
   let combo = null;
@@ -636,7 +636,7 @@ export function CountrySelect(options = {}) {
     validate: () => combo.validate(),
     focus: (o) => combo.focus?.(o),
     reset: () => combo.reset?.(),
-    update(patch) { Object.assign(props, patch); render(); },
+    update(patch) { assignOptions(props, patch); render(); },
     nameOf: (code) => regionName(code, props.locale),
   });
 }
@@ -657,7 +657,7 @@ const regionLabels = () => ({ US: msg("State"), CA: msg("Province"), AU: msg("St
  *   locale?: string, onChange?: (value: object) => void, className?: string }} [options]
  */
 export function AddressFields(options = {}) {
-  const props = { legend: msg("Address"), ...options };
+  const props = withDefaults({ legend: msg("Address") }, options);
   const disposer = new Disposer();
   const legend = h("legend", { class: "vui-address__legend" });
   const grid = h("div", { class: "vui-address__grid" });
@@ -692,7 +692,7 @@ export function AddressFields(options = {}) {
     setValue(next) { value = { ...value, ...next }; build(); },
     validate() { return Object.values(parts).map((p) => p.validate?.() ?? true).every(Boolean); },
     focus: (o) => parts.line1?.focus?.(o),
-    update(patch) { Object.assign(props, patch); if (patch.value) value = { ...value, ...patch.value }; build(); },
+    update(patch) { assignOptions(props, patch); if (patch.value) value = { ...value, ...patch.value }; build(); },
     /** The order of the parts as laid out now (country, line1, line2, then city/postal/region in the country's order). */
     order: () => [...grid.children].map((el) => el.dataset.part),
   });

@@ -1,4 +1,4 @@
-import { h, uid } from "../../core/element.js";
+import { h, uid, withDefaults } from "../../core/element.js";
 import { listen, warnUnless } from "../../core/events.js";
 import { createValueState } from "../../core/form.js";
 import { msg } from "../../core/i18n.js";
@@ -24,7 +24,7 @@ const answered = (value) => !(value == null || value === "" || (Array.isArray(va
  *   doneText?: string, className?: string, onChange?: (value: Record<string, any>) => void, onComplete?: (value: Record<string, any>) => void }} options
  */
 export function Questionnaire(options) {
-  const props = { label: msg("Questions"), finishLabel: msg("Finish"), doneText: msg("Thanks. These are your answers."), ...options };
+  const props = withDefaults({ label: msg("Questions"), finishLabel: msg("Finish"), doneText: msg("Thanks. These are your answers.") }, options);
   const questions = props.questions ?? [];
   warnUnless(questions.length > 0, "Questionnaire needs `questions`");
   const disposer = new Disposer();

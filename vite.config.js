@@ -1,7 +1,9 @@
 import { readFileSync, readdirSync } from "node:fs";
+import { resolve } from "node:path";
 import { defineConfig } from "vite";
 import tailwindcss from "@tailwindcss/vite";
 import { extractApi } from "./site/extract.js";
+import { parseChangelog } from "./site/changelog/parse.js";
 
 /** The documentation site reads option names and types from the source through this module. */
 const apiModule = () => ({
@@ -37,6 +39,17 @@ const themeSourceModule = () => ({
   },
 });
 
+/** CHANGELOG.md as data for the changelog page. */
+const changelogModule = () => ({
+  name: "vui-changelog",
+  resolveId: (id) => (id === "virtual:vui-changelog" ? "\0vui-changelog" : null),
+  load(id) {
+    if (id !== "\0vui-changelog") return null;
+    this.addWatchFile?.(resolve("CHANGELOG.md"));
+    return `export default ${JSON.stringify(parseChangelog(readFileSync("CHANGELOG.md", "utf8")))};`;
+  },
+});
+
 /** The root entry plus every generated component entry (scripts/entries.mjs). */
 const libraryEntries = () => ({
   index: "src/index.js",
@@ -57,7 +70,7 @@ const serveRoot = (command, mode) => (command !== "serve" || mode === "test" ? u
 // `vite build`                       -> distributable library in dist/ (JS + one CSS file)
 // `vite build --mode site`           -> site bundle in docs/assets (one classic script, so docs/index.html opens from disk and any subpath)
 export default defineConfig(({ command, mode }) => ({
-  plugins: [tailwindcss(), apiModule(), pkgModule(), themeSourceModule()],
+  plugins: [tailwindcss(), apiModule(), pkgModule(), themeSourceModule(), changelogModule()],
   base: "./",
   root: serveRoot(command, mode),
   server: { fs: { allow: [import.meta.dirname] } },
@@ -71,5 +84,5 @@ export default defineConfig(({ command, mode }) => ({
           lib: { entry: libraryEntries(), formats: ["es"], cssFileName: "vanilla-ui" },
           rollupOptions: { output: { preserveModules: true, preserveModulesRoot: "src", entryFileNames: "[name].js" } },
         },
-  test: { environment: "jsdom", include: ["tests/**/*.test.js"], setupFiles: ["tests/setup.js"] },
+  test: { environment: "jsdom", pool: "vmThreads", include: ["tests/**/*.test.js"], setupFiles: ["tests/setup.js"] },
 }));

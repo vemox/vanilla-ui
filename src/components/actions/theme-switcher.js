@@ -1,4 +1,4 @@
-import { h, uid } from "../../core/element.js";
+import { h, uid, withDefaults } from "../../core/element.js";
 import { listen } from "../../core/events.js";
 import { msg } from "../../core/i18n.js";
 import { AppIcon } from "../../core/icons.js";
@@ -19,7 +19,7 @@ const ICONS = { light: "sun", dark: "moon", system: "monitor" };
  *   `themes` limits the list to these names; `storageKey` remembers the chosen animation.
  */
 export function ThemeSwitcher(options = {}) {
-  const props = { label: msg("Theme"), showTransitions: true, iconOnly: false, maxButtons: 5, ...options };
+  const props = withDefaults({ label: msg("Theme"), showTransitions: true, iconOnly: false, maxButtons: 5 }, options);
   const disposer = new Disposer();
   let transition = props.transition;
   let direction = props.direction ?? "right";

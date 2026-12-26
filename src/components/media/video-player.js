@@ -1,5 +1,6 @@
 /** A video interface over the native element: overlay controls, chapters, captions, quality, PiP and optional editing. */
-import { h } from "../../core/element.js";
+import { handOnFocus } from "../../core/focus.js";
+import { h, withDefaults } from "../../core/element.js";
 import { listen, warnUnless } from "../../core/events.js";
 import { msg } from "../../core/i18n.js";
 import { AppIcon } from "../../core/icons.js";
@@ -25,7 +26,7 @@ import { createSubtitleEditor } from "./subtitle-editor.js";
  *   onQualityChange?: (quality: any) => void, className?: string }} options
  */
 export function VideoPlayer(options) {
-  const props = { autoHide: true, idleDelay: 2600, ...options };
+  const props = withDefaults({ autoHide: true, idleDelay: 2600 }, options);
   warnUnless(props.label, "VideoPlayer needs a `label`");
   const show = { volume: true, rate: true, captions: true, chapters: true, quality: true, pip: true, fullscreen: true, ...props.controls };
   const disposer = new Disposer();
@@ -77,6 +78,7 @@ export function VideoPlayer(options) {
   };
   const toggle = () => {
     flash(media.paused ? "play" : "pause");
+    handOnFocus(big, core.playButton);
     return core.toggle();
   };
   const big = iconButton(disposer, "start", msg("Play video"), "play", toggle, "vui-video__big");

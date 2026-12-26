@@ -1,5 +1,5 @@
 /** A list of things to play, with the order logic (repeat, shuffle) and reordering by pointer or keyboard. */
-import { h } from "../../core/element.js";
+import { h, withDefaults } from "../../core/element.js";
 import { listen, warnUnless } from "../../core/events.js";
 import { moveItem, startDrag } from "../../core/drag.js";
 import { msg } from "../../core/i18n.js";
@@ -16,7 +16,7 @@ export const REPEAT_MODES = Object.freeze(["off", "all", "one"]);
  *   onSelect?: (item: any, index: number) => void, onReorder?: (items: any[]) => void, onRemove?: (item: any) => void, className?: string }} options
  */
 export function MediaQueue(options) {
-  const props = { items: [], repeat: "off", shuffle: false, reorderable: true, removable: true, random: Math.random, ...options };
+  const props = withDefaults({ items: [], repeat: "off", shuffle: false, reorderable: true, removable: true, random: Math.random }, options);
   warnUnless(props.label, "MediaQueue needs a `label`");
   const disposer = new Disposer();
   let items = [...props.items];

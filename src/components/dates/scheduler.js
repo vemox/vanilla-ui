@@ -1,5 +1,5 @@
 import { msg } from "../../core/i18n.js";
-import { h } from "../../core/element.js";
+import { h, withDefaults } from "../../core/element.js";
 import { listen, warnUnless } from "../../core/events.js";
 import { startDrag } from "../../core/drag.js";
 import { AppIcon } from "../../core/icons.js";
@@ -28,7 +28,7 @@ const PER_CELL = 3;
  *   onViewChange?: (view: string) => void, className?: string }} options
  */
 export function Scheduler(options) {
-  const props = { events: [], views: VIEWS, hours: { start: 8, end: 18 }, slotMinutes: 30, editable: false, locale: typeof navigator === "undefined" ? "en-US" : navigator.language, ...options };
+  const props = withDefaults({ events: [], views: VIEWS, hours: { start: 8, end: 18 }, slotMinutes: 30, editable: false, locale: typeof navigator === "undefined" ? "en-US" : navigator.language }, options);
   warnUnless(props.label, "Scheduler needs a `label`");
   const disposer = new Disposer();
   const firstDay = props.firstDay ?? getFirstDayOfWeek(props.locale);

@@ -8,6 +8,7 @@ import { Disposer, defineComponent } from "../../core/lifecycle.js";
  * @param {{ label: string, items: Node[], orientation?: "horizontal"|"vertical", className?: string }} options
  */
 export function Toolbar({ label, items = [], orientation = "horizontal", className } = {}) {
+  items ??= [];
   warnUnless(label, "Toolbar without `label` has no accessible name");
   const disposer = new Disposer();
   const root = h("div", { role: "toolbar", "aria-label": label, "aria-orientation": orientation, class: ["vui-toolbar", className] });

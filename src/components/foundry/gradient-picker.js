@@ -1,4 +1,4 @@
-import { h, uid } from "../../core/element.js";
+import { h, uid, withDefaults } from "../../core/element.js";
 import { listen } from "../../core/events.js";
 import { msg } from "../../core/i18n.js";
 import { Disposer } from "../../core/lifecycle.js";
@@ -58,7 +58,7 @@ export function colorAt(stops, offset) {
  *   onChange?: (stops: GradientStop[], css: string) => void }} [options] `name` submits the CSS string in a hidden input.
  */
 export function GradientPicker(options = {}) {
-  const props = { label: msg("Gradient"), angle: 90, maxStops: 8, ...options };
+  const props = withDefaults({ label: msg("Gradient"), angle: 90, maxStops: 8 }, options);
   named(props, "GradientPicker");
   const disposer = new Disposer();
   const id = props.id ?? uid("gradient");

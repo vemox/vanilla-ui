@@ -1,4 +1,4 @@
-import { append, cx, h, uid } from "../../core/element.js";
+import { append, cx, h, uid, withDefaults, assignOptions } from "../../core/element.js";
 import { assertProp, listen, warnUnless } from "../../core/events.js";
 import { slidingIndicator } from "../../core/indicator.js";
 import { createValueState } from "../../core/form.js";
@@ -21,7 +21,7 @@ const resolveContent = (content) => (typeof content === "function" ? content() :
  * @returns with getValue(), setValue(id), getPanel(id), update(patch), destroy()
  */
 export function Tabs(options = {}) {
-  const props = { tabs: [], orientation: "horizontal", activation: "automatic", ...options };
+  const props = withDefaults({ tabs: [], orientation: "horizontal", activation: "automatic" }, options);
   warnUnless(props.label, "Tabs without `label`: give the tab list an accessible name");
   const disposer = new Disposer();
   const base = props.id ?? uid("tabs");
@@ -99,7 +99,7 @@ export function Tabs(options = {}) {
     getPanel: (id) => panels.querySelector(`[data-panel="${id}"]`),
     update(patch = {}) {
       const { value, ...rest } = patch;
-      Object.assign(props, rest);
+      assignOptions(props, rest);
       if (value !== undefined) state.set(value);
       build();
     },

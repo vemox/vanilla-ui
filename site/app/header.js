@@ -7,10 +7,10 @@ import { href } from "./router.js";
 export const GROUP_ICONS = { Actions: "play", Inputs: "edit", Selection: "check", "Dates and time": "calendar", Files: "folder", "Data display": "table", Developer: "terminal", Editors: "file-text", Media: "image",
   Navigation: "chevrons-right", Overlays: "layers", Feedback: "bell", Layout: "layout-dashboard", Content: "quote", Motion: "activity" };
 export const GUIDE_ICONS = { install: "download", imports: "next", architecture: "grid", configuration: "settings", theming: "palette", tokens: "key", transitions: "repeat", animation: "activity", forms: "edit", accessibility: "users" };
-export const PAGE_ICONS = { icons: "star", utilities: "code", studio: "palette" };
+export const PAGE_ICONS = { icons: "star", utilities: "code", studio: "palette", changelog: "clock" };
 
 /** Which menu entry a page belongs to. */
-const sectionOf = (key) => (key.startsWith("component:") ? "components" : key.startsWith("guide:") || key === "page:utilities" ? "guides" : key === "page:icons" ? "icons" : key === "page:studio" ? "studio" : "");
+const sectionOf = (key) => (key.startsWith("component:") ? "components" : key.startsWith("guide:") || ["page:utilities", "page:changelog"].includes(key) ? "guides" : key === "page:icons" ? "icons" : key === "page:studio" ? "studio" : "");
 
 /** @returns {{ list: HTMLElement, panel: HTMLElement, setCurrent(key: string): void, destroy(): void }} put `list` in the bar and `panel` last in it */
 export function createMenu(lib, catalog, { className } = {}) {
@@ -22,7 +22,7 @@ export function createMenu(lib, catalog, { className } = {}) {
       h("div", { class: "hd-sheet__grid hd-sheet__grid--3" }, catalog.groups.map((g) => row({ url: g.items[0].href, icon: GROUP_ICONS[g.category] ?? "circle", title: g.category, count: g.items.length, text: g.items.slice(0, 3).map((c) => c.title).join(", ") }))),
       h("p", { class: "hd-sheet__foot" }, h("span", {}, `${catalog.components.length} components in ${catalog.groups.length} groups`), h("a", { href: href("studio") }, "Style them in the theme studio", AppIcon({ name: "arrow-right", size: 14 })))),
     guides: h("div", { class: "hd-sheet" },
-      h("div", { class: "hd-sheet__grid hd-sheet__grid--3" }, catalog.guides.map((g) => row({ url: g.href, icon: GUIDE_ICONS[g.id] ?? "file-text", title: g.title, text: g.description })), row({ url: href("utilities"), icon: PAGE_ICONS.utilities, title: "Utilities", text: `${catalog.utilities.length} helper functions.` }))),
+      h("div", { class: "hd-sheet__grid hd-sheet__grid--3" }, catalog.guides.map((g) => row({ url: g.href, icon: GUIDE_ICONS[g.id] ?? "file-text", title: g.title, text: g.description })), row({ url: href("utilities"), icon: PAGE_ICONS.utilities, title: "Utilities", text: `${catalog.utilities.length} helper functions.` }), row({ url: href("changelog"), icon: PAGE_ICONS.changelog, title: "Changelog", text: "What changed in every version." }))),
   };
   const panel = h("div", { class: "hd-panel", hidden: true }, Object.values(sheets));
   const glow = h("span", { class: "hd-glow", "aria-hidden": "true" });

@@ -7,7 +7,9 @@ import { Disposer, defineComponent } from "../../core/lifecycle.js";
  * Plain semantic table for read-only data. For sorting, search and selection use DataTable.
  * @param {{ caption: string, columns: {key: string, header: string, align?: "start"|"center"|"end", cell?: (value: any, row: object) => any}[], rows: object[], rowHeader?: string, hideCaption?: boolean, striped?: boolean, emptyMessage?: string }} options
  */
-export function Table({ caption, columns = [], rows = [], rowHeader = columns[0]?.key, hideCaption = false, striped = false, emptyMessage = msg("No data.") } = {}) {
+export function Table({ caption, columns = [], rows = [], rowHeader = columns?.[0]?.key, hideCaption = false, striped = false, emptyMessage = msg("No data.") } = {}) {
+  columns ??= [];
+  rows ??= [];
   assertProp(caption, "Table needs a `caption`");
   assertProp(columns.length, "Table needs `columns`");
   const body = h("tbody");

@@ -1,4 +1,4 @@
-import { h, uid } from "../../core/element.js";
+import { h, uid, withDefaults, assignOptions } from "../../core/element.js";
 import { listen } from "../../core/events.js";
 import { msg } from "../../core/i18n.js";
 import { AppIcon } from "../../core/icons.js";
@@ -24,7 +24,7 @@ const nodes = (value) => (value == null || value === false ? [] : (Array.isArray
  *   `expanded` (ids) overrides which steps start open. Ids default to their position ("0", "0.1").
  */
 export function Trace(options) {
-  const props = { steps: [], label: msg("Agent steps"), ...options };
+  const props = withDefaults({ steps: [], label: msg("Agent steps") }, options);
   const disposer = new Disposer();
   const id = uid("trace");
   const root = h("div", { class: ["vui-trace", props.className].filter(Boolean).join(" ") });
@@ -86,7 +86,7 @@ export function Trace(options) {
   };
   return defineComponent(root, "trace", disposer, {
     /** Replace the steps (open/closed state is kept by id). */
-    update(patch) { Object.assign(props, patch); render(); },
+    update(patch) { assignOptions(props, patch); render(); },
     /** Change one step by id, e.g. setStep("build", { status: "done", duration: "4.2 s" }). */
     setStep(key, patch) {
       const step = findStep(props.steps, String(key));

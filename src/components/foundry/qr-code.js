@@ -1,4 +1,4 @@
-import { h, svg } from "../../core/element.js";
+import { h, svg, withDefaults, assignOptions } from "../../core/element.js";
 import { warnUnless } from "../../core/events.js";
 import { msg } from "../../core/i18n.js";
 import { Disposer, defineComponent } from "../../core/lifecycle.js";
@@ -246,7 +246,7 @@ function penalty(m, size) {
  * @param {{ value: string, label: string, size?: string, className?: string }} options `size` is the CSS width (default "10rem").
  */
 export function QRCode(options) {
-  const props = { size: "10rem", ...options };
+  const props = withDefaults({ size: "10rem" }, options);
   warnUnless(props.label, "QRCode needs a `label` (its accessible name)");
   const disposer = new Disposer();
   const root = h("div", { class: ["vui-qr", props.className].filter(Boolean).join(" "), role: "img" });
@@ -279,6 +279,6 @@ export function QRCode(options) {
     /** Version (1-6), size in modules and the mask used, or null when the value is too long. */
     getInfo: () => (code ? { version: code.version, size: code.size, mask: code.mask } : null),
     /** Change value, label or size. */
-    update(patch) { Object.assign(props, patch); render(); },
+    update(patch) { assignOptions(props, patch); render(); },
   });
 }

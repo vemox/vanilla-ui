@@ -1,4 +1,4 @@
-import { h, uid } from "../../core/element.js";
+import { h, uid, withDefaults } from "../../core/element.js";
 import { listen, warnUnless } from "../../core/events.js";
 import { createValueState } from "../../core/form.js";
 import { msg } from "../../core/i18n.js";
@@ -27,7 +27,7 @@ export function normalizeSizes(sizes, count) {
  *   Each panel's `min`/`max` are percents (default 10 / 90). `label` names the panels for the separators ("Resize Files and Editor").
  */
 export function ResizablePanels(options) {
-  const props = { orientation: "horizontal", step: 2, height: "18rem", ...options };
+  const props = withDefaults({ orientation: "horizontal", step: 2, height: "18rem" }, options);
   const panels = props.panels ?? [];
   warnUnless(panels.length >= 2, "ResizablePanels needs at least two `panels` (use SplitPane for two)");
   const disposer = new Disposer();

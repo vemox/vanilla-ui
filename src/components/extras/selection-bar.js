@@ -10,6 +10,7 @@ import { Button } from "../actions/button.js";
  * @param {{ actions: {label: string, onSelect: () => void, variant?: string}[], onClear?: () => void, label?: string, fixed?: boolean }} options
  */
 export function SelectionBar({ actions = [], onClear, label = msg("Selection actions"), fixed = true } = {}) {
+  actions ??= [];
   assertProp(actions.length, "SelectionBar needs `actions`");
   const disposer = new Disposer();
   const count = h("span", { class: "vui-selectionbar__count", role: "status" });

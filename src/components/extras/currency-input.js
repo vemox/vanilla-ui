@@ -1,4 +1,4 @@
-import { h } from "../../core/element.js";
+import { h, withDefaults } from "../../core/element.js";
 import { listen } from "../../core/events.js";
 import { Disposer } from "../../core/lifecycle.js";
 import { formControl } from "../inputs/form-control.js";
@@ -21,7 +21,7 @@ export function parseAmount(text, locale) {
  * @param {{ label?: string, name?: string, currency?: string, locale?: string, value?: number|null, defaultValue?: number|null, required?: boolean, onChange?: Function }} options
  */
 export function CurrencyInput(options = {}) {
-  const props = { currency: "EUR", locale: undefined, ...options };
+  const props = withDefaults({ currency: "EUR", locale: undefined }, options);
   named(props, "CurrencyInput");
   const disposer = new Disposer();
   const { id, field } = fieldFor(props, "currency");

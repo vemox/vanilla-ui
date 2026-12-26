@@ -72,7 +72,7 @@ function pillNav(lib, catalog, openSearch) {
     onSelect: (item) => { location.hash = item.id; } });
   const nav = h("nav", { class: "lf-nav", "aria-label": "Site" },
     h("a", { class: "lf-mark", href: "#/", "aria-label": "vanilla-ui, home" }, h("span", { class: "site-brand__mark", "aria-hidden": "true" }), h("span", { class: "lf-mark__name" }, "vanilla-ui")),
-    h("a", { class: "hd-version", href: `${pkg.repository}/releases`, rel: "noreferrer", "aria-label": `v${pkg.version}, release notes` }, `v${pkg.version}`),
+    h("a", { class: "hd-version", href: `#/changelog/${pkg.version}`, "aria-label": `v${pkg.version}, release notes` }, `v${pkg.version}`),
     siteMenu.list,
     h("div", { class: "lf-nav__tools" },
       IconButton({ icon: "search", label: "Search the documentation", variant: "ghost", className: "lf-nav__search", onClick: openSearch }),

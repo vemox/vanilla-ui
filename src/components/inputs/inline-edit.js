@@ -1,4 +1,4 @@
-import { h, uid } from "../../core/element.js";
+import { h, uid, withDefaults } from "../../core/element.js";
 import { assertProp, listen } from "../../core/events.js";
 import { msg } from "../../core/i18n.js";
 import { AppIcon } from "../../core/icons.js";
@@ -12,7 +12,7 @@ import { createMessages } from "./field.js";
  * @param {{ label: string, value?: string, placeholder?: string, required?: boolean, id?: string, className?: string, onSave?: (value: string) => unknown }} options
  */
 export function InlineEdit(options = {}) {
-  const props = { value: "", placeholder: msg("Empty"), ...options };
+  const props = withDefaults({ value: "", placeholder: msg("Empty") }, options);
   assertProp(props.label, "InlineEdit needs a `label`");
   const disposer = new Disposer();
   const id = props.id ?? uid("inline");

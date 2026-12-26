@@ -14,8 +14,8 @@ const KIND_ORDER = { component: 0, guide: 1, page: 2, utility: 3 };
  *   description: string, words: string[], haystack: string, keywords: string }} SearchEntry
  */
 
-/** @param {ReturnType<import("./catalog.js").buildCatalog>} catalog @returns {SearchEntry[]} */
-export function buildIndex(catalog) {
+/** @param {ReturnType<import("./catalog.js").buildCatalog>} catalog @param {import("../changelog/parse.js").Release[]} [releases] @returns {SearchEntry[]} */
+export function buildIndex(catalog, releases = []) {
   const entry = (kind, label, name, href, group, description, extra = "") => ({
     key: `${kind}:${name}`, kind, label, name, href, group, description,
     words: fold(`${label} ${name}`).split(/[^a-z0-9]+/).filter(Boolean),
@@ -26,6 +26,7 @@ export function buildIndex(catalog) {
     ...catalog.components.map((c) => entry("component", c.title, c.name, c.href, c.category, c.description, `${c.id} ${c.options.join(" ")}`)),
     ...catalog.guides.map((g) => entry("guide", g.title, g.id, g.href, "Guides", g.description)),
     ...catalog.pages.map((p) => entry("page", p.title, p.id, p.href, "Reference", p.description)),
+    ...releases.map((r) => entry("page", r.version === "Unreleased" ? "Unreleased changes" : `Version ${r.version}`, `changelog-${r.version}`, `#/changelog/${r.version}`, "Changelog", r.groups.map((g) => g.title).join(", "))),
     ...catalog.utilities.map((name) => entry("utility", name, name, `#/utilities/${name}`, "Utilities", "")),
   ];
 }

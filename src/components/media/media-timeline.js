@@ -1,5 +1,5 @@
 /** Tracks of markers and regions on a shared time axis, with a playhead, range selection and zoom. */
-import { h, uid } from "../../core/element.js";
+import { h, uid, withDefaults } from "../../core/element.js";
 import { listen, warnUnless } from "../../core/events.js";
 import { startDrag } from "../../core/drag.js";
 import { msg } from "../../core/i18n.js";
@@ -26,7 +26,7 @@ const tickLabel = (at, step) => (step < 1 ? `${clock(at)}.${Math.round(at * 10) 
  *   onItemChange?: (trackId: string, item: TimelineItem) => void, className?: string }} options
  */
 export function MediaTimeline(options) {
-  const props = { duration: 0, tracks: [], playhead: 0, selection: null, zoom: 1, maxZoom: 20, editable: false, ...options };
+  const props = withDefaults({ duration: 0, tracks: [], playhead: 0, selection: null, zoom: 1, maxZoom: 20, editable: false }, options);
   warnUnless(props.label, "MediaTimeline needs a `label`");
   const disposer = new Disposer();
   const id = uid("mtl");

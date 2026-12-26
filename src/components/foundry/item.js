@@ -1,4 +1,4 @@
-import { h } from "../../core/element.js";
+import { h, withDefaults, assignOptions } from "../../core/element.js";
 import { listen, warnUnless } from "../../core/events.js";
 import { Disposer, defineComponent } from "../../core/lifecycle.js";
 import { safeUrl } from "../editor/url.js";
@@ -15,7 +15,7 @@ const asNode = (value) => (value == null || value === false ? null : value insta
  *   `href` must be http(s), mailto or relative; anything else renders a plain row.
  */
 export function Item(options) {
-  const props = { size: "md", ...options };
+  const props = withDefaults({ size: "md" }, options);
   warnUnless(props.title != null, "Item needs a `title`");
   const disposer = new Disposer();
   const href = props.href ? safeUrl(props.href) : null;
@@ -53,6 +53,6 @@ export function Item(options) {
   }
   return defineComponent(root, "item", disposer, {
     /** Change title, description, overline, media, trailing, selected, disabled, size or tabIndex (not href/onClick: they choose the element). */
-    update(patch) { Object.assign(props, patch); render(); },
+    update(patch) { assignOptions(props, patch); render(); },
   });
 }

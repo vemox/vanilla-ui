@@ -1,5 +1,5 @@
-import { cx, h, uid } from "../../core/element.js";
-import { listen, warnUnless } from "../../core/events.js";
+import { cx, h, uid, withDefaults } from "../../core/element.js";
+import { listen, assertProp } from "../../core/events.js";
 import { Disposer, defineComponent } from "../../core/lifecycle.js";
 import { pushLayer } from "../../core/overlay.js";
 import { createFloating } from "../../core/position.js";
@@ -22,9 +22,9 @@ let current = null;
  * @returns wrapper around the trigger with tip, show(), hide(), isOpen(), setContent(), destroy()
  */
 export function Tooltip(options = {}) {
-  const props = { placement: "top", delay: 400, hideDelay: 120, ...options };
+  const props = withDefaults({ placement: "top", delay: 400, hideDelay: 120 }, options);
   const trigger = props.trigger;
-  warnUnless(trigger instanceof HTMLElement, "Tooltip needs a `trigger` element");
+  assertProp(trigger instanceof HTMLElement, "Tooltip needs a `trigger` element");
   const disposer = new Disposer();
   const id = props.id ?? uid("tooltip");
   const tip = h("div", { id, role: "tooltip", class: cx("vui-tooltip", props.className) });

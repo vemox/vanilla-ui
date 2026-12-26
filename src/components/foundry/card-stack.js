@@ -1,4 +1,4 @@
-import { h, uid } from "../../core/element.js";
+import { h, uid, withDefaults } from "../../core/element.js";
 import { listen, warnUnless } from "../../core/events.js";
 import { msg } from "../../core/i18n.js";
 import { AppIcon } from "../../core/icons.js";
@@ -13,7 +13,7 @@ import { prefersReducedMotion } from "../../core/motion.js";
  *   `cards` are nodes (or text); `index` starts there; `loop` wraps from the last card to the first.
  */
 export function CardStack(options) {
-  const props = { index: 0, loop: false, ...options };
+  const props = withDefaults({ index: 0, loop: false }, options);
   const cards = props.cards ?? [];
   warnUnless(cards.length > 0, "CardStack needs `cards`");
   warnUnless(props.label, "CardStack needs a `label`");

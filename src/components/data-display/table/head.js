@@ -76,6 +76,7 @@ export function createHead(t) {
     groupRow.hidden = false;
   }
 
+  const indicators = new WeakMap();
   function update() {
     const sort = t.slots.sort.get();
     const list = sortList(sort);
@@ -86,9 +87,15 @@ export function createHead(t) {
       th.setAttribute("aria-sort", ariaSort(sort, column.key));
       const index = list.findIndex((rule) => rule.key === column.key);
       const rule = list[index];
-      th.querySelector("[data-part=indicator]").replaceChildren(
-        AppIcon({ name: rule ? (rule.direction === "asc" ? "sort-asc" : "sort-desc") : "sort" }),
-        list.length > 1 && rule ? h("span", { class: "vui-datatable__priority" }, String(index + 1)) : "");
+      const priority = list.length > 1 && rule ? String(index + 1) : "";
+      const shown = `${rule?.direction ?? ""} ${priority}`;
+      const indicator = th.querySelector("[data-part=indicator]");
+      if (indicators.get(indicator) !== shown) {
+        indicators.set(indicator, shown);
+        indicator.replaceChildren(
+          AppIcon({ name: rule ? (rule.direction === "asc" ? "sort-asc" : "sort-desc") : "sort" }),
+          priority ? h("span", { class: "vui-datatable__priority" }, priority) : "");
+      }
       const button = th.querySelector("[data-sort]");
       button.toggleAttribute("data-sorted", Boolean(rule));
     }
@@ -100,24 +107,27 @@ export function createHead(t) {
     const widths = view.widths();
     const sized = Object.keys(widths).length > 0;
     t.table.toggleAttribute("data-sized", sized);
+    const heads = [...headRow.children];
+    const handles = heads.map((th) => th.querySelector("[data-resize]"));
+    const measured = sized || handles.some(Boolean) ? heads.map((th) => th.offsetWidth) : [];
     let total = 0;
-    for (const th of headRow.children) {
+    heads.forEach((th, i) => {
       const key = th.dataset.col;
-      const width = key ? widths[key] ?? (sized ? th.offsetWidth || 150 : null) : null;
+      const width = key ? widths[key] ?? (sized ? measured[i] || 150 : null) : null;
       const column = key && t.column(key);
       th.style.width = width ? `${width}px` : column?.width ?? "";
       if (column?.minWidth) th.style.minWidth = `${column.minWidth}px`;
-      total += width || th.offsetWidth;
-      const handle = th.querySelector("[data-resize]");
-      if (handle) handle.setAttribute("aria-valuenow", String(Math.round(width || th.offsetWidth || 0)));
-    }
+      total += width || measured[i] || 0;
+      handles[i]?.setAttribute("aria-valuenow", String(Math.round(width || measured[i] || 0)));
+    });
     t.table.style.width = sized && total ? `${total}px` : "";
     pin();
   }
 
   function pin() {
     // the header row sticks under the group row (measured here: pin also runs when the table is first laid out and on resize)
-    t.table.style.setProperty("--vui-dt-group-height", groupRow.hidden ? "0px" : `${groupRow.offsetHeight}px`);
+    const groupHeight = groupRow.hidden ? "0px" : `${groupRow.offsetHeight}px`;
+    if (t.table.style.getPropertyValue("--vui-dt-group-height") !== groupHeight) t.table.style.setProperty("--vui-dt-group-height", groupHeight);
     const heads = [...headRow.children];
     const offsets = new Map();
     const anyStart = heads.some((th) => th.dataset.col && view.pinned(th.dataset.col) === "start");

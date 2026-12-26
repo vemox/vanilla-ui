@@ -10,6 +10,7 @@ import { OverflowMenu } from "../overlays/menu.js";
  * @param {{ label: string, columns: {id: string, title: string, cards: {id: string, title: string, description?: string}[]}[], onMove?: (move: {cardId: string, from: string, to: string, index: number}) => void }} options
  */
 export function Kanban({ label, columns = [], onMove } = {}) {
+  columns ??= [];
   assertProp(label, "Kanban needs a `label`");
   assertProp(columns.length, "Kanban needs `columns`");
   const disposer = new Disposer();

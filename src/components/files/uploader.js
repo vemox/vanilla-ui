@@ -1,5 +1,5 @@
 import { msg } from "../../core/i18n.js";
-import { cx, h } from "../../core/element.js";
+import { cx, h, withDefaults } from "../../core/element.js";
 import { Disposer, defineComponent } from "../../core/lifecycle.js";
 import { Button } from "../actions/button.js";
 import { ProgressBar } from "../feedback/progress.js";
@@ -20,7 +20,7 @@ import { createUploadQueue } from "./upload-model.js";
  * @returns with queue, dropZone, list, getItems(), start(), clear(), setAdapter(adapter), destroy()
  */
 export function Uploader(options = {}) {
-  const props = { label: msg("Files"), multiple: true, autoUpload: false, concurrency: 2, previews: true, ...options };
+  const props = withDefaults({ label: msg("Files"), multiple: true, autoUpload: false, concurrency: 2, previews: true }, options);
   const disposer = new Disposer();
   const queue = createUploadQueue({ adapter: props.adapter, accept: props.accept, maxSize: props.maxSize, minSize: props.minSize, maxFiles: props.maxFiles, multiple: props.multiple,
     messages: props.messages, autoStart: props.autoUpload, concurrency: props.concurrency });

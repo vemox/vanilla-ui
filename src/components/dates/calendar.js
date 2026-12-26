@@ -1,6 +1,6 @@
 import { msg } from "../../core/i18n.js";
 import { AppIcon } from "../../core/icons.js";
-import { cx, h, uid } from "../../core/element.js";
+import { cx, h, uid, withDefaults, assignOptions } from "../../core/element.js";
 import { assertProp, listen } from "../../core/events.js";
 import { createValueState } from "../../core/form.js";
 import { Disposer, defineComponent } from "../../core/lifecycle.js";
@@ -37,7 +37,7 @@ const KEY_MOVES = {
  * @param {{ mode?: "single"|"range", value?: any, defaultValue?: any, onChange?: (value: any, event?: Event) => void, locale?: string, firstDay?: number, min?: string, max?: string, disabledDates?: string[]|Set<string>, isDateDisabled?: (date: string) => boolean, showOutsideDays?: boolean, fixedWeeks?: boolean, captionLayout?: "label"|"dropdown", showToday?: boolean, label?: string, today?: string, defaultMonth?: string, minLength?: number, maxLength?: number, bordered?: boolean, className?: string }} [options]
  */
 export function Calendar(options = {}) {
-  const props = { mode: "single", showOutsideDays: true, fixedWeeks: false, captionLayout: "label", showToday: false, label: msg("Calendar"), locale: typeof navigator === "undefined" ? "en-US" : navigator.language, ...options };
+  const props = withDefaults({ mode: "single", showOutsideDays: true, fixedWeeks: false, captionLayout: "label", showToday: false, label: msg("Calendar"), locale: typeof navigator === "undefined" ? "en-US" : navigator.language }, options);
   assertProp(props.mode === "single" || props.mode === "range", `mode must be "single" or "range"`);
   const disposer = new Disposer();
   const id = uid("calendar");
@@ -261,7 +261,7 @@ export function Calendar(options = {}) {
       buttonFor(focused)?.focus();
     },
     update(patch = {}) {
-      Object.assign(props, patch);
+      assignOptions(props, patch);
       assertProp(props.mode === "single" || props.mode === "range", `mode must be "single" or "range"`);
       root.setAttribute("aria-label", props.label);
       focused = model.moveDate(model.clampDate(focused, props.min, props.max), {}, constraints());

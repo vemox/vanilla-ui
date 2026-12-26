@@ -1,7 +1,8 @@
+import { handOnFocus } from "../../core/focus.js";
 import { msg } from "../../core/i18n.js";
 import { AppIcon } from "../../core/icons.js";
 import { animateChildren } from "../../animation/animate-children.js";
-import { cx, h } from "../../core/element.js";
+import { cx, h, withDefaults, assignOptions } from "../../core/element.js";
 import { listen } from "../../core/events.js";
 import { Disposer, defineComponent } from "../../core/lifecycle.js";
 import { createReconciler } from "../../core/reconcile.js";
@@ -38,7 +39,7 @@ export function describeStatus(item) {
  * @returns with setItems(items), update(patch), destroy()
  */
 export function FileList(options = {}) {
-  const props = { items: [], previews: true, label: msg("Selected files"), ...options };
+  const props = withDefaults({ items: [], previews: true, label: msg("Selected files") }, options);
   const disposer = new Disposer();
   const root = h("ul", { "aria-label": props.label, class: cx("vui-files", props.className) });
   const animation = animateChildren(root);
@@ -77,9 +78,10 @@ export function FileList(options = {}) {
     const running = item.status === "uploading" || item.status === "queued";
     card.bar.hidden = !(item.status === "uploading");
     if (item.status === "uploading") card.bar.setValue(item.fraction == null ? null : item.fraction * 100); // ProgressBar is 0-100; the queue reports a 0-1 fraction
-    card.cancel.hidden = !running;
     card.retry.hidden = !(item.status === "error" || item.status === "cancelled");
     card.remove.hidden = item.status === "uploading";
+    if (!running) handOnFocus(card.cancel, card.retry.hidden ? card.remove : card.retry);
+    card.cancel.hidden = !running;
   }
 
   function setItems(items) {
@@ -118,7 +120,7 @@ export function FileList(options = {}) {
   return defineComponent(root, "file-list", disposer, {
     setItems,
     update(patch = {}) {
-      Object.assign(props, patch);
+      assignOptions(props, patch);
       root.setAttribute("aria-label", props.label);
       setItems(props.items);
     },

@@ -1,4 +1,4 @@
-import { h, uid } from "../../core/element.js";
+import { h, uid, withDefaults, assignOptions } from "../../core/element.js";
 import { listen, warnUnless } from "../../core/events.js";
 import { msg } from "../../core/i18n.js";
 import { AppIcon } from "../../core/icons.js";
@@ -21,7 +21,7 @@ import { nodes } from "./shared.js";
  *   className?: string }} options
  */
 export function InfiniteScroll(options) {
-  const props = { rootMargin: "240px", ...options };
+  const props = withDefaults({ rootMargin: "240px" }, options);
   const disposer = new Disposer();
   const content = h("div", { class: "vui-infinite__content" });
   const sentinel = h("div", { class: "vui-infinite__sentinel", "aria-hidden": "true" });
@@ -83,7 +83,7 @@ export function InfiniteScroll(options) {
   more.textContent = props.loadMoreLabel ?? msg("Load more");
   watch();
   return defineComponent(root, "infinite-scroll", disposer, {
-    update(patch) { Object.assign(props, patch); if ("onLoadMore" in patch) done = false; watch(); },
+    update(patch) { assignOptions(props, patch); if ("onLoadMore" in patch) done = false; watch(); },
     loadMore,
     isDone: () => done,
     /** The element the items go into. */
@@ -101,7 +101,7 @@ export function InfiniteScroll(options) {
  * @param {{ loaded: number, total?: number, pageSize?: number, onLoad: () => any, label?: string, className?: string }} options
  */
 export function LoadMore(options) {
-  const props = { pageSize: 20, ...options };
+  const props = withDefaults({ pageSize: 20 }, options);
   const disposer = new Disposer();
   const status = h("p", { class: "vui-load-more__status", role: "status" });
   const button = Button({ label: "", variant: "outline" });
@@ -141,7 +141,7 @@ export function LoadMore(options) {
   disposer.add(() => button.destroy?.());
   paint();
   return defineComponent(root, "load-more", disposer, {
-    update(patch) { Object.assign(props, patch); paint(); },
+    update(patch) { assignOptions(props, patch); paint(); },
     load,
     getLoaded: () => props.loaded,
   });
@@ -155,18 +155,20 @@ export function LoadMore(options) {
  * @param {{ rows?: number, columns?: number, label?: string, header?: boolean, className?: string }} [options]
  */
 export function SkeletonTable(options = {}) {
-  const props = { rows: 5, columns: 4, header: true, ...options };
+  const props = withDefaults({ rows: 5, columns: 4, header: true }, options);
   const root = h("div", { class: ["vui-skeleton-table", props.className].filter(Boolean).join(" "), role: "status", "aria-live": "polite" });
   const render = () => {
     const widths = [72, 48, 88, 60, 40, 80, 56];
+    const count = (value, most) => Math.min(most, Math.max(1, Math.floor(value) || 1));
+    const [rows, columns] = [count(props.rows, 100), count(props.columns, 50)];
     const bar = (i, j) => h("span", { class: "vui-skeleton-table__bar", style: { inlineSize: `${widths[(i * 3 + j) % widths.length]}%` } });
-    const grid = h("div", { class: "vui-skeleton-table__grid", "aria-hidden": "true", style: { gridTemplateColumns: `repeat(${props.columns}, minmax(0, 1fr))` } },
-      ...(props.header ? Array.from({ length: props.columns }, (_, j) => h("span", { class: "vui-skeleton-table__cell vui-skeleton-table__cell--head" }, bar(0, j + 2))) : []),
-      ...Array.from({ length: props.rows * props.columns }, (_, k) => h("span", { class: "vui-skeleton-table__cell" }, bar(Math.floor(k / props.columns) + 1, k % props.columns))));
+    const grid = h("div", { class: "vui-skeleton-table__grid", "aria-hidden": "true", style: { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` } },
+      ...(props.header ? Array.from({ length: columns }, (_, j) => h("span", { class: "vui-skeleton-table__cell vui-skeleton-table__cell--head" }, bar(0, j + 2))) : []),
+      ...Array.from({ length: rows * columns }, (_, k) => h("span", { class: "vui-skeleton-table__cell" }, bar(Math.floor(k / columns) + 1, k % columns))));
     root.replaceChildren(h("span", { class: "ui:sr-only" }, props.label ?? msg("Loading table…")), grid);
   };
   render();
-  return defineComponent(root, "skeleton-table", new Disposer(), { update(patch) { Object.assign(props, patch); render(); } });
+  return defineComponent(root, "skeleton-table", new Disposer(), { update(patch) { assignOptions(props, patch); render(); } });
 }
 
 /* ------------------------------------------------------------------ ColumnVisibility */
@@ -179,7 +181,7 @@ export function SkeletonTable(options = {}) {
  *   className?: string }} options
  */
 export function ColumnVisibility(options) {
-  const props = { label: msg("Columns"), size: "sm", ...options };
+  const props = withDefaults({ label: msg("Columns"), size: "sm" }, options);
   const disposer = new Disposer();
   let state = (props.columns ?? []).map((c) => ({ ...c, visible: c.visible !== false }));
   const trigger = Button({ label: props.label, variant: "outline", size: props.size, iconStart: "columns" });
@@ -208,7 +210,7 @@ export function ColumnVisibility(options) {
   return defineComponent(root, "column-visibility", disposer, {
     getValue: visible,
     setVisible: set,
-    update(patch) { Object.assign(props, patch); if (patch.columns) state = patch.columns.map((c) => ({ ...c, visible: c.visible !== false })); menu.update?.({ items: items() }); },
+    update(patch) { assignOptions(props, patch); if (patch.columns) state = patch.columns.map((c) => ({ ...c, visible: c.visible !== false })); menu.update?.({ items: items() }); },
     trigger,
   });
 }
@@ -224,7 +226,7 @@ export function ColumnVisibility(options) {
  *   onChange?: (value: { group: string, order: string, properties: string[] }) => void, className?: string }} [options]
  */
 export function DisplayMenu(options = {}) {
-  const props = { label: msg("Display"), groupOptions: [], orderOptions: [], properties: [], ...options };
+  const props = withDefaults({ label: msg("Display"), groupOptions: [], orderOptions: [], properties: [] }, options);
   const disposer = new Disposer();
   const initial = () => ({ group: props.groupOptions[0]?.value ?? "", order: props.orderOptions[0]?.value ?? "", properties: props.properties.map((p) => p.value), ...(props.defaultValue ?? {}) });
   let value = { ...initial(), ...(props.value ?? {}) };
@@ -253,7 +255,7 @@ export function DisplayMenu(options = {}) {
   return defineComponent(root, "display-menu", disposer, {
     getValue: () => ({ ...value, properties: [...value.properties] }),
     setValue(next) { value = { ...value, ...next }; render(); },
-    update(patch) { Object.assign(props, patch); if (patch.value) value = { ...value, ...patch.value }; render(); },
+    update(patch) { assignOptions(props, patch); if (patch.value) value = { ...value, ...patch.value }; render(); },
     open: () => pop.open?.(),
     close: () => pop.close?.(),
     trigger,
@@ -270,7 +272,7 @@ export function DisplayMenu(options = {}) {
  *   readOnly?: boolean, format?: (value: any) => string }[], onChange?: (key: string, value: any, values: Record<string, any>) => void, className?: string }} options
  */
 export function PropertyTable(options) {
-  const props = { properties: [], ...options };
+  const props = withDefaults({ properties: [] }, options);
   warnUnless(props.label, "PropertyTable needs a `label` (the table caption)");
   const disposer = new Disposer();
   const body = h("tbody");
@@ -343,6 +345,6 @@ export function PropertyTable(options) {
     getValue: () => ({ ...values }),
     setValue(next) { values = { ...values, ...next }; render(); },
     edit(key) { editing = key; render(); },
-    update(patch) { Object.assign(props, patch); if (patch.properties) values = { ...values, ...Object.fromEntries(patch.properties.map((p) => [p.key, p.value])) }; render(); },
+    update(patch) { assignOptions(props, patch); if (patch.properties) values = { ...values, ...Object.fromEntries(patch.properties.map((p) => [p.key, p.value])) }; render(); },
   });
 }

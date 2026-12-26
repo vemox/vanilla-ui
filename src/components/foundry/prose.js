@@ -1,4 +1,4 @@
-import { h } from "../../core/element.js";
+import { h, withDefaults, assignOptions } from "../../core/element.js";
 import { Disposer, defineComponent } from "../../core/lifecycle.js";
 
 const append = (root, children) => {
@@ -13,7 +13,7 @@ const append = (root, children) => {
  *   `measure` (default true) caps the line length at about 68 characters; `as` is the element (default "div", e.g. "article").
  */
 export function Prose(options = {}) {
-  const props = { size: "md", measure: true, as: "div", ...options };
+  const props = withDefaults({ size: "md", measure: true, as: "div" }, options);
   const disposer = new Disposer();
   const root = h(props.as, { class: ["vui-prose", props.className].filter(Boolean).join(" ") });
   const style = () => { root.dataset.size = props.size; root.dataset.measure = String(props.measure !== false); };
@@ -22,7 +22,7 @@ export function Prose(options = {}) {
   return defineComponent(root, "prose", disposer, {
     /** Change size or measure; `children` replaces the content. */
     update(patch) {
-      Object.assign(props, patch);
+      assignOptions(props, patch);
       style();
       if ("children" in patch) { root.replaceChildren(); append(root, patch.children); }
     },

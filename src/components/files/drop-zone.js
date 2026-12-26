@@ -1,6 +1,6 @@
 import { msg } from "../../core/i18n.js";
 import { AppIcon } from "../../core/icons.js";
-import { cx, h, uid } from "../../core/element.js";
+import { cx, h, uid, withDefaults, assignOptions } from "../../core/element.js";
 import { listen, warnUnless } from "../../core/events.js";
 import { Disposer, defineComponent } from "../../core/lifecycle.js";
 import { validateFiles } from "./upload-model.js";
@@ -38,7 +38,7 @@ function readDrop(dataTransfer) {
  * @returns with input, open(), update(patch), destroy()
  */
 export function DropZone(options = {}) {
-  const props = { multiple: true, label: msg("Drop files here or"), browseLabel: msg("browse"), ...options };
+  const props = withDefaults({ multiple: true, label: msg("Drop files here or"), browseLabel: msg("browse") }, options);
   warnUnless(props.label, "DropZone needs a label");
   const disposer = new Disposer();
   const id = props.id ?? uid("dropzone");
@@ -128,7 +128,7 @@ export function DropZone(options = {}) {
     /** Open the file picker programmatically. */
     open: () => input.click(),
     update(patch = {}) {
-      Object.assign(props, patch);
+      assignOptions(props, patch);
       sync();
     },
   });

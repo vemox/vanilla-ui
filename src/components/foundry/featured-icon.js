@@ -1,4 +1,4 @@
-import { h } from "../../core/element.js";
+import { h, withDefaults, assignOptions } from "../../core/element.js";
 import { AppIcon } from "../../core/icons.js";
 import { Disposer, defineComponent } from "../../core/lifecycle.js";
 
@@ -12,7 +12,7 @@ const SIZES = { sm: 16, md: 20, lg: 24, xl: 28 };
  *   variant?: "soft"|"outline", label?: string, className?: string }} options
  */
 export function FeaturedIcon(options) {
-  const props = { tone: "neutral", size: "md", variant: "soft", ...options };
+  const props = withDefaults({ tone: "neutral", size: "md", variant: "soft" }, options);
   const disposer = new Disposer();
   const root = h("span", { class: ["vui-featured-icon", props.className].filter(Boolean).join(" ") });
   function render() {
@@ -26,6 +26,6 @@ export function FeaturedIcon(options) {
   render();
   return defineComponent(root, "featured-icon", disposer, {
     /** Change name, tone, size, variant or label. */
-    update(patch) { Object.assign(props, patch); render(); },
+    update(patch) { assignOptions(props, patch); render(); },
   });
 }

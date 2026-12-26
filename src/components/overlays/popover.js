@@ -1,5 +1,5 @@
-import { cx, h, append, uid } from "../../core/element.js";
-import { listen, warnUnless } from "../../core/events.js";
+import { cx, h, append, uid, withDefaults, assignOptions } from "../../core/element.js";
+import { listen, warnUnless, assertProp } from "../../core/events.js";
 import { createValueState } from "../../core/form.js";
 import { focusAdjacent, getTabbable } from "../../core/focus.js";
 import { Disposer, defineComponent } from "../../core/lifecycle.js";
@@ -27,9 +27,9 @@ export const PANEL_CLASS = "vui-popup vui-popover";
  * @returns wrapper around the trigger with panel, open(), close(), toggle(), isOpen(), setContent(), update(patch), destroy()
  */
 export function Popover(options = {}) {
-  const props = { placement: "bottom", offset: 8, padded: true, autoFocus: true, closeOnEscape: true, closeOnOutsidePress: true, ...options };
+  const props = withDefaults({ placement: "bottom", offset: 8, padded: true, autoFocus: true, closeOnEscape: true, closeOnOutsidePress: true }, options);
   const trigger = props.trigger;
-  warnUnless(trigger instanceof HTMLElement, "Popover needs a `trigger` element");
+  assertProp(trigger instanceof HTMLElement, "Popover needs a `trigger` element");
   warnUnless(props.label || props.ariaLabel, "Popover without `label` has no accessible name for its panel");
   const disposer = new Disposer();
   const id = props.id ?? uid("popover");
@@ -129,7 +129,7 @@ export function Popover(options = {}) {
       apply();
     },
     update(patch = {}) {
-      Object.assign(props, patch);
+      assignOptions(props, patch);
       style();
       if ("content" in patch) fill(patch.content);
       floating.update();

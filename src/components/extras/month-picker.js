@@ -1,4 +1,4 @@
-import { h } from "../../core/element.js";
+import { h, withDefaults } from "../../core/element.js";
 import { assertProp, listen } from "../../core/events.js";
 import { msg } from "../../core/i18n.js";
 import { Disposer } from "../../core/lifecycle.js";
@@ -11,7 +11,7 @@ import { group } from "./pickers-shared.js";
  */
 export function MonthPicker(options = {}) {
   const now = new Date().getFullYear();
-  const props = { fromYear: now - 10, toYear: now + 10, ...options };
+  const props = withDefaults({ fromYear: now - 10, toYear: now + 10 }, options);
   assertProp(props.label, "MonthPicker needs a `label`");
   assertProp(props.fromYear <= props.toYear, "MonthPicker `fromYear` must not exceed `toYear`");
   const disposer = new Disposer();

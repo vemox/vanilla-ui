@@ -1,5 +1,5 @@
 import { msg } from "../../core/i18n.js";
-import { h, uid } from "../../core/element.js";
+import { h, uid, withDefaults, assignOptions } from "../../core/element.js";
 import { assertProp, listen, warnUnless } from "../../core/events.js";
 import { createValueState } from "../../core/form.js";
 import { Disposer, defineComponent } from "../../core/lifecycle.js";
@@ -22,7 +22,7 @@ import { createMessages } from "../inputs/field.js";
  * @returns with getValue(), setValue(v), reset(), validate(), isValid(), setError(), clearError(), focus(), update(patch), destroy()
  */
 export function RadioGroup(options = {}) {
-  const props = { options: [], orientation: "vertical", ...options };
+  const props = withDefaults({ options: [], orientation: "vertical" }, options);
   warnUnless(props.label || props.ariaLabel, "RadioGroup without `label` or `ariaLabel` has no accessible name");
   const disposer = new Disposer();
   const id = props.id ?? uid("radiogroup");
@@ -116,7 +116,7 @@ export function RadioGroup(options = {}) {
     },
     update(patch = {}) {
       const { value, ...rest } = patch;
-      Object.assign(props, rest);
+      assignOptions(props, rest);
       if (value !== undefined) state.set(value);
       render();
       if ("error" in rest) showError(rest.error ?? "");

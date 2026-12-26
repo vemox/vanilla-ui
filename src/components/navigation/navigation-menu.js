@@ -13,6 +13,7 @@ import { link } from "./navigation-shared.js";
  * @param {{ items?: { label: string, href?: string, icon?: string|Node, badge?: string|number, id?: string, current?: boolean, items?: any[] }[], label?: string, onNavigate?: (item: any, event: Event) => void, className?: string }} [options]
  */
 export function NavigationMenu({ items = [], label = msg("Main"), onNavigate, className } = {}) {
+  items ??= [];
   const disposer = new Disposer();
   const list = h("ul", { class: "vui-navmenu__list" });
   const root = h("nav", { "aria-label": label, class: ["vui-navmenu", className] }, list);
