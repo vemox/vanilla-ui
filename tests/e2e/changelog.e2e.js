@@ -64,3 +64,20 @@ describe("changelog page", () => {
     }
   });
 });
+
+describe("the brand", () => {
+  it("shows the logo in the bar, on the landing page and in the browser tab, from the page itself", async () => {
+    const page = await open("/changelog");
+    for (const [route, bar] of [["", ".lf-nav"], ["#/components/button", ".site-top"]]) {
+      await page.goto(`${env.url}/${route}`);
+      const home = page.locator(bar).getByRole("link", { name: "Vanilla UI, home" });
+      await home.waitFor();
+      expect(await home.locator("img").evaluate(async (img) => { await img.decode(); return [img.naturalWidth > 0, img.src.startsWith("data:image/svg+xml")]; })).toEqual([true, true]);
+    }
+    expect(await page.title()).toBe("Button · Vanilla UI");
+    const html = readFileSync("docs/index.html", "utf8");
+    expect(html).toMatch(/<link rel="icon" type="image\/svg\+xml" href="data:image\/svg\+xml,%3Csvg/);
+    expect(html).toMatch(/property="og:image" content="https:\/\//);
+    await page.context().close();
+  });
+});

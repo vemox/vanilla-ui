@@ -133,7 +133,7 @@ describe("drag and drop, the picker and the keyboard", () => {
       document.querySelector("#sandbox [data-vui=drop-zone] label").dispatchEvent(new DragEvent("dragenter", { dataTransfer: transfer, bubbles: true, cancelable: true }));
     });
     expect(await zone.getAttribute("data-drag-over")).toBe("true");
-    await page.waitForFunction(() => getComputedStyle(document.querySelector("#sandbox [data-vui=drop-zone] label")).borderTopColor === "rgb(79, 70, 229)"); // primary, once the colour transition ran
+    await page.waitForFunction(() => getComputedStyle(document.querySelector("#sandbox [data-vui=drop-zone] label")).borderTopColor === "rgb(31, 82, 230)"); // primary, once the colour transition ran
     await shot(page, "dropzone-over");
     await page.evaluate(() => document.querySelector("#sandbox [data-vui=drop-zone] label").dispatchEvent(new DragEvent("dragleave", { dataTransfer: window.__transfer, bubbles: true, cancelable: true })));
     expect(await zone.getAttribute("data-drag-over")).toBe("false");

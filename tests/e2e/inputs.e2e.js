@@ -49,7 +49,7 @@ describe("inputs in a real browser", () => {
     const field = ex.getByLabel("Password", { exact: true });
     await field.focus();
     // one ring: the border turns the ring colour and a soft 3px shadow follows the radius; no outline on top (fix mission, bug 3)
-    await page.waitForFunction(() => getComputedStyle(document.activeElement.closest(".vui-input")).borderTopColor === "rgb(79, 70, 229)");
+    await page.waitForFunction(() => getComputedStyle(document.activeElement.closest(".vui-input")).borderTopColor === "rgb(31, 82, 230)");
     expect(await field.evaluate((el) => { const cs = getComputedStyle(el.closest(".vui-input")); return [cs.outlineStyle === "none" || parseFloat(cs.outlineWidth) === 0, cs.boxShadow.includes("3px")]; })).toEqual([true, true]);
     await ex.getByRole("button", { name: "Show password" }).click();
     expect(await field.getAttribute("type")).toBe("text");

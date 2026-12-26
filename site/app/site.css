@@ -91,13 +91,9 @@ body {
 .site-top__nav { margin-inline-start: 1.25rem; }
 .site-top .hd-panel { top: calc(100% - 0.25rem); left: 1rem; }
 .site-top .hd-link[aria-current]::after { bottom: calc((2.25rem - var(--site-top)) / 2 - 1px); }
-.site-brand { @apply ui:inline-flex ui:items-center ui:gap-2 ui:text-fg; height: 2.5rem; text-decoration: none; font: 650 0.9375rem/1 var(--vui-font-mono); letter-spacing: -0.01em; white-space: nowrap; }
-.site-brand__mark {
-  width: 1.125rem; height: 1.125rem; border-radius: 0.3125rem; background: var(--vui-primary);
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--vui-foreground) 12%, transparent);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-  background-image: linear-gradient(135deg, transparent 0 48%, color-mix(in oklab, var(--vui-primary-foreground) 85%, transparent) 48% 58%, transparent 58%);
-}
+.site-brand { @apply ui:inline-flex ui:items-center ui:gap-2 ui:text-fg; height: 2.5rem; text-decoration: none; font: 700 1.0625rem/1 var(--vui-font-sans); letter-spacing: -0.02em; white-space: nowrap; }
+.site-brand__mark { flex: none; width: 1.25rem; height: 1.25rem; }
+.site-brand__ui { color: var(--vui-primary); }
 .site-top__current { display: none; }
 .site-top__search {
   @apply ui:inline-flex ui:items-center ui:gap-2 ui:text-muted;
@@ -386,7 +382,7 @@ html[data-landing] body { background: var(--vui-background); }
   display: flex; align-items: center; gap: 0.5rem; block-size: 3.25rem; padding-inline: 1rem 0.375rem;
   border: 1px solid var(--vui-border); border-radius: var(--vui-radius-full); background: var(--vui-surface-elevated); box-shadow: var(--vui-shadow-md);
 }
-.lf-mark { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--vui-foreground); text-decoration: none; font: 650 0.9375rem/1 var(--vui-font-mono); letter-spacing: -0.01em; block-size: 2.5rem; }
+.lf-mark { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--vui-foreground); text-decoration: none; font: 700 1.0625rem/1 var(--vui-font-sans); letter-spacing: -0.02em; white-space: nowrap; block-size: 2.5rem; }
 .lf-nav__links { margin-inline: auto; }
 .lf-nav .hd-version { margin-inline-start: 0.25rem; }
 .lf-nav .hd-panel { left: 0; right: 0; margin-inline: auto; }
@@ -424,9 +420,12 @@ html[data-landing] body { background: var(--vui-background); }
 .lf-groups a:hover { color: var(--vui-foreground); }
 .lf-groups a:focus-visible { outline: 2px solid var(--vui-focus-ring); outline-offset: 2px; border-radius: 2px; }
 .lf-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.875rem 1.5rem; border-block-start: 1px solid var(--vui-border); background: var(--vui-background); color: var(--vui-text-muted); font-size: 0.8125rem; }
-.lf-bar__mark { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--vui-foreground); font: 650 0.8125rem/1 var(--vui-font-mono); }
-.lf-bar__mark .site-brand__mark { inline-size: 0.875rem; block-size: 0.875rem; border-radius: 0.25rem; }
+.lf-bar__mark { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--vui-foreground); font: 700 0.875rem/1 var(--vui-font-sans); letter-spacing: -0.01em; }
+.lf-bar__mark .site-brand__mark { inline-size: 1rem; block-size: 1rem; }
 .lf-bar__facts { display: inline-flex; gap: 0.5rem; font-variant-numeric: tabular-nums; }
+.lf-bar__facts a { color: inherit; text-decoration: none; transition: color var(--vui-duration-fast) var(--site-ease); }
+.lf-bar__facts a:hover { color: var(--vui-foreground); }
+.lf-bar__facts a:focus-visible { outline: 2px solid var(--vui-focus-ring); outline-offset: 2px; border-radius: 2px; }
 
 .lf-below { max-inline-size: 76rem; margin-inline: auto; padding: 6rem 1.5rem 8rem; }
 .lf-section + .lf-section { margin-block-start: 7rem; }

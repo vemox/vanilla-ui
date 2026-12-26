@@ -1,13 +1,15 @@
 <div align="center">
 
+<a href="https://vemox.github.io/vanilla-ui/"><img src="https://raw.githubusercontent.com/vemox/.github/main/packages/vanilla-ui/png/banner.png" width="900" alt="Vanilla UI: thoughtful components for the modern web"></a>
+
 # vanilla-ui
 
 **300 UI components that are just functions.**<br>
 Call one, get a real DOM element back. No framework, no virtual DOM, no dependencies.
 
-[![npm](https://img.shields.io/npm/v/%40vemox%2Fvanilla-ui?color=4f46e5&label=npm)](https://www.npmjs.com/package/@vemox/vanilla-ui)
-[![JSR](https://img.shields.io/jsr/v/%40vemox/vanilla-ui?color=4f46e5&label=jsr)](https://jsr.io/@vemox/vanilla-ui)
-[![Apache-2.0 license](https://img.shields.io/badge/license-Apache--2.0-4f46e5)](LICENSE)
+[![npm](https://img.shields.io/npm/v/%40vemox%2Fvanilla-ui?color=1f52e6&label=npm)](https://www.npmjs.com/package/@vemox/vanilla-ui)
+[![JSR](https://img.shields.io/jsr/v/%40vemox/vanilla-ui?color=1f52e6&label=jsr)](https://jsr.io/@vemox/vanilla-ui)
+[![Apache-2.0 license](https://img.shields.io/badge/license-Apache--2.0-1f52e6)](LICENSE)
 
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?style=flat&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/p1mo)
 
@@ -263,4 +265,5 @@ methods, keyboard behaviour and accessibility notes.
 
 ## License
 
-[Apache-2.0](LICENSE) © 2026 vemox
+[Apache-2.0](LICENSE) © 2026 vemox. The Vanilla UI logo and banner are brand assets of vemox and are
+[not part of that licence](https://github.com/vemox/.github/blob/main/LICENSE-MEDIA.md).

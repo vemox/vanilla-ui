@@ -4,7 +4,7 @@
   --vui-subtle-strength: 9%;
   --vui-state-mix: black;
 
-  --vui-primary: #4f46e5;
+  --vui-primary: #1f52e6;
   --vui-primary-foreground: #ffffff;
   --vui-secondary: #475569;
   --vui-secondary-foreground: #ffffff;
@@ -35,7 +35,7 @@
   --vui-info: #0369a1;
   --vui-info-foreground: #ffffff;
   --vui-rating: #b45309; /* stars are graphics (3:1), so they can stay brighter than warning TEXT */
-  --vui-focus-ring: #4f46e5;
+  --vui-focus-ring: #1f52e6;
 
   --vui-shadow-color: rgb(15 23 42);
   --vui-shadow-sm: 0 1px 1px rgb(15 23 42 / 0.04), 0 1px 3px rgb(15 23 42 / 0.08);

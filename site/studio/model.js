@@ -58,9 +58,9 @@ const CHOICES = { font: FONTS, mono: MONO_FONTS, density: DENSITIES, easing: EAS
 
 /** Starting points. Each is a few choices on top of the kit, so every control still works from there. */
 export const PRESETS = [
-  { id: "kit", name: "Indigo", text: "The kit as it ships", set: {} },
+  { id: "kit", name: "Vanilla", text: "The kit as it ships", set: {} },
   { id: "harbour", name: "Harbour", text: "Teal on warm paper", set: { primary: "#227670", tintHue: 85, tint: 60, paper: 55, radius: 8 } },
-  { id: "ocean", name: "Ocean", text: "Clear blue, a little depth", set: { primary: "#0369a1", tintHue: 232, tint: 110, radius: 10 } },
+  { id: "indigo", name: "Indigo", text: "The kit's first colour", set: { primary: "#4f46e5" } },
   { id: "forest", name: "Forest", text: "Green with green greys", set: { primary: "#127e3c", tintHue: 155, tint: 85, depth: -15, radius: 10 } },
   { id: "ember", name: "Ember", text: "Burnt orange, warm greys", set: { primary: "#c03f08", tintHue: 55, tint: 70, paper: 30, radius: 7 } },
   { id: "rose", name: "Rose", text: "Soft corners, deep pink", set: { primary: "#be185d", tintHue: 350, tint: 65, radius: 14, shadow: 120 } },
