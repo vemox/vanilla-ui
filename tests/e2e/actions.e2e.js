@@ -7,7 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { pathToFileURL } from "node:url";
 import { extractApi } from "../../site/extract.js";
 import { humanize, kebab } from "../../site/app/catalog.js";
-import { newPage, start } from "./helpers.js";
+import { newPage, start, watch } from "./helpers.js";
 
 const SITE = pathToFileURL("docs/index.html").href;
 const names = extractApi().filter((e) => e.component).map((e) => e.name);
@@ -88,7 +88,7 @@ const DRIVERS = {
   ToggleButton: async ({ S }) => { const b = S.getByRole("button", { name: "Bold" }); const was = await b.getAttribute("aria-pressed"); await b.click(); ok((await b.getAttribute("aria-pressed")) !== was, "aria-pressed did not change"); await b.click(); eq(await b.getAttribute("aria-pressed"), was, "second press did not undo"); },
   ButtonGroup: async ({ S }) => { const b = S.getByRole("button", { name: "Center" }); await b.click(); ok(await b.evaluate((el) => el === document.activeElement), "button not focused"); },
   CopyButton: async ({ page, S }) => { await page.context().grantPermissions(["clipboard-read", "clipboard-write"]); await S.getByRole("button", { name: "Copy" }).click(); await later(page, 150); const text = await page.evaluate(() => navigator.clipboard.readText()); ok(text.length > 0, "nothing on the clipboard"); },
-  AsyncButton: async ({ page, S }) => { const b = S.getByRole("button").first(); await b.click(); await page.waitForFunction((el) => el.getAttribute("aria-busy") === "true" || el.disabled || el.dataset.state === "pending", await b.elementHandle(), { timeout: 1000 }).catch(() => { throw new Error("no busy state"); }); await page.waitForFunction((el) => el.getAttribute("aria-busy") !== "true" && !el.disabled, await b.elementHandle(), { timeout: 5000 }); },
+  AsyncButton: async ({ page, S }) => { const b = S.getByRole("button").first(); const busy = await watch(S, "[aria-busy=true], button:disabled, [data-state=pending]"); await b.click(); for (let i = 0; !(await busy()); i += 1) { if (i > 40) throw new Error("no busy state"); await page.waitForTimeout(50); } await page.waitForFunction((el) => el.getAttribute("aria-busy") !== "true" && !el.disabled, await b.elementHandle(), { timeout: 5000 }); },
   HoldButton: async ({ page, S }) => { const b = S.getByRole("button").first(); const box = await b.boundingBox(); await page.mouse.move(box.x + 10, box.y + 10); await page.mouse.down(); await page.waitForTimeout(1600); await page.mouse.up(); await later(page, 200); const status = await S.locator('[role="status"]').first().textContent(); ok(status.trim().length > 0, "holding did nothing"); },
   FavoriteButton: async ({ S }) => { const b = S.getByRole("button").first(); const was = await b.getAttribute("aria-pressed"); await b.click(); ok((await b.getAttribute("aria-pressed")) !== was, "favourite did not toggle"); },
   SpeedDial: async ({ page, S }) => { const t = S.getByRole("button", { name: "Create" }); await t.click(); eq(await t.getAttribute("aria-expanded"), "true", "did not open"); await page.keyboard.press("Escape"); await later(page); eq(await t.getAttribute("aria-expanded"), "false", "Escape did not close"); },

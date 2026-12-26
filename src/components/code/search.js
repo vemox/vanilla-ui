@@ -44,7 +44,10 @@ export function createSearch({ id, disposer, text, selection, canReplace, show, 
     count.textContent = error ? msg("Invalid pattern") : !query.value ? "" : !matches.length ? msg("No results")
       : capped ? msg("{current} of {count}+", { current: current + 1, count: matches.length }) : msg("{current} of {count}", { current: current + 1, count: matches.length });
     query.setAttribute("aria-invalid", String(error));
-    one.disabled = all.disabled = !matches.length || !canReplace();
+    const none = !matches.length || !canReplace();
+    // the browser drops the focus of a button that gets disabled, and Escape would then no longer reach the search bar
+    if (none && [one, all].includes(/** @type {any} */ (document.activeElement))) query.focus();
+    one.disabled = all.disabled = none;
   }
 
   /** Search again; `jump` moves to the first match at or after the selection. */

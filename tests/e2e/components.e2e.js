@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { exampleOf, openComponent, setTheme, start } from "./helpers.js";
+import { exampleOf, openComponent, setTheme, start, watch } from "./helpers.js";
 
 let env;
 beforeAll(async () => { env = await start(); });
@@ -60,10 +60,9 @@ describe("buttons in a real browser", () => {
     const page = await open("Button");
     const ex = example(page, "Loading action");
     const save = ex.getByRole("button", { name: "Save changes" });
+    const loading = await watch(ex, "button[aria-busy=true][aria-disabled=true] svg");
     await save.click();
-    expect(await save.getAttribute("aria-busy")).toBe("true");
-    expect(await save.getAttribute("aria-disabled")).toBe("true");
-    expect(await save.locator("svg").isVisible()).toBe(true);
+    await expect.poll(loading).toBe(true);
     await save.focus();
     expect(await page.evaluate(() => document.activeElement.textContent)).toBe("Save changes"); // focus is retained
     await save.click({ force: true }); // a second click while loading must do nothing

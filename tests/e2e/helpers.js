@@ -96,6 +96,7 @@ export async function useTestThemes(page) {
 export async function newPage(browser, options = {}) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: "reduce", ...options });
   const page = await context.newPage();
+  page.setDefaultNavigationTimeout(90000);
   page.problems = [];
   page.on("console", (m) => { if (["error", "warning"].includes(m.type())) page.problems.push(`${m.type()}: ${m.text()}`); });
   page.on("pageerror", (e) => page.problems.push(`pageerror: ${e.message}`));
@@ -111,3 +112,46 @@ export function contrast(a, b) {
   const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
   return (hi + 0.05) / (lo + 0.05);
 }
+
+/**
+ * Nothing of a theme change is left: no snapshot animation of the engine now, and soon no animation at all. The page's own colour
+ * fades (sidebar links, buttons) start with the new theme and may outlive it for a moment on a slow machine, so those are waited for.
+ */
+export async function expectThemeAtRest(page) {
+  const engine = await page.evaluate(() => document.getAnimations().filter((a) => a.effect?.pseudoElement?.startsWith("::view-transition") || a.effect?.target?.classList?.contains("vui-theme-layer")).length);
+  if (engine) throw new Error(`${engine} animations of the theme transition are still listed after it ended`);
+  await page.waitForFunction(() => document.getAnimations().length === 0, null, { timeout: 5000 });
+}
+
+/**
+ * Remember a state that lasts only a moment (loading, "Saving…"). Looking for it after the click is a race: on a slow machine it is
+ * over before the test looks. Call this before the action; the returned function tells whether `selector` (with `text`) was there.
+ * @param {import("playwright-core").Locator} root an element that stays in the page
+ */
+export async function watch(root, selector, text = "") {
+  const seen = await root.evaluateHandle((el, [css, words]) => {
+    const record = { yes: false };
+    const look = () => { if ([...el.querySelectorAll(css)].some((n) => n.textContent.includes(words))) record.yes = true; };
+    new MutationObserver(look).observe(el, { subtree: true, childList: true, attributes: true, characterData: true });
+    look();
+    return record;
+  }, [selector, text]);
+  return () => seen.evaluate((record) => record.yes);
+}
+
+/**
+ * Remember which elements animate from now on, whether by CSS or from script: an animation of 150 ms can be over before a test on a slow
+ * machine looks for it. The returned function counts the animations started on elements that match `selector`.
+ */
+export async function recordAnimations(page) {
+  await page.evaluate(() => {
+    const started = (window.__animated = []);
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function record(...args) { started.push(this); return animate.apply(this, args); };
+    for (const type of ["transitionrun", "animationstart"]) document.addEventListener(type, (event) => started.push(event.target), true);
+  });
+  return (selector) => page.evaluate((css) => window.__animated.filter((el) => el.matches(css)).length, selector);
+}
+
+/** The share of a long list that this test file runs: every second entry (part-1.js, part-2.js set which). */
+export const half = (list) => list.filter((_, i) => i % 2 === globalThis.e2ePart);

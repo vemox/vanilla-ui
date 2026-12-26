@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { contrast, exampleOf, openComponent, setTheme, start } from "./helpers.js";
+import { contrast, exampleOf, openComponent, setTheme, start, watch } from "./helpers.js";
 
 let env;
 beforeAll(async () => { env = await start(); });
@@ -19,8 +19,9 @@ describe("forms in a real browser", () => {
     await form.locator("input[name=email]").fill("ada@example.com");
     await form.locator("input[name=password]").fill("correct-horse");
     await form.locator("input[name=terms]").check();
+    const busy = await watch(form, "button[type=submit][aria-busy=true]");
     await form.getByRole("button", { name: "Create account" }).click();
-    expect(await form.locator("button[type=submit]").getAttribute("aria-busy")).toBe("true");
+    await expect.poll(busy).toBe(true);
     await page.waitForFunction(() => document.querySelector("form.ex-form pre").textContent.includes("ada@example.com"));
     expect(JSON.parse(await form.locator("pre").innerText())).toEqual({ name: "Ada Lovelace", email: "ada@example.com", terms: "on" });
     await page.screenshot({ path: "/tmp/shots/forms.png" });
