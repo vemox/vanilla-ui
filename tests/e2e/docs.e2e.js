@@ -3,7 +3,7 @@
  * server under the GitHub Pages subpath /vanilla-ui/. Build first: `npm run build:site`.
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createReadStream, existsSync, statSync } from "node:fs";
+import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { extname, join, normalize } from "node:path";
@@ -19,34 +19,33 @@ let env;
 beforeAll(async () => { env = await start(); });
 afterAll(async () => { await env.stop(); });
 
-const titleOf = (to) => {
-  const [, kind, id] = to.match(/^\/?(components|guides)?\/?([\w-]*)/) ?? [];
-  if (kind === "components") return humanize(names.find((n) => kebab(n) === id) ?? id);
-  return null;
-};
+const site = (options = {}) => newPage(env.browser, { look: "site", ...options });
+const titleIs = (page, title) => page.waitForFunction((t) => document.querySelector("main h1")?.textContent === t, title);
 const open = async (hash = "/", options = {}) => {
-  const page = await newPage(env.browser, options);
+  const page = await site(options);
   await page.goto(`${SITE}#${hash}`);
   await page.waitForSelector("main h1");
   return page;
 };
-const go = async (page, to, expected) => {
+const go = async (page, to) => {
   await page.evaluate((target) => { location.hash = `#${target}`; }, to);
-  const title = expected ?? titleOf(to);
-  if (title) await page.waitForFunction((t) => document.querySelector("main h1")?.textContent === t, title);
-  else await page.waitForTimeout(100);
+  const [, id] = to.match(/^\/components\/([\w-]+)/) ?? [];
+  if (id) await titleIs(page, humanize(names.find((n) => kebab(n) === id)));
+  else await page.waitForTimeout(150);
 };
+const token = (page, name) => page.evaluate((n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim(), name);
+const scheme = (page) => page.evaluate(() => document.documentElement.dataset.theme);
+const schemes = (page) => page.locator(".dk-bar .dk-scheme button").evaluateAll((all) => all.map((one) => [one.dataset.choice, one.getAttribute("aria-checked"), one.tabIndex]));
 
 /** A static file server that serves docs/ under /vanilla-ui/, the way GitHub Pages serves a project site. */
 function pagesServer() {
-  const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".md": "text/markdown" };
+  const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".md": "text/markdown", ".woff2": "font/woff2" };
   const server = createServer((req, res) => {
     const url = new URL(req.url, "http://x");
     if (!url.pathname.startsWith("/vanilla-ui/")) { res.writeHead(404).end("not found"); return; }
     const rel = normalize(decodeURIComponent(url.pathname.slice("/vanilla-ui/".length)) || "index.html").replace(/^(\.\.[/\\])+/, "");
-    let file = join("docs", rel);
-    if (existsSync(file) && statSync(file).isDirectory()) file = join(file, "index.html");
-    if (!existsSync(file)) { res.writeHead(404).end("not found"); return; }
+    const file = join("docs", rel);
+    if (!existsSync(file) || !statSync(file).isFile()) { res.writeHead(404).end("not found"); return; }
     res.writeHead(200, { "content-type": types[extname(file)] ?? "application/octet-stream" });
     createReadStream(file).pipe(res);
   });
@@ -55,283 +54,144 @@ function pagesServer() {
 
 describe("documentation site", () => {
   it("routes every public component and runs every example", { timeout: 400000 }, async () => {
-    const page = await open();
-    const routes = await page.evaluate(() => window.vuiSite.routes);
-    expect(routes.length).toBe(names.length);
-    const problems = [];
+    const page = await open("/components/button");
+    expect(new Set(await page.locator(".dk-side a[href^='#/components/']").evaluateAll((all) => all.map((a) => a.getAttribute("href")))).size).toBe(names.length);
+    const wrong = [];
     for (const name of names) {
-      page.problems.length = 0;
       await go(page, `/components/${kebab(name)}`);
-      const found = await page.evaluate(() => {
-        const bad = [];
-        for (const alert of document.querySelectorAll(".site-example-error")) bad.push(alert.textContent.slice(0, 160));
-        document.querySelectorAll(".site-demo > .site-stage").forEach((stage, i) => {
-          // something must actually show: an empty list or a zero-height box is a broken example (MediaGallery once dropped its images)
-          const seen = [...stage.querySelectorAll("*")].some((el) => { const r = el.getBoundingClientRect(); return r.width > 4 && r.height > 4 && getComputedStyle(el).visibility !== "hidden"; });
-          if (!seen) bad.push(`nothing visible in preview ${i}`);
-        });
-        for (const table of document.querySelectorAll('.site-table[aria-label="Options"], .site-table[aria-label="Callbacks"], .site-table[aria-label="Methods and properties"]')) {
-          for (const row of table.querySelectorAll("tbody tr")) if (!row.lastElementChild.textContent.trim()) bad.push("no description: " + row.firstElementChild.textContent);
-        }
-        if (!document.querySelector(`.site-nav [aria-current="page"]`)) bad.push("no sidebar entry marked current");
-        return bad;
-      });
-      if (found.length || page.problems.length) problems.push({ name, found, console: page.problems.slice(0, 3) });
+      const failed = await page.locator(".dk-stage__fail").allTextContents();
+      const shown = await page.locator(".dk-stage__host").evaluate((host) => host.childElementCount);
+      if (failed.length || !shown) wrong.push([name, shown, ...failed]);
     }
-    expect(problems).toEqual([]);
+    expect(wrong).toEqual([]);
     expect(await page.evaluate(() => window.vuiSite.failures)).toEqual([]);
+    expect(page.problems).toEqual([]);
     await page.context().close();
   });
 
   it("changes options in the playground, shows the running code and resets", async () => {
     const page = await open("/components/button");
-    const preview = page.locator('[data-demo="playground"] .site-stage button');
-    await page.locator('[data-option="variant"] select').selectOption("destructive");
-    expect(await preview.getAttribute("data-variant")).toBe("destructive");
-    expect(await page.locator('[data-demo="playground"] .site-code-slot code').textContent()).toContain('variant: "destructive"');
-    await page.locator('[data-option="disabled"]').getByRole("switch").check({ force: true });
-    expect(await preview.isDisabled()).toBe(true);
-    await page.locator('[data-demo="playground"]').getByRole("button", { name: "Reset" }).click();
-    expect(await preview.isDisabled()).toBe(false);
-    expect(await page.locator('[data-demo="playground"] .site-code-slot code').textContent()).not.toContain("destructive");
-    await page.locator('[data-demo="playground"] .vui-segmented').getByText("Dark").click();
-    expect(await page.locator('[data-demo="playground"] .site-stage').getAttribute("data-theme")).toBe("dark");
+    const demo = page.locator(".dk-demo").first();
+    const button = demo.locator(".dk-stage__host button");
+    await demo.getByLabel("variant", { exact: true }).selectOption("destructive");
+    expect(await button.getAttribute("data-variant")).toBe("destructive");
+    expect(await demo.locator(".dk-code code").textContent()).toContain('variant: "destructive"');
+    await demo.getByRole("switch", { name: "disabled" }).check();
+    expect(await button.isDisabled()).toBe(true);
+    await demo.getByRole("button", { name: "Reset options" }).click();
+    expect(await button.isDisabled()).toBe(false);
+    expect(await demo.locator(".dk-code code").textContent()).not.toContain("destructive");
+    await demo.getByRole("button", { name: "Phone" }).click();
+    expect(await demo.locator(".dk-stage__box").evaluate((el) => el.offsetWidth)).toBe(390);
     expect(page.problems).toEqual([]);
     await page.context().close();
   });
 
-  it("filters the sidebar, opens the palette with Ctrl+K and remembers picks", async () => {
+  it("filters the sidebar and follows the outline", async () => {
     const page = await open("/components/button");
-    const filter = page.locator(".site-sidebar .site-nav__search");
-    await filter.fill("minimap");
-    expect(await page.locator(".site-sidebar .site-nav__tree li:not([hidden])").allTextContents()).toEqual(["Code editor"]);
-    await filter.press("Enter");
-    await page.waitForFunction(() => document.querySelector("main h1").textContent === "Code editor");
-    expect(await page.locator('.site-sidebar [aria-current="page"]').textContent()).toBe("Code editor");
-    await page.locator(".site-rail a", { hasText: "Options" }).click();
+    await page.getByRole("searchbox", { name: "Filter components" }).fill("code ed");
+    expect(await page.locator(".dk-side li:visible").allTextContents()).toEqual(["Code editor"]);
+    await page.locator(".dk-side li:visible a").click();
+    await titleIs(page, "Code editor");
+    expect(await page.locator('.dk-side [aria-current="page"]').textContent()).toBe("Code editor");
+    await page.locator(".dk-rail a", { hasText: "Options" }).click();
     expect(page.url()).toContain("#/components/code-editor/options");
-    await filter.fill("");
-    await page.locator("main").click({ position: { x: 5, y: 5 } });
-    await page.keyboard.press("Control+k");
-    const palette = page.locator(".vui-palette");
-    await palette.waitFor();
-    // the sidebar pick is now recent; the featured pages follow it
-    expect(await palette.locator(".vui-palette__group").allTextContents()).toEqual(["Recent", "Featured"]);
-    expect(await palette.locator('[role=group]:has(.vui-palette__group:text-is("Featured")) [role=option]').first().textContent()).toContain("Button");
-    await page.keyboard.type("DataTable");
-    expect(await palette.locator("[role=option]").first().textContent()).toContain("Data table");
-    await page.keyboard.press("Enter");
-    await page.waitForFunction(() => document.querySelector("main h1").textContent === "Data table");
-    await page.keyboard.press("Control+k");
-    await palette.locator("[role=option]").first().waitFor();
-    expect(await palette.locator(".vui-palette__group").first().textContent()).toBe("Recent");
-    expect(await palette.locator("[role=option]").first().textContent()).toContain("Data table");
+    await expect.poll(() => page.locator("#options").evaluate((el) => Math.round(el.getBoundingClientRect().top))).toBeLessThan(120);
+    expect(page.problems).toEqual([]);
+    await page.context().close();
+  });
+
+  it("search opens with Ctrl+K and /, and finds every component first, by its title and by its name in code", { timeout: 300000 }, async () => {
+    const page = await open("/guides/install");
+    const palette = page.locator(".dk-palette");
+    const field = palette.getByRole("combobox", { name: "Search" });
+    await page.keyboard.press("/");
+    await field.waitFor();
     await page.keyboard.press("Escape");
+    await page.keyboard.press("Control+k");
+    await field.waitFor();
+    const missed = [];
+    for (const name of names) {
+      for (const text of [humanize(name), name]) {
+        await field.fill(text);
+        const first = await palette.locator("[role=option] span").first().textContent({ timeout: 2000 }).catch(() => "");
+        if (first !== humanize(name)) missed.push(`${text}: ${first}`);
+      }
+    }
+    expect(missed).toEqual([]);
+    await field.fill("setTheme");
+    await page.keyboard.press("Enter");
+    await titleIs(page, "Utilities");
+    await expect.poll(() => page.evaluate(() => document.activeElement.id)).toBe("settheme");
+    await page.keyboard.press("Control+k");
+    await field.fill("qqqzzz");
+    expect(await palette.getByRole("heading").textContent()).toContain("qqqzzz");
     expect(page.problems).toEqual([]);
     await page.context().close();
   });
 
-  it("search finds every component added in the night-foundry mission (first result, by its name)", async () => {
-    const NEW = ["InputGroup", "PhoneInput", "CreditCardInput", "GradientPicker", "ImagePicker", "Item", "FilterBar", "PageHeader", "FeaturedIcon",
-      "Prose", "Direction", "ResizablePanels", "Message", "Bubble", "Attachment", "Marker", "MessageScroller", "Trace", "Questionnaire", "QRCode",
-      "PerspectiveGrid", "BorderTrace", "TextSwap", "Lens", "PointerHighlight", "CardStack", "ScrollRail"];
-    const page = await open("/components/button");
-    const palette = page.locator(".vui-palette");
-    const missed = [];
-    for (const name of NEW) {
-      await page.locator("main").click({ position: { x: 5, y: 5 } });
-      await page.keyboard.press("Control+k");
-      await palette.locator("[role=option]").first().waitFor();
-      await page.keyboard.type(name);
-      await page.waitForTimeout(30);
-      await page.keyboard.press("Enter");
-      const landed = await page.waitForFunction((n) => document.querySelector(".site-page")?.dataset.component === n, name, { timeout: 1500 }).then(() => true, () => false);
-      if (!landed) { missed.push(name); await page.keyboard.press("Escape"); }
-    }
-    expect(missed).toEqual([]);
+  it("leaves its keys to a demo that uses the same ones", async () => {
+    const page = await open("/components/shortcut-hint");
+    const searching = () => page.locator(".dk-palette").evaluate((el) => el.open);
+    await page.locator("main h1").focus();
+    await page.keyboard.press("/");
+    expect([await searching(), await page.evaluate(() => Boolean(document.activeElement.closest(".dk-stage__host")))]).toEqual([false, true]);
+    await go(page, "/components/rich-text-editor");
+    await page.locator(".dk-stage__host [contenteditable=true]").click();
+    await page.keyboard.press("Control+k");
+    expect(await searching()).toBe(false);
+    await page.getByRole("dialog", { name: "Link" }).waitFor();
+    await go(page, "/components/list-box");
+    await page.locator(".dk-stage__host [role=listbox], .dk-stage__host [role=option]").first().focus();
+    await page.keyboard.press("x");
+    expect(await page.locator("html[data-xray]").count()).toBe(0);
+    await page.locator("main h1").focus();
+    await page.keyboard.press("x");
+    await page.locator("html[data-xray]").waitFor();
     expect(page.problems).toEqual([]);
     await page.context().close();
   });
-
-  it("lists 300 component routes, and search lands on every component added in the fix mission (phase 4)", async () => {
-    const page = await open("/components/button");
-    const routes = await page.locator(".site-sidebar a.site-nav__link[href^='#/components/']").evaluateAll((as) => new Set(as.map((a) => a.getAttribute("href"))).size);
-    expect(routes).toBe(300);
-    const { readFileSync } = await import("node:fs");
-    const api = readFileSync("scripts/public-api.mjs", "utf8");
-    const NEW = [...api.matchAll(/"components\/everyday\/[a-z-]+\.js": \[([^\]]+)\]/g)].flatMap((m) => m[1].match(/"([A-Za-z]+)"/g).map((x) => x.slice(1, -1)));
-    expect(NEW.length).toBe(100);
-    const palette = page.locator(".vui-palette");
-    const missed = [];
-    for (const name of NEW) {
-      await page.locator("main").click({ position: { x: 5, y: 5 } });
-      await page.keyboard.press("Control+k");
-      await palette.locator("[role=option]").first().waitFor();
-      await page.keyboard.type(name);
-      await page.waitForTimeout(30);
-      await page.keyboard.press("Enter");
-      const landed = await page.waitForFunction((n) => document.querySelector(".site-page")?.dataset.component === n, name, { timeout: 1500 }).then(() => true, () => false);
-      if (!landed) { missed.push(name); await page.keyboard.press("Escape"); }
-    }
-    expect(missed).toEqual([]);
-    expect(page.problems).toEqual([]);
-    await page.context().close();
-  }, 300000);
 
   it("says why when the site's script cannot start, instead of loading forever", async () => {
-    const { createServer } = await import("node:http");
-    const { readFileSync } = await import("node:fs");
-    const server = createServer((req, res) => {
-      const path = decodeURIComponent(new URL(req.url, "http://x").pathname);
-      try { res.end(readFileSync(`docs${path === "/" ? "/index.html" : path}`)); } catch { res.statusCode = 404; res.end(); }
-    });
-    await new Promise((r) => server.listen(0, "127.0.0.1", r));
-    const base = `http://127.0.0.1:${server.address().port}`;
-    const page = await newPage(env.browser);
-    // a script that dies while starting, and a script that cannot be fetched at all
+    const page = await site();
     await page.route("**/assets/site.js", (route) => route.fulfill({ contentType: "text/javascript", body: "throw new Error('Unexpected token in main.js');" }));
-    await page.goto(`${base}/`);
+    await page.goto(`${env.url}/`);
     const boot = page.locator(".site-boot");
     await expect.poll(() => boot.textContent()).toContain("Unexpected token in main.js");
     expect(await boot.getAttribute("role")).toBe("alert");
     await page.unroute("**/assets/site.js");
     await page.route("**/assets/site.js", (route) => route.fulfill({ status: 404, body: "" }));
-    await page.goto(`${base}/?again`);
+    await page.goto(`${env.url}/?again`);
     await expect.poll(() => page.locator(".site-boot").textContent()).toContain("could not be loaded");
     await page.context().close();
-    server.close();
-  });
-
-  it("keeps the 390px top bar on one line when the page title is long (review at 390)", async () => {
-    const page = await open("/components/context-menu", { viewport: { width: 390, height: 844 } });
-    for (const route of ["/components/context-menu", "/components/rich-text-editor", "/components/environment-variable-editor"]) {
-      await go(page, route);
-      await page.waitForTimeout(200);
-      const out = await page.locator(".site-top").evaluate((top) => { const bar = top.getBoundingClientRect(); return [...top.querySelectorAll("*")].filter((e) => { const r = e.getBoundingClientRect(); return r.height > 0 && (r.bottom > bar.bottom + 1 || r.top < bar.top - 1 || r.right > bar.right + 1); }).map((e) => e.className); });
-      expect({ route, out }).toEqual({ route, out: [] });
-      expect(await page.locator(".site-top__current").evaluate((el) => getComputedStyle(el).textOverflow)).toBe("ellipsis");
-    }
-    await page.context().close();
-  });
-
-  it("keeps the landing bar on top of every section that scrolls under it (bug 1)", async () => {
-    // a short window, so even the last code block can be scrolled up under the bar
-    const page = await open("/", { viewport: { width: 1440, height: 560 } });
-    await page.waitForTimeout(400);
-    const nav = page.locator(".lf-nav");
-    expect(await nav.evaluate((el) => el.parentElement?.id === "app" && !el.closest(".lf, .lf-hero, .site-page")
-      && [...el.parentElement.children].indexOf(el) === 1)).toBe(true); // right after the skip link
-    const probe = (what) => page.evaluate((selector) => {
-      // scroll so the thing sits under the bar, then hit-test the bar's centre, top edge and bottom edge
-      const bar = document.querySelector(".lf-nav").getBoundingClientRect();
-      const target = document.querySelector(selector);
-      window.scrollTo(0, window.scrollY + target.getBoundingClientRect().top - bar.top - 4);
-      const r = document.querySelector(".lf-nav").getBoundingClientRect();
-      const under = document.querySelector(selector).getBoundingClientRect();
-      const covered = under.top <= r.bottom && under.bottom >= r.top;
-      const hit = (x, y) => Boolean(document.elementFromPoint(x, y)?.closest(".lf-nav"));
-      const cx = r.left + r.width / 2;
-      return { covered, top: Math.round(r.top), hits: [hit(cx, r.top + r.height / 2), hit(cx, r.top + 1), hit(cx, r.bottom - 1)] };
-    }, what);
-    for (const what of [".lf-plate [data-vui='data-table'] tbody", ".lf-plate thead th", ".lf-section .vui-code, .lf-section [data-vui='code-block']", ".lf-index"]) {
-      const result = await probe(what);
-      expect([what, result.covered, result.top, result.hits]).toEqual([what, true, 12, [true, true, true]]);
-      if (what.includes("tbody")) await page.screenshot({ path: "/tmp/shots/fix-landing-table-under-bar.png" });
-    }
-    // what opens from the bar paints above it
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await page.screenshot({ path: "/tmp/shots/fix-landing-scroll0.png" });
-    const small = await open("/", { viewport: { width: 390, height: 844 } });
-    await small.locator(".lf-nav__menu").click();
-    const item = small.locator('[role="menu"] [role^="menuitem"]').first();
-    await item.waitFor();
-    const box = await item.boundingBox();
-    expect(await small.evaluate(([x, y]) => Boolean(document.elementFromPoint(x, y)?.closest('[role="menu"]')), [box.x + box.width / 2, box.y + box.height / 2])).toBe(true);
-    await small.context().close();
-    // leaving the landing takes the bar away
-    await go(page, "/components/button");
-    expect(await page.locator(".lf-nav").count()).toBe(0);
-    expect(page.problems).toEqual([]);
-    await page.context().close();
-  });
-
-  it("centres the docs article in its column and keeps the landing measure centred (bug 2)", async () => {
-    for (const width of [1280, 1440, 1920]) {
-      for (const theme of ["light", "dark"]) {
-        const page = await open("/components/button", { viewport: { width, height: 900 }, colorScheme: theme });
-        await page.waitForTimeout(300);
-        const g = await page.evaluate(() => {
-          const content = document.querySelector(".site-content").getBoundingClientRect();
-          const article = document.querySelector(".site-page").getBoundingClientRect();
-          const stage = document.querySelector(".site-page .site-demo, .site-page .site-preview")?.getBoundingClientRect();
-          const rail = document.querySelector(".site-rail");
-          return { left: Math.round(article.left - content.left), right: Math.round(content.right - article.right), full: Math.abs(article.width - content.width) < 1,
-            stage: stage ? Math.round(stage.width) : 0, article: Math.round(article.width), rail: rail ? getComputedStyle(rail).position : "none" };
-        });
-        expect(Math.abs(g.left - g.right), `${width} ${theme} ${JSON.stringify(g)}`).toBeLessThanOrEqual(8);
-        expect(g.article).toBeLessThanOrEqual(1216);
-        expect(g.stage).toBeGreaterThanOrEqual(g.article - 2);
-        if (width === 1440 && theme === "light") await page.screenshot({ path: "/tmp/shots/fix-button-1440.png" });
-        if (width === 1920 && theme === "dark") await page.screenshot({ path: "/tmp/shots/fix-button-1920-dark.png" });
-        await page.context().close();
-      }
-    }
-    for (const width of [1280, 1920]) {
-      const page = await open("/", { viewport: { width, height: 900 } });
-      const g = await page.evaluate(() => {
-        const vw = document.documentElement.clientWidth;
-        const below = document.querySelector(".lf-below").getBoundingClientRect();
-        const ul = document.querySelector(".lf-groups ul");
-        const items = [...ul.children].map((li) => li.getBoundingClientRect());
-        const left = Math.min(...items.map((r) => r.left));
-        const right = Math.max(...items.map((r) => r.right));
-        return { below: [Math.round(below.left), Math.round(vw - below.right)], groups: [Math.round(left), Math.round(vw - right)] };
-      });
-      expect(Math.abs(g.below[0] - g.below[1]), JSON.stringify(g)).toBeLessThanOrEqual(2);
-      expect(Math.abs(g.groups[0] - g.groups[1]), JSON.stringify(g)).toBeLessThanOrEqual(24);
-      await page.context().close();
-    }
-    for (const to of ["/", "/components/button", "/components/data-table"]) {
-      const page = await open(to, { viewport: { width: 390, height: 844 } });
-      await page.waitForTimeout(300);
-      const g = await page.evaluate(() => ({ overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        pad: (() => { const el = document.querySelector(".site-page:not(.site-page--landing)"); return el ? Math.round(el.getBoundingClientRect().left) : 16; })() }));
-      expect(g.overflow, to).toBeLessThanOrEqual(0);
-      expect(g.pad, to).toBeGreaterThanOrEqual(16);
-      if (to === "/") await page.screenshot({ path: "/tmp/shots/fix-landing-390.png" });
-      await page.context().close();
-    }
   });
 
   it("draws one focus ring on a focused field, in the danger colour when invalid (bug 3)", async () => {
     const page = await open("/components/input", { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
-    const field = page.locator('.site-page .vui-input[data-invalid="true"]').first();
+    const field = page.locator('.dk-page .vui-input[data-invalid="true"]').first();
     await field.scrollIntoViewIfNeeded();
     await field.locator("input").focus();
-    await page.keyboard.press("End"); // keyboard focus: :focus-visible is on
+    await page.keyboard.press("End");
     const ring = await field.evaluate((el) => {
       const cs = getComputedStyle(el);
-      const danger = getComputedStyle(document.documentElement).getPropertyValue("--vui-danger").trim();
-      const probe = document.createElement("i"); probe.style.color = danger; document.body.append(probe);
-      const dangerRgb = getComputedStyle(probe).color; probe.remove();
-      return { outline: cs.outlineStyle === "none" || parseFloat(cs.outlineWidth) === 0, border: cs.borderTopColor, danger: dangerRgb, shadowDanger: cs.boxShadow.includes("3px"), radius: cs.borderTopLeftRadius };
+      const probe = document.body.appendChild(document.createElement("i"));
+      probe.style.color = "var(--vui-danger)";
+      const danger = getComputedStyle(probe).color;
+      probe.remove();
+      return [cs.outlineStyle === "none" || parseFloat(cs.outlineWidth) === 0, cs.borderTopColor === danger, cs.boxShadow.includes("3px")];
     });
-    expect([ring.outline, ring.border, ring.shadowDanger]).toEqual([true, ring.danger, true]);
-    // nothing inside or around the field draws a second edge (the site's own focus rule used to outline the inner input)
-    const extra = await field.evaluate((el) => [el, ...el.querySelectorAll("*"), el.parentElement].filter((n) => { const cs = getComputedStyle(n); return cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) > 0; }).map((n) => n.tagName + "." + n.className));
+    expect(ring).toEqual([true, true, true]);
+    const extra = await field.evaluate((el) => [el, ...el.querySelectorAll("*"), el.parentElement].filter((n) => { const cs = getComputedStyle(n); return cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) > 0; }).map((n) => `${n.tagName}.${n.className}`));
     expect(extra).toEqual([]);
-    const fb = await field.boundingBox();
-    await page.screenshot({ path: "/tmp/shots/fix-bug3-after.png", clip: { x: fb.x - 12, y: fb.y - 30, width: fb.width + 24, height: fb.height + 60 } });
-    // a valid field: the focus colour, still one ring
-    const ok = page.locator('.site-page .vui-input:not([data-invalid="true"]) input').first();
-    await ok.focus();
-    expect(await ok.evaluate((el) => { const cs = getComputedStyle(el.closest(".vui-input")); return cs.outlineStyle === "none" || parseFloat(cs.outlineWidth) === 0; })).toBe(true);
+    const valid = page.locator('.dk-page .vui-input:not([data-invalid="true"]) input').first();
+    await valid.focus();
+    expect(await valid.evaluate((el) => { const cs = getComputedStyle(el.closest(".vui-input")); return cs.outlineStyle === "none" || parseFloat(cs.outlineWidth) === 0; })).toBe(true);
     await page.context().close();
   });
 
   it("keeps the browser's menu off an open kit menu, but not off text fields (bug 4)", async () => {
     const page = await open("/components/context-menu");
-    await page.locator(".site-demo [data-vui='card']").first().click({ button: "right" });
+    await page.locator(".dk-stage__host [data-vui='card']").first().click({ button: "right" });
     const panel = page.locator('[role="menu"]').last();
     await panel.waitFor();
     const result = await panel.evaluate((el) => {
@@ -343,7 +203,6 @@ describe("documentation site", () => {
       return { onItem, onPanel, onField };
     });
     expect(result).toEqual({ onItem: true, onPanel: true, onField: false });
-    // a real right-click on an item: the kit menu stays, no second menu
     await panel.locator('[role^="menuitem"]').first().click({ button: "right" });
     expect([await page.locator('[role="menu"]:visible').count(), await panel.isVisible()]).toEqual([1, true]);
     await page.context().close();
@@ -351,129 +210,34 @@ describe("documentation site", () => {
 
   it("lists no Pixel raster in the theme switcher (bug 5)", async () => {
     const page = await open("/components/theme-switcher");
-    expect(await page.evaluate(() => [...document.querySelectorAll(".site-page option")].filter((o) => /pixel/i.test(o.textContent) || o.value === "pixel").length)).toBe(0);
+    expect(await page.evaluate(() => [...document.querySelectorAll(".dk-page option")].filter((o) => /pixel/i.test(o.textContent) || o.value === "pixel").length)).toBe(0);
     await page.context().close();
   });
 
-  it("keeps the page after a reload and handles unknown routes", async () => {
+  it("keeps every address that people may have saved, and the page after a reload", async () => {
     const page = await open("/components/date-picker/keyboard");
-    expect(await page.locator("main h1").textContent()).toBe("Date picker");
     await page.reload();
-    await page.waitForSelector("main h1");
-    expect(await page.locator("main h1").textContent()).toBe("Date picker");
-    await go(page, "/components/no-such-thing", "No page here");
-    expect(await page.locator("main h1").textContent()).toBe("No page here");
-    expect(page.problems).toEqual([]);
-    await page.context().close();
-  });
-
-  it("landing: leaves the catalog shell, specimens and plate work, the shell comes back elsewhere", async () => {
-    const page = await open("/");
-    // full-bleed: no top bar, no sidebar; the landing is drawn in the site's theme (see the next test)
-    expect(await page.locator(".site-top").isVisible()).toBe(false);
-    expect(await page.locator(".site-sidebar").isVisible()).toBe(false);
-    expect(await page.locator(".lf-hero canvas").count()).toBe(1);
-    expect(await page.locator(".lf-title .vui-phl").textContent()).toBe("functions");
-    expect(await page.locator(".lf-announce").textContent()).toMatch(/^0 runtime dependencies · \d+ components$/);
-    // nothing on the page leans on blur, and none of the banned words is used
-    expect(await page.evaluate(() => [...document.querySelectorAll(".lf *")].filter((el) => getComputedStyle(el).backdropFilter !== "none").length)).toBe(0);
-    expect(await page.locator(".lf").textContent()).not.toMatch(/seamless|elevate|unleash|next-gen|supercharge|robust|cutting-edge|empower/i);
-    // three live specimens joined by the trace: the switch drives the badge, the button raises a toast
-    const specimens = page.locator(".lf-specimen");
-    expect(await specimens.evaluateAll((list) => list.map((el) => el.dataset.name))).toEqual(["Badge", "Switch", "Button"]);
-    expect(await page.locator(".lf-trace__base").getAttribute("d")).toMatch(/^M /);
-    await page.locator('.lf-specimen[data-name="Switch"]').getByText("Publish").click();
-    expect(await page.locator('.lf-specimen[data-name="Badge"]').textContent()).toContain("Live");
-    await page.locator('.lf-specimen[data-name="Button"]').getByRole("button", { name: "Deploy" }).click();
-    await page.locator(".vui-toast").first().waitFor();
-    // the team plate still works
-    const rows = () => page.locator('.site-window [aria-label="Team members (scrollable)"] tbody tr').count();
-    expect(await rows()).toBe(7);
-    await page.locator(".site-window .vui-select button, .site-window [role=combobox]").first().click();
-    await page.getByRole("option", { name: "Admin" }).click();
-    expect(await rows()).toBe(2);
-    // search opens the palette; the nav routes, and the catalog shell comes back unchanged
-    await page.locator(".lf-nav").getByRole("button", { name: "Search the documentation" }).click();
-    await page.locator(".vui-palette").waitFor();
-    await page.keyboard.press("Escape");
-    await page.locator(".lf-nav").getByRole("link", { name: "Icons" }).click();
-    await page.waitForFunction(() => document.querySelector("main h1")?.textContent === "Icons");
-    expect(await page.locator(".site-top").isVisible()).toBe(true);
-    expect(await page.locator(".site-sidebar").isVisible()).toBe(true);
-    expect(await page.evaluate(() => [document.documentElement.hasAttribute("data-landing"), document.body.hasAttribute("data-theme")])).toEqual([false, false]);
-    expect(page.problems).toEqual([]);
-    await page.context().close();
-  });
-
-  it("landing: uses the theme picked in the docs, and redraws its floor when the theme changes while it is open", async () => {
-    const page = await open("/components/button");
-    const tokens = () => page.evaluate(() => {
-      const read = (el) => ["--vui-text", "--vui-surface", "--vui-primary", "color-scheme"].map((name) => getComputedStyle(el).getPropertyValue(name).trim());
-      return { site: read(document.documentElement), landing: read(document.querySelector(".lf")), nav: read(document.querySelector(".lf-nav")), body: read(document.body) };
-    });
-    for (const theme of ["light", "dark"]) {
-      await go(page, "/components/button");
-      await page.locator(`.site-top .vui-themes__option[data-value="${theme}"]`).click();
-      await page.waitForFunction((t) => document.documentElement.dataset.theme === t, theme);
-      await go(page, "/");
-      await page.locator(".lf").waitFor();
-      const t = await tokens();
-      expect(t.landing, theme).toEqual(t.site);
-      expect(t.nav, theme).toEqual(t.site);
-      expect(t.body, theme).toEqual(t.site);
+    await titleIs(page, "Date picker");
+    expect(await page.locator("#accessibility").evaluate((el) => el.getBoundingClientRect().top < innerHeight)).toBe(true);
+    const OLD = {
+      "/components/DataTable": ["Data table"], "/components/button/preview": ["Button"], "/components/button/examples": ["Button", "variants"], "/components/modal/usage-notes": ["Modal", "usage"],
+      "/components/modal/events-and-methods": ["Modal", "options"], "/components/modal/install": ["Modal", "install"], "/components/modal/related": ["Modal", "related"],
+      "/icons": ["Icons"], "/icons/remote-icons": ["Icons", "remote-icons"], "/utilities": ["Utilities"], "/utilities/setTheme": ["Utilities", "settheme"],
+      "/guides/theming/system-mode": ["Themes", "system-mode"], "/changelog/0.1.2": ["Changelog", "v0-1-2"], "/studio": ["Theme studio"],
+    };
+    const wrong = [];
+    for (const [path, [title, id]] of Object.entries(OLD)) {
+      await page.goto("about:blank");
+      await page.goto(`${SITE}#${path}`);
+      await titleIs(page, title).catch(() => wrong.push([path, "wrong page"]));
+      if (id && !(await page.waitForFunction((target) => { const el = document.getElementById(target); const top = el?.getBoundingClientRect().top; return top >= 0 && top < innerHeight; }, id, { timeout: 4000 }).catch(() => null))) wrong.push([path, "section not in view"]);
     }
-    // the landing's own theme button switches the landing (and so the docs), floor included
-    const floorNow = await page.locator(".lf-grid canvas").evaluate((c) => c.toDataURL());
-    await page.locator('.lf-nav .lf-nav__theme [data-value="light"]').click();
-    await page.waitForFunction(() => document.documentElement.dataset.theme !== "dark");
-    await page.waitForTimeout(300);
-    const switched = await tokens();
-    expect(switched.landing).toEqual(switched.site);
-    expect(await page.locator(".lf-grid canvas").evaluate((c) => c.toDataURL())).not.toBe(floorNow);
-    // without a choice the site follows the OS: it switches while the landing is open, and the floor is drawn again in the new ink
-    await page.evaluate(() => localStorage.removeItem("vui-theme"));
-    await page.emulateMedia({ colorScheme: "dark" });
-    await page.reload();
-    await page.waitForSelector(".lf");
-    await page.waitForTimeout(400);
-    const floor = () => page.locator(".lf-grid canvas").evaluate((c) => c.toDataURL());
-    const before = await floor();
-    await page.emulateMedia({ colorScheme: "light" });
-    await page.waitForFunction(() => document.documentElement.dataset.theme === "light");
-    await page.waitForTimeout(300);
-    const t = await tokens();
-    expect(t.landing).toEqual(t.site);
-    expect(await floor()).not.toBe(before);
+    expect(wrong).toEqual([]);
+    await page.evaluate(() => { location.hash = "#/components/datatabel"; });
+    await titleIs(page, "No page at this address");
+    expect(await page.locator(".dk-near a").first().textContent()).toBe("Data table");
     expect(page.problems).toEqual([]);
     await page.context().close();
-  });
-
-  it("landing: reduced motion shows the final state, with no loop", async () => {
-    const page = await open("/", { reducedMotion: "reduce" });
-    await page.waitForTimeout(300);
-    const running = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running" && a.effect?.target?.closest?.(".lf")).length);
-    expect(running).toBe(0);
-    expect(await page.locator(".lf-trace__run").isVisible()).toBe(false);
-    expect(await page.locator(".lf-title .vui-phl").getAttribute("data-drawn")).toBe("");
-    await page.context().close();
-  });
-
-  it("landing: motion plays once, the trace dash is the only loop and pauses with the tab", async () => {
-    const page = await open("/", { reducedMotion: "no-preference" });
-    await page.waitForTimeout(2200);
-    const loops = await page.evaluate(() => document.getAnimations().filter((a) => a.effect?.getTiming().iterations === Infinity).map((a) => a.effect.target.getAttribute("class")));
-    expect(loops).toEqual(["lf-trace__run"]);
-    await page.evaluate(() => { Object.defineProperty(document, "hidden", { configurable: true, get: () => true }); document.dispatchEvent(new Event("visibilitychange")); });
-    expect(await page.evaluate(() => document.getAnimations().find((a) => a.effect?.getTiming().iterations === Infinity).playState)).toBe("paused");
-    await page.context().close();
-  });
-
-  it("landing: no sideways scrolling at 390, 768 and 1280", async () => {
-    for (const width of [390, 768, 1280]) {
-      const page = await open("/", { viewport: { width, height: 900 } });
-      expect(await page.evaluate(() => document.documentElement.scrollWidth), String(width)).toBeLessThanOrEqual(width);
-      await page.context().close();
-    }
   });
 
   it("lists exactly the registered icons and filters them", async () => {
@@ -488,7 +252,7 @@ describe("documentation site", () => {
     await page.context().close();
   });
 
-  it("plays every theme transition in the guide", async () => {
+  it("plays every theme transition in the guide, and the switch in the bar follows", async () => {
     const page = await open("/guides/transitions", { reducedMotion: "no-preference" });
     const status = page.locator(".doc-demo [role=status]");
     await page.getByRole("spinbutton", { name: "Duration in milliseconds" }).fill("150");
@@ -499,56 +263,51 @@ describe("documentation site", () => {
       await page.waitForFunction((text) => document.querySelector(".doc-demo [role=status]").textContent === text, `Played ${name} to ${theme}`);
     }
     expect(await status.textContent()).toBe("Played fade to dark");
+    expect(await schemes(page)).toEqual([["light", "false", -1], ["dark", "true", 0]]);
     expect(page.problems).toEqual([]);
     await page.context().close();
   });
 
   it("works on a phone: drawer with focus in and back, no sideways scrolling", async () => {
-    const page = await open("/components/data-table", { viewport: { width: 390, height: 844 } });
-    for (const to of ["/", "/components/data-table", "/components/scheduler", "/components/code-editor", "/components/rich-text-editor", "/icons", "/components/terminal",
-      "/components/video-player", "/components/log-viewer", "/components/image-cropper", "/components/sidebar", "/guides/install", "/utilities"]) {
-      await go(page, to);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth), to).toBeLessThanOrEqual(390);
+    for (const width of [320, 390]) {
+      const page = await open("/components/data-table", { viewport: { width, height: 844 } });
+      for (const to of ["/", "/components/data-table", "/components/scheduler", "/components/code-editor", "/components/rich-text-editor", "/icons", "/components/terminal",
+        "/components/video-player", "/components/log-viewer", "/components/image-cropper", "/components/sidebar", "/guides/install", "/utilities", "/changelog", "/studio"]) {
+        await go(page, to);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth), `${width} ${to}`).toBeLessThanOrEqual(width);
+      }
+      await go(page, "/components/data-table");
+      const menu = page.getByRole("button", { name: "Menu", exact: true });
+      await menu.click();
+      expect(await page.evaluate(() => document.activeElement.closest(".dk-side") !== null)).toBe(true);
+      await page.keyboard.press("Escape");
+      expect(await page.evaluate(() => document.activeElement.getAttribute("aria-label"))).toBe("Menu");
+      await menu.click();
+      await page.getByRole("searchbox", { name: "Filter components" }).fill("Bottom nav");
+      await page.locator(".dk-side").getByRole("link", { name: "Bottom navigation" }).click();
+      await titleIs(page, "Bottom navigation");
+      expect(await page.locator(".dk-side").isVisible()).toBe(false);
+      expect(page.problems).toEqual([]);
+      await page.context().close();
     }
-    await go(page, "/components/data-table");
-    expect(await page.locator(".site-top__current").textContent()).toBe("Data table");
-    const menu = page.getByRole("button", { name: "Open navigation" });
-    await menu.click();
-    const drawer = page.locator("dialog[open]");
-    await drawer.waitFor();
-    expect(await page.evaluate(() => document.activeElement?.classList.contains("site-nav__search"))).toBe(true);
-    await page.keyboard.press("Escape");
-    await page.waitForFunction(() => !document.querySelector("dialog[open]"));
-    expect(await page.evaluate(() => document.activeElement?.getAttribute("aria-label"))).toBe("Open navigation");
-    await menu.click();
-    await drawer.getByRole("link", { name: "Card", exact: true }).click();
-    await page.waitForFunction(() => document.querySelector("main h1").textContent === "Card");
-    expect(await page.locator("dialog[open]").count()).toBe(0);
-    expect(page.problems).toEqual([]);
-    await page.context().close();
   });
 
-  it("works from a static server under the GitHub Pages subpath", async () => {
+  it("works from a static server under the GitHub Pages subpath, with its own fonts", async () => {
     const server = await pagesServer();
     try {
-      const page = await newPage(env.browser);
+      const page = await site();
       await page.goto(server.url);
       await page.waitForSelector("main h1");
-      await page.locator(".lf-nav").getByRole("link", { name: "Components", exact: true }).click(); // the landing has no sidebar; its nav routes
-      await page.waitForFunction(() => document.querySelector("main h1")?.textContent === "Button");
-      for (const name of ["Button", "DataTable", "Modal", "Select", "RichTextEditor"]) {
-        await page.locator(".site-sidebar .site-nav__search").fill(name);
-        await page.locator(".site-sidebar .site-nav__search").press("Enter");
-        await page.waitForFunction((t) => document.querySelector("main h1")?.textContent === t, humanize(name));
-      }
-      expect(page.url()).toBe(`${server.url}#/components/rich-text-editor`);
+      await page.locator(".dk-bar").getByRole("link", { name: "Components", exact: true }).click();
+      await titleIs(page, "Button");
+      expect(await page.evaluate(() => [...document.fonts].filter((font) => font.status === "loaded").map((font) => font.family.replace(/"/g, "")).sort())).toEqual(expect.arrayContaining(["IBM Plex Mono", "Instrument Sans"]));
+      await page.locator('.dk-bar [data-choice="dark"]').click();
+      expect(await scheme(page)).toBe("dark");
+      await page.waitForTimeout(250);
+      await page.goto(`${server.url}#/components/rich-text-editor`);
       await page.reload();
-      await page.waitForFunction(() => document.querySelector("main h1")?.textContent === "Rich text editor");
-      await page.locator('.site-top .vui-themes__option[data-value="dark"]').click();
-      await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
-      await page.reload();
-      await page.waitForSelector("main h1");
-      expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("dark");
+      await titleIs(page, "Rich text editor");
+      expect(await scheme(page)).toBe("dark");
       expect(page.problems).toEqual([]);
       await page.context().close();
     } finally {
@@ -556,47 +315,123 @@ describe("documentation site", () => {
     }
   });
 
-  it("offers light and dark only, marks the one in use, and keeps a choice when the system changes", async () => {
+  it("offers light and dark only, follows the system until the reader chooses, and keeps the choice", async () => {
     const page = await open("/components/button", { colorScheme: "dark" });
-    const state = (bar) => page.locator(`${bar} .vui-themes__option`).evaluateAll((els) => els.map((el) => [el.dataset.value, el.getAttribute("aria-pressed")]));
-    expect(await state(".site-top")).toEqual([["light", "false"], ["dark", "true"]]);
-    expect(await page.locator(".site-top .vui-themes select:visible").count()).toBe(0);
-    await page.locator('.site-top .vui-themes__option[data-value="light"]').click();
-    await page.waitForFunction(() => document.documentElement.dataset.theme === "light");
+    expect(await schemes(page)).toEqual([["light", "false", -1], ["dark", "true", 0]]);
     await page.emulateMedia({ colorScheme: "light" });
+    await expect.poll(() => scheme(page)).toBe("light");
+    expect(await schemes(page)).toEqual([["light", "true", 0], ["dark", "false", -1]]);
+    await page.locator('.dk-bar [data-choice="light"]').focus();
+    await page.keyboard.press("ArrowRight");
+    expect([await scheme(page), await page.evaluate(() => window.vui.getTheme().theme)]).toEqual(["dark", "dark"]);
     await page.emulateMedia({ colorScheme: "dark" });
+    await page.emulateMedia({ colorScheme: "light" });
     await go(page, "/");
-    await page.waitForSelector(".lf-nav");
-    expect(await state(".lf-nav")).toEqual([["light", "true"], ["dark", "false"]]);
-    // choices of earlier versions of the site ("system", a named theme) become light or dark
-    for (const old of ["system", "nord", "mine-forest"]) {
-      await page.evaluate((v) => localStorage.setItem("vui-theme", v), old);
+    expect([await scheme(page), await schemes(page)]).toEqual(["dark", [["light", "false", -1], ["dark", "true", 0]]]);
+    for (const [old, expected] of [["dark", "dark"], ["light", "light"], ["system", "light"], ["nord", "light"]]) {
+      await page.waitForTimeout(200); // the site stores its own choice after 120 ms; clear it after that
+      await page.evaluate((value) => { localStorage.clear(); localStorage.setItem("vui-theme", value); }, old);
       await page.reload();
-      await page.waitForSelector(".lf-nav");
-      expect([old, await state(".lf-nav")]).toEqual([old, [["light", "false"], ["dark", "true"]]]);
+      await page.waitForSelector("main h1");
+      expect([old, await scheme(page)]).toEqual([old, expected]);
     }
     expect(page.problems).toEqual([]);
     await page.context().close();
   });
+});
 
-  it("has no accessibility violations on a sample of pages, light and dark", { timeout: 300000 }, async () => {
-    const page = await open("/components/button");
-    await page.addScriptTag({ path: AXE });
+describe("landing page", () => {
+  it("runs the call in the headline and shows what it returns", async () => {
+    const page = await open("/");
+    expect(await page.locator(".dk-hero [data-vui=button]").textContent()).toBe("Save");
+    await page.getByRole("button", { name: "variant: primary. Change" }).click();
+    await page.locator(".dk-hero").getByText('"destructive"').or(page.getByRole("option", { name: "destructive" })).first().click();
+    await expect.poll(() => page.locator(".dk-hero [data-vui=button]").getAttribute("data-variant")).toBe("destructive");
+    expect(await page.locator(".dk-hero__returns").textContent()).toContain('data-variant="destructive"');
+    expect(page.problems).toEqual([]);
+    await page.context().close();
+  });
+
+  it("shows 16 components, all of them on request, and keeps only those near the window alive", async () => {
+    const page = await open("/");
+    const cells = page.locator(".dk-gallery__cell");
+    expect(await cells.count()).toBe(16);
+    await page.getByRole("searchbox", { name: "Filter components" }).last().fill("slider");
+    expect((await cells.locator("a").allTextContents()).join()).toContain("Range slider");
+    await page.getByRole("searchbox", { name: "Filter components" }).last().fill("");
+    await page.getByRole("button", { name: `Show all ${names.length}` }).click();
+    expect(await cells.count()).toBe(names.length);
+    for (const part of [0.2, 0.5, 0.8]) {
+      await page.evaluate((at) => scrollTo(0, document.documentElement.scrollHeight * at), part);
+      await page.waitForTimeout(400);
+      expect(await page.evaluate(() => [...document.querySelectorAll(".dk-gallery__stage")].filter((el) => el.childElementCount).length)).toBeLessThan(40);
+    }
+    expect(await page.locator(".dk-gallery__fail").count()).toBe(0);
+    expect(page.problems).toEqual([]);
+    await page.context().close();
+  });
+
+  it("one colour restyles the page, and Reset brings it back", async () => {
+    const page = await open("/");
+    expect(await token(page, "--vui-primary")).toBe("#087a71");
+    await page.locator("#dk-colour").scrollIntoViewIfNeeded();
+    const field = page.getByRole("textbox", { name: "Main colour as hex" });
+    await expect.poll(() => field.inputValue()).toBe("#087a71");
+    await field.fill("#a13d63");
+    await expect.poll(() => token(page, "--vui-primary")).toBe("#a13d63");
+    await page.locator(".dk-ruler").getByRole("button", { name: "Reset" }).click();
+    await expect.poll(() => token(page, "--vui-primary")).toBe("#087a71");
+    expect(page.problems).toEqual([]);
+    await page.context().close();
+  });
+
+  it("states only numbers that this repository measures", async () => {
+    const page = await open("/");
+    const sizes = JSON.parse(readFileSync("site/meta/sizes.json", "utf8"));
+    const kB = (bytes) => `${(bytes / 1000).toFixed(1)} kB`;
+    expect(await page.locator(".dk-facts strong").allTextContents()).toEqual([String(names.length), "0", kB(sizes.button), kB(sizes.stylesheet)]);
+    await page.context().close();
+  });
+});
+
+describe("X-ray", () => {
+  it("lists the tokens of what it points at and changes them", async () => {
+    const page = await site(); // from disk the browser hides stylesheets from scripts
+    await page.goto(`${env.url}/#/components/button`);
+    await page.waitForSelector("main h1");
+    await page.getByRole("button", { name: "X-ray: show the tokens behind this page" }).click();
+    await page.locator(".dk-stage__host button").click({ position: { x: 6, y: 20 } });
+    await expect.poll(() => page.locator(".dk-lens").textContent()).toContain("--vui-primary");
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Escape");
+    await expect.poll(() => page.locator("html[data-xray]").count()).toBe(0);
+    expect(page.problems).toEqual([]);
+    await page.context().close();
+  });
+});
+
+describe("accessibility of the site", () => {
+  it("has no violations on a sample of pages, light and dark, wide and narrow", { timeout: 300000 }, async () => {
     const found = {};
-    for (const theme of ["light", "dark"]) {
-      await go(page, "/components/button");
-      await page.locator(`.site-top .vui-themes__option[data-value="${theme}"]`).click();
-      await page.waitForFunction((t) => document.documentElement.dataset.theme === t, theme);
-      for (const to of ["/", "/guides/install", "/components/button", "/components/input", "/components/data-table", "/components/code-editor", "/components/rich-text-editor",
-        "/components/modal", "/components/select", "/utilities", "/icons", "/guides/transitions", "/components/sidebar", "/components/terminal", "/components/video-player"]) {
-        await go(page, to);
-        await page.waitForTimeout(150);
-        // Disabled and loading examples are inactive on purpose; WCAG 1.4.3 does not ask contrast of them.
-        const result = await page.evaluate(async () => (await window.axe.run({ exclude: [[".site-variant[data-inactive]"]] }, { resultTypes: ["violations"] })).violations.map((v) => `${v.id} x${v.nodes.length}: ${v.nodes[0].html.slice(0, 120)}`));
-        if (result.length) found[`${theme} ${to}`] = result;
+    for (const colorScheme of ["light", "dark"]) {
+      for (const width of [1280, 390]) {
+        const page = await open("/components/button", { colorScheme, viewport: { width, height: 900 } });
+        await page.addScriptTag({ path: AXE });
+        for (const to of ["/", "/guides/install", "/components/button", "/components/input", "/components/data-table", "/components/code-editor", "/components/rich-text-editor",
+          "/components/modal", "/components/select", "/utilities", "/icons", "/guides/transitions", "/components/sidebar", "/components/terminal", "/components/video-player", "/nothing"]) {
+          await go(page, to);
+          await page.waitForTimeout(150);
+          // Disabled and loading demos are inactive on purpose (WCAG 1.4.3), and a demo shown several times has the same name each time.
+          const result = await page.evaluate(async () => {
+            const { violations } = await window.axe.run({ exclude: [["[data-disabled]"], ["[aria-busy=true]"]] }, { resultTypes: ["violations"] });
+            const repeated = (v) => v.id === "landmark-unique" && v.nodes.every((n) => document.querySelector(n.target.join(" "))?.closest(".dk-stage__host, .dk-example__stage"));
+            return violations.filter((v) => !repeated(v)).map((v) => `${v.id} x${v.nodes.length}: ${v.nodes[0].html.slice(0, 160)}`);
+          });
+          if (result.length) found[`${colorScheme} ${width} ${to}`] = result;
+        }
+        await page.context().close();
       }
     }
     expect(found).toEqual({});
-    await page.context().close();
   });
 });

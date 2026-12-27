@@ -9,7 +9,7 @@ const example = exampleOf;
 const open = async (route) => {
   const page = await newPage(env.browser, { reducedMotion: "reduce" });
   await gotoComponent(page, env, route);
-  await page.waitForSelector(".site-stage--example");
+  await page.waitForSelector(".dk-example__stage[data-demo=example]");
   return page;
 };
 const shot = (page, name) => page.screenshot({ path: `/tmp/shots/open-${name}.png` });

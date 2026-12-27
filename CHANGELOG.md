@@ -3,6 +3,26 @@
 All notable changes to `@vemox/vanilla-ui` are recorded here. The project follows [Semantic Versioning](https://semver.org/);
 before 1.0.0 a minor version may change the API, and the notes say how.
 
+## Unreleased
+
+The documentation site has a new design. The components work and look as before.
+
+### Changed
+
+- The documentation site, its landing page and the theme studio are rebuilt on a design kit made for both libraries of vemox. The
+  site wears its own theme; the package keeps its blue. Export the untouched theme from the studio to get the look of the site.
+- Addresses of the old site, links from the old theme studio and themes stored in the browser keep working.
+- Icons and utilities are guides now. Every component page shows all examples of its component.
+
+### Added
+
+- X-ray on every page of the site: press X, point at something, and see and change the design tokens that paint it.
+- Themes can be saved, duplicated and compared in the theme studio.
+
+### Fixed
+
+- The descriptions of many options in the documentation held leftovers of source comments. They are clean, and every option has one.
+
 ## 0.1.3 — 2026-12-26
 
 Vanilla UI has its own logo and colour. The components work as before.

@@ -22,6 +22,7 @@ function structure() {
   }
   for (const attr of ["aria-labelledby", "aria-describedby", "aria-controls", "aria-activedescendant"]) {
     for (const el of document.querySelectorAll(`[${attr}]`)) {
+      if (el.closest("dialog:not([open])")) continue;
       if (attr === "aria-controls" && el.getAttribute("aria-expanded") === "false") continue; // popups mount on first open
       for (const ref of el.getAttribute(attr).split(/\s+/)) if (!document.getElementById(ref)) problems.push(`${attr} -> missing ${ref}`);
     }
@@ -51,7 +52,7 @@ function contrastProblems() {
     return layers.reverse().reduce((under, layer) => over(layer, under), rgba(getComputedStyle(document.body).backgroundColor).slice(0, 3));
   };
   const problems = [];
-  const texts = [...document.querySelectorAll(".site-stage--example")].flatMap((stage) => {
+  const texts = [...document.querySelectorAll(".dk-example__stage[data-demo=example]")].flatMap((stage) => {
     const walker = document.createTreeWalker(stage, NodeFilter.SHOW_TEXT);
     const out = [];
     for (let node = walker.nextNode(); node; node = walker.nextNode()) out.push(node);
@@ -88,7 +89,7 @@ describe("every documentation page with examples", () => {
     await setTheme(page, "light");
     await page.screenshot({ path: `/tmp/shots/page-${id}.png`, fullPage: true });
     await page.setViewportSize({ width: 360, height: 780 });
-    found.overflow = await page.evaluate(() => (document.documentElement.scrollWidth > 361 ? [...document.querySelectorAll("main *")].filter((el) => el.getBoundingClientRect().right > 361 && !el.closest("pre, table, .site-stage *:is([role=region])")).slice(0, 4).map((el) => `${el.tagName}.${el.className}`) : []));
+    found.overflow = await page.evaluate(() => (document.documentElement.scrollWidth > 361 ? [...document.querySelectorAll("main *")].filter((el) => el.getBoundingClientRect().right > 361 && !el.closest("pre, table, .dk-stage__host *:is([role=region])")).slice(0, 4).map((el) => `${el.tagName}.${el.className}`) : []));
     await page.screenshot({ path: `/tmp/shots/mobile-${id}.png`, fullPage: true });
     found.console = page.problems;
     await page.context().close();

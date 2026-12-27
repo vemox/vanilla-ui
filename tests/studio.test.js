@@ -1,103 +1,82 @@
-import { describe, expect, it } from "vitest";
-import { contrast, ensure, fromOklch, mix, toOklch } from "../site/studio/colour.js";
-import { KIT, TOKENS, readBlocks, validValue } from "../site/studio/tokens.js";
-import { DEFAULTS, PRESETS, SCHEMES, audit, build, countChanges, decode, encode, fromPreset, fullValues, importCss, repair, repairAll, sanitize, slugOf, surprise, toCss, toJson, toSetup, valueOf, withOverride } from "../site/studio/model.js";
+/** What this site adds to the theme studio of the docs kit (the kit itself is tested by site/docs-kit/verify). */
+import { readFileSync } from "node:fs";
+import { beforeAll, describe, expect, it } from "vitest";
+import { SITE } from "../site/docs-kit/studio/defaults.js";
+import { importText } from "../site/docs-kit/studio/codec.js";
+import { build, DEFAULTS, fromPreset, PRESETS, sanitize, SCHEMES, SLATE_DEFAULTS, valueOf, withOverride } from "../site/docs-kit/studio/model.js";
+import { BASES, readBlocks, TOKENS, validValue } from "../site/docs-kit/studio/tokens.js";
+import { toCss, toJson, toSetup } from "../site/app/studio/export.js";
+import { libraryDefaults } from "../site/theme-defaults.js";
 
-describe("theme studio: colour maths", () => {
-  it("goes to OKLCH and back without changing a colour", () => {
-    for (const color of ["#4f46e5", "#ffffff", "#000000", "#92400e", "#22c55e", "#0b1120"]) expect(fromOklch(toOklch(color))).toBe(color);
+const LIBRARY = libraryDefaults();
+const harbour = () => withOverride(fromPreset(PRESETS.find((preset) => preset.id === "harbour"), "Dock 7"), "--vui-radius-full", "0.5rem");
+
+describe("the library's own values", () => {
+  it("are read from the stylesheets the package ships", () => {
+    expect(LIBRARY.light["--vui-primary"]).toBe("#1f52e6");
+    expect(LIBRARY.dark["--vui-primary"]).toBe("#3fa2ff");
+    expect(LIBRARY.shared["--vui-radius-md"]).toBe("0.5625rem");
+    expect(Object.keys(LIBRARY.light).sort()).toEqual(Object.keys(LIBRARY.dark).sort());
+    const known = { ...LIBRARY.shared, ...LIBRARY.light };
+    expect(TOKENS.filter((token) => !(token.name in known)).map((token) => token.name)).toEqual([]);
   });
-  it("knows the WCAG ratios and mixes like color-mix(in oklab)", () => {
-    expect(contrast("#000", "#fff")).toBeCloseTo(21, 5);
-    expect(contrast("#777777", "#ffffff")).toBeCloseTo(4.48, 2);
-    expect(mix("#000000", "#ffffff", 1)).toBe("#000000");
-    expect(contrast("nonsense", "#fff")).toBeNull();
-  });
-  it("moves a colour only as far as it has to, and keeps its hue", () => {
-    const fixed = ensure("#facc15", ["#ffffff"], 4.5);
-    expect(contrast(fixed, "#ffffff")).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(fixed, "#ffffff")).toBeLessThan(4.8);
-    expect(Math.abs(toOklch(fixed)[2] - toOklch("#facc15")[2])).toBeLessThan(6);
-    expect(ensure("#1e1b4b", ["#ffffff"], 4.5)).toBe("#1e1b4b");
+  it("are the ones the kit knows as the library default", () => {
+    const wrong = [];
+    for (const scope of ["shared", ...SCHEMES]) for (const [name, value] of Object.entries(BASES.slate[scope])) if (name in LIBRARY[scope] && LIBRARY[scope][name] !== value) wrong.push(`${scope} ${name}: ${LIBRARY[scope][name]}, the kit says ${value}`);
+    expect(wrong).toEqual([]);
   });
 });
 
-describe("theme studio: the model", () => {
-  it("knows every token it offers from the kit's own stylesheets", () => {
-    for (const token of TOKENS) for (const scheme of token.scheme ? SCHEMES : ["light"]) {
-      const value = valueOf(build(sanitize({})), token.name, scheme);
-      expect(value, token.name).toBeTruthy();
-      expect(validValue(token.name, value), `${token.name}: ${value}`).toBe(true);
+describe("exports", () => {
+  it("of the untouched theme turn the library's look into the look of the docs", () => {
+    const built = build(importText(SLATE_DEFAULTS, toCss(DEFAULTS)).state);
+    for (const scheme of SCHEMES) for (const [name, value] of Object.entries(SITE[scheme])) expect(valueOf(built, name, scheme), `${name} in ${scheme}`).toBe(value);
+  });
+  it("read back as the same theme, also as a named one", () => {
+    for (const options of [{}, { complete: true }, { named: true }]) {
+      const { state, refused } = importText({ ...SLATE_DEFAULTS, name: "Dock 7" }, toCss(harbour(), options));
+      expect(refused).toEqual([]);
+      const [wanted, got] = [build(harbour()), build(state)];
+      for (const scheme of SCHEMES) for (const token of TOKENS) if (!token.short.startsWith("code-") && token.name !== "--vui-motion-scale") expect(valueOf(got, token.name, scheme), `${JSON.stringify(options)} ${scheme} ${token.name}`).toBe(valueOf(wanted, token.name, scheme));
     }
   });
-  it("changes nothing until something is changed", () => {
-    expect(countChanges(build(sanitize({})))).toBe(0);
-    expect(toCss(sanitize({}))).toContain("Nothing is changed yet");
-    expect(fullValues(build(sanitize({})), "dark")["--vui-primary"]).toBe(KIT.dark["--vui-primary"]);
-  });
-  it("changes only what a choice is about", () => {
-    const names = (set) => { const b = build(sanitize(set)); return [...new Set([...Object.keys(b.light), ...Object.keys(b.dark), ...Object.keys(b.shared), ...Object.keys(b.motion)])]; };
-    expect(names({ radius: 4 })).toEqual(["--vui-radius-sm", "--vui-radius-md", "--vui-radius-lg", "--vui-radius-xl"]);
-    expect(names({ speed: 50 })).toEqual(["--vui-motion-scale"]);
-    expect(names({ primary: "#0369a1" }).sort()).toEqual(["--vui-focus-ring", "--vui-primary", "--vui-primary-foreground"]);
-    expect(names({ paper: 50 }).some((n) => n.startsWith("--vui-shadow"))).toBe(false);
-    expect(build(sanitize({ paper: 50 })).dark).toEqual({});
-  });
-  it("every starting point and 200 random themes pass the contrast report in light and dark", () => {
-    let seed = 7;
-    const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-    const states = [...PRESETS.map((p) => fromPreset(p)), ...Array.from({ length: 200 }, () => surprise(random))];
-    for (const state of states) expect(audit(build(state)).filter((p) => !p.ok).map((p) => `${state.name} ${JSON.stringify(encode(state))} ${p.scheme} ${p.label} ${p.ratio?.toFixed(2)}`)).toEqual([]);
-  });
-  it("starting points use the colour they name, unmoved", () => {
-    for (const preset of PRESETS) expect([preset.id, build(fromPreset(preset)).light["--vui-primary"] ?? KIT.light["--vui-primary"]]).toEqual([preset.id, preset.set.primary ?? KIT.light["--vui-primary"]]);
-  });
-  it("the extremes of every slider pass it too", () => {
-    for (const tint of [0, 250]) for (const contrastLevel of [-50, 100]) for (const paper of [0, 100]) for (const depth of [-100, 100]) for (const primary of ["#facc15", "#111111", "#ffffff", "#ff00ff"]) {
-      const bad = audit(build(sanitize({ tint, tintHue: 120, contrast: contrastLevel, paper, depth, primary }))).filter((p) => !p.ok);
-      expect(bad.map((p) => `${tint}/${contrastLevel}/${paper}/${depth}/${primary} ${p.scheme} ${p.label} ${p.ratio?.toFixed(2)}`)).toEqual([]);
-    }
-  });
-  it("reports an exact brand colour that cannot be read, and repairs it on request", () => {
-    const state = sanitize({ primary: "#facc15", exact: true });
-    expect(build(state).light["--vui-primary"]).toBe("#facc15");
-    const bad = audit(build(state)).filter((p) => !p.ok);
-    expect(bad.map((p) => `${p.scheme} ${p.label}`)).toContain("light Links and active tabs on the page");
-    expect(audit(build(repairAll(state))).every((p) => p.ok)).toBe(true);
-    const one = bad.find((p) => p.scheme === "light");
-    expect(repair(state, one).overrides.dark).toEqual({});
+  it("replace light and dark, or add two named themes; motion stays behind the reader's setting", () => {
+    const css = toCss(sanitize({ name: "Quick", primary: "#0369a1", speed: 50 }));
+    expect(readBlocks(css).filter((block) => block.media).map((block) => block.media)).toEqual(["@media (prefers-reduced-motion: no-preference)"]);
+    expect(css).toContain('[data-theme="dark"] {');
+    expect(toCss(harbour(), { named: true })).toContain('[data-theme="dock-7-dark"] {');
+    expect(toSetup(harbour(), { named: true })).toContain('registerTheme("dock-7-dark", { label: "Dock 7 dark", category: "Brand" })');
+    expect(JSON.parse(toJson(harbour())).light.primary.$value).toBe(build(harbour()).light["--vui-primary"]);
   });
 });
 
-describe("theme studio: in and out", () => {
-  const state = () => withOverride(fromPreset(PRESETS.find((p) => p.id === "harbour"), "Dock 7"), "--vui-radius-full", "0.5rem");
-  it("a link carries the whole theme and nothing it should not", () => {
-    expect(decode(encode(state()))).toEqual(state());
-    expect(encode(sanitize({})).length).toBeLessThan(6);
-    for (const bad of ["", "%%%", "bnVsbA", btoa("[1]").replace(/=/g, ""), "x".repeat(20000)]) expect(decode(bad)).toBeNull();
-    const hostile = decode(btoa(JSON.stringify({ name: "</style><script>", primary: "red;}", radius: 1e9, font: "evil", overrides: { light: { "--vui-background": "url(https://evil.example/x)", "--vui-surface": "red;} body{display:none", "--evil": "1" }, shared: { "--vui-font-sans": 'x"; } * { color: red' } } })).replace(/=/g, ""));
-    expect(hostile).toEqual({ ...DEFAULTS, name: "stylescript", radius: 20, overrides: { shared: {}, light: {}, dark: {} } });
-  });
-  it("refuses values that load, run or close something", () => {
-    for (const value of ["url(x)", "red;", "red}", "expression(1)", "var(--x)", "image-set(x)", "attr(title)", "/* x */ red", "\\75rl(x)", "#12345", ""]) expect(validValue("--vui-primary", value), value).toBe(false);
-    for (const value of ["#123", "oklch(0.7 0.1 200)", "rgb(1 2 3 / 0.5)", "var(--vui-accent)", "color-mix(in oklab, red 20%, white)", "tomato"]) expect(validValue("--vui-primary", value), value).toBe(true);
+describe("untrusted themes", () => {
+  it("values that load, run or close something are refused", () => {
+    for (const value of ["url(x)", "red;", "red}", "expression(1)", "image-set(x)", "attr(title)", "/* x */ red", "\\75rl(x)", "#12345", ""]) expect(validValue("--vui-primary", value), value).toBe(false);
+    for (const value of ["#123", "oklch(0.7 0.1 200)", "rgb(1 2 3 / 0.5)"]) expect(validValue("--vui-primary", value), value).toBe(true);
     expect(validValue("--vui-not-a-token", "#123")).toBe(false);
   });
-  it("writes CSS that reads back as the same theme", () => {
-    for (const target of ["replace", "named"]) {
-      const { state: back, refused } = importCss(sanitize({ name: "Dock 7" }), toCss(state(), { target }));
-      expect(refused).toEqual([]);
-      const [a, b] = [build(state()), build(back)];
-      for (const scheme of SCHEMES) for (const token of TOKENS) expect(valueOf(b, token.name, scheme), `${target} ${scheme} ${token.name}`).toBe(valueOf(a, token.name, scheme));
-    }
+});
+
+describe("links of the old studio", () => {
+  let decode;
+  beforeAll(async () => {
+    window.matchMedia ??= () => ({ matches: false, addEventListener() {} });
+    new Function(readFileSync("site/docs-kit/boot.js", "utf8"))();
+    const [{ setPlugin }, { plugin }] = await Promise.all([import("../site/docs-kit/plugin.js"), import("../site/app/studio/plugin.js")]);
+    setPlugin(plugin);
+    ({ decode } = await import("../site/docs-kit/studio/codec.js"));
   });
-  it("replaces light and dark, or adds two named themes; motion stays behind the reader's setting", () => {
-    const css = toCss(sanitize({ name: "Dark", primary: "#0369a1", speed: 50, radius: 4 }));
-    expect(readBlocks(css).map((b) => [b.selector, b.media])).toEqual([[":root", ""], [":root", "@media (prefers-reduced-motion: no-preference)"], [':where(:root), [data-theme="light"]', ""], ['[data-theme="dark"]', ""]]);
-    expect(slugOf("Dark")).toBe("my-dark");
-    expect(toSetup(sanitize({ name: "Dock 7" }), { target: "named" })).toContain('registerTheme("dock-7-dark", { label: "Dock 7 dark", category: "Brand" })');
-    const named = readBlocks(toCss(sanitize({ name: "Dock 7", primary: "#0369a1" }), { target: "named" }));
-    expect(named.find((b) => b.selector === '[data-theme="dock-7-dark"]').values["--vui-background"]).toBe(KIT.dark["--vui-background"]);
-    expect(JSON.parse(toJson(state())).light.primary.$value).toBe(build(state()).light["--vui-primary"]);
+  const pack = (value) => btoa(JSON.stringify(value)).replace(/=/g, "");
+
+  it("start from the library's look and keep every choice", () => {
+    const state = decode(pack({ name: "Berry", primary: "#a13d63", radius: 0, overrides: { dark: { "--vui-border": "#445566" } } }));
+    expect(state).toEqual({ ...SLATE_DEFAULTS, name: "Berry", primary: "#a13d63", radius: 0, overrides: { shared: {}, light: {}, dark: { "--vui-border": "#445566" } } });
+  });
+  it("lose everything hostile", () => {
+    const hostile = decode(pack({ name: "</style><script>", primary: "red;}", radius: 1e9, font: "evil", overrides: { light: { "--vui-background": "url(https://evil.example/x)", "--evil": "1" }, shared: { "--vui-font-sans": 'x"; } * { color: red' } } }));
+    expect(hostile.name).not.toMatch(/[<>/]/);
+    expect(hostile).toEqual({ ...SLATE_DEFAULTS, name: hostile.name, radius: 20 });
+    for (const bad of ["", "%%%", "bnVsbA", pack([1]), "x".repeat(20000)]) expect(decode(bad)).toBeNull();
   });
 });

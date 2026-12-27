@@ -3,7 +3,7 @@ import { gotoComponent, newPage, start } from "./helpers.js";
 
 let env;
 /** Every moved example on the open docs page (not its live preview, variants or recipes). */
-const stages = (page) => page.locator(".site-stage--example");
+const stages = (page) => page.locator(".dk-example__stage[data-demo=example]");
 beforeAll(async () => { env = await start(); });
 afterAll(async () => { await env.stop(); });
 
@@ -17,7 +17,7 @@ const done = async (page) => {
   expect(page.problems).toEqual([]);
   await page.context().close();
 };
-const events = (page) => page.evaluate(() => document.querySelector('.site-stage--example [data-vui="scheduler"]').getEvents());
+const events = (page) => page.evaluate(() => document.querySelector('.dk-example__stage[data-demo=example] [data-vui="scheduler"]').getEvents());
 const drag = async (page, from, dx, dy) => {
   const box = await from.boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + 5);
@@ -72,11 +72,11 @@ describe("scheduler in a browser", () => {
 describe("media in a browser", () => {
   it("plays and seeks real audio", async () => {
     const page = await open("MediaPlayer", ".vui-player");
-    await page.waitForFunction(() => document.querySelector(".site-stage--example .vui-player audio").duration > 1.9);
+    await page.waitForFunction(() => document.querySelector(".dk-example__stage[data-demo=example] .vui-player audio").duration > 1.9);
     await stages(page).locator('[data-action="play"]').click();
-    await page.waitForFunction(() => document.querySelector(".site-stage--example .vui-player audio").currentTime > 0.2);
+    await page.waitForFunction(() => document.querySelector(".dk-example__stage[data-demo=example] .vui-player audio").currentTime > 0.2);
     await stages(page).locator('[data-action="play"]').click();
-    expect(await page.evaluate(() => document.querySelector(".site-stage--example .vui-player audio").paused)).toBe(true);
+    expect(await page.evaluate(() => document.querySelector(".dk-example__stage[data-demo=example] .vui-player audio").paused)).toBe(true);
     await stages(page).locator(".vui-player__seek").focus();
     await page.keyboard.press("End");
     expect(await stages(page).locator(".vui-player__time").textContent()).toContain("0:02 / 0:02");
@@ -104,7 +104,7 @@ describe("media in a browser", () => {
 describe("filter and pivot in a browser", () => {
   it("filters the table while typing", async () => {
     const page = await open("FilterBuilder", ".vui-filter");
-    const rows = page.locator(".site-stage--example table tbody tr");
+    const rows = page.locator(".dk-example__stage[data-demo=example] table tbody tr");
     expect(await rows.count()).toBe(2);
     await stages(page).locator(".vui-filter input").fill("250");
     expect(await rows.count()).toBe(1);

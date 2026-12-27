@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { contrast, gotoComponent, newPage, setTheme, start, recordAnimations } from "./helpers.js";
 
 let env;
-const stages = (page) => page.locator(".site-stage--example");
+const stages = (page) => page.locator(".dk-example__stage[data-demo=example]");
 beforeAll(async () => { env = await start(); });
 afterAll(async () => { await env.stop(); });
 

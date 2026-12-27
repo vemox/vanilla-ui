@@ -760,4 +760,45 @@ EmptySearch.filtersActive Filters are narrowing the results.
 EmptySearch.tips What to try (replaces the default tips).
 EmptySearch.onClearFilters Adds "Clear filters".
 EmptySearch.onSuggestion Called with the suggestion chosen.
+closeOnBackdrop A click beside the panel closes it.
+closeOnEscape The Escape key closes it.
+accept File types that can be chosen, for example ".pdf,image/*".
+maxSize Largest file allowed, in bytes.
+maxFiles How many files can be held at once.
+startLabel Label of the field for the first day.
+minSelected Fewest boxes that must be checked.
+maxSelected Most boxes that can be checked.
+Popover.offset Distance between the trigger and the panel, in pixels.
+Pagination.pageCount Number of pages.
+DropZone.onFiles Called with the files that passed validation (standalone use).
+DropZone.browseLabel The words that look like a link and open the file dialog.
+Uploader.autoUpload Start each upload as soon as its file is added.
+Uploader.concurrency How many files upload at the same time.
+Uploader.onSuccess Called with the item when its upload has finished.
+DataTable.selectable Add a checkbox or a radio button to every row.
+DataTable.pageSizeOptions Choices in the "Rows per page" menu.
+DataTable.searchable Show the search field above the table.
+DataTable.searchPlaceholder Placeholder of the search field.
+DataTable.rowOrder Controlled: row ids in the order they are shown.
+DataTable.resizableColumns Let the reader drag a column edge to change its width.
+DataTable.expandedIds Controlled: ids of the rows that are open.
+DataTable.defaultExpandedIds Ids of the rows that are open at the start.
+DataTable.density Height of the rows.
+DataTable.densityToggle Show a button that changes the row height.
+DataTable.rowClass Returns extra class names for a row.
+DataTable.noResultsMessage Text shown when search or filters match no row.
+DataTable.onStateChange Called with the whole state and the name of the part that changed: sorting, filters, page and so on.
+TreeTable.selectable Add a checkbox or a radio button to every row.
+TreeTable.pageSizeOptions Choices in the "Rows per page" menu.
+TreeTable.searchable Show the search field above the table.
+TreeTable.searchPlaceholder Placeholder of the search field.
+TreeTable.rowOrder Controlled: row ids in the order they are shown.
+TreeTable.resizableColumns Let the reader drag a column edge to change its width.
+TreeTable.expandedIds Controlled: ids of the rows that are open.
+TreeTable.defaultExpandedIds Ids of the rows that are open at the start.
+TreeTable.density Height of the rows.
+TreeTable.densityToggle Show a button that changes the row height.
+TreeTable.rowClass Returns extra class names for a row.
+TreeTable.noResultsMessage Text shown when search or filters match no row.
+TreeTable.onStateChange Called with the whole state and the name of the part that changed: sorting, filters, page and so on.
 `);

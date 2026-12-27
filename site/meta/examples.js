@@ -280,7 +280,7 @@ async function load(state) {
 }
 load(table.getState());
 mount.append(table);` },
-    { title: "Empty, loading and error states", code: `const table = DataTable({ label: "Orders", rows: [], emptyMessage: "No orders yet.", columns: [{ key: "id", header: "Order" }, { key: "total", header: "Total", align: "end" }] });
+    { title: "Empty, loading and error states", code: `const table = DataTable({ label: "New orders", rows: [], emptyMessage: "No orders yet.", columns: [{ key: "id", header: "Order" }, { key: "total", header: "Total", align: "end" }] });
 mount.append(
   Button({ label: "Show loading", variant: "outline", onClick: () => table.update({ loading: true, error: null }) }),
   Button({ label: "Show error", variant: "outline", onClick: () => table.update({ loading: false, error: "Could not load orders.", onRetry: () => table.update({ error: null, rows: [{ id: "A-1001", total: "$42.00" }] }) }) }),

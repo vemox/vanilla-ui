@@ -10,11 +10,11 @@ const open = async (options = {}) => {
   await gotoComponent(page, env, "RichTextEditor");
   return page;
 };
-const writing = (page) => page.locator(".site-stage--example").nth(0);
-const value = (page) => page.evaluate(() => document.querySelector('.site-stage--example [data-vui="rich-text-editor"]').getValue());
+const writing = (page) => page.locator(".dk-example__stage[data-demo=example]").nth(0);
+const value = (page) => page.evaluate(() => document.querySelector('.dk-example__stage[data-demo=example] [data-vui="rich-text-editor"]').getValue());
 /** An empty editor with the caret in it. */
 async function blank(page) {
-  await page.evaluate(() => { const e = document.querySelector('.site-stage--example [data-vui="rich-text-editor"]'); e.setValue(""); });
+  await page.evaluate(() => { const e = document.querySelector('.dk-example__stage[data-demo=example] [data-vui="rich-text-editor"]'); e.setValue(""); });
   await writing(page).getByRole("textbox").click();
 }
 const tool = (page, name) => writing(page).getByRole("toolbar", { name: "Formatting" }).getByRole("button", { name, exact: true });
@@ -251,14 +251,14 @@ describe("clipboard, images and files", () => {
 
   it("uploads through the adapter with progress, cancel, retry and drop", async () => {
     const page = await open();
-    const box = page.locator(".site-stage--example").nth(1);
+    const box = page.locator(".dk-example__stage[data-demo=example]").nth(1);
     await box.getByRole("textbox").click();
     const chooser = () => box.locator("input[type=file]");
     const uploading = await watch(box, ".vui-rte__upload");
     await chooser().setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("x".repeat(500)) });
     await expect.poll(uploading).toBe(true);
     await box.locator(".vui-rte__file").waitFor();
-    const html = () => page.evaluate(() => document.querySelectorAll('.site-stage--example [data-vui="rich-text-editor"]')[1].getValue());
+    const html = () => page.evaluate(() => document.querySelectorAll('.dk-example__stage[data-demo=example] [data-vui="rich-text-editor"]')[1].getValue());
     expect(await html()).toContain('data-attachment="" data-size="500" data-mime="text/plain"');
 
     // press Cancel the moment it shows: the simulated upload does not wait for a slow test machine
@@ -287,7 +287,7 @@ describe("clipboard, images and files", () => {
       const png = Uint8Array.from(atob("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhWpMIQAAAABJRU5ErkJggg=="), (c) => c.charCodeAt(0));
       const transfer = new DataTransfer();
       transfer.items.add(new File([png], "shot.png", { type: "image/png" }));
-      const area = document.querySelectorAll(".site-stage--example .vui-editor__area")[1];
+      const area = document.querySelectorAll(".dk-example__stage[data-demo=example] .vui-editor__area")[1];
       area.dispatchEvent(new DragEvent("drop", { dataTransfer: transfer, bubbles: true, cancelable: true }));
     });
     await box.locator("figure img").waitFor();

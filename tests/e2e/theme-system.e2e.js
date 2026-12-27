@@ -65,7 +65,7 @@ describe("CSS-only themes", () => {
 
   it("a preview shows a theme, then cancelling restores the look and removes every trace", async () => {
     const page = await open({ colorScheme: "light" });
-    await page.evaluate(() => window.vui.setTheme("light"));
+    await page.evaluate(() => { window.vui.initTheme(); window.vui.setTheme("light"); }); // the library's own store; the site keeps its choice elsewhere
     const before = await probe(page, "--vui-background");
     await page.evaluate(() => window.vui.previewTheme("dracula"));
     expect(await probe(page, "--vui-background")).toBe(await asRgb(page, fromFile("dracula", "--vui-background")));
@@ -102,7 +102,7 @@ describe("CSS-only themes", () => {
   it("ThemeSwitcher offers themes as they are registered and unregistered", async () => {
     const page = await open({ colorScheme: "light" });
     await useTestThemes(page); // "ocean" and "sunset", which the tests add themselves
-    const switcher = page.locator(".site-stage .vui-themes").first(); // the demo: the one in the bar is limited to light and dark
+    const switcher = page.locator(".dk-stage__host .vui-themes").first(); // the demo: the one in the bar is limited to light and dark
     const offered = () => switcher.evaluate((el) => [...el.querySelectorAll("[data-value]"), ...el.querySelectorAll(".vui-themes__more option")].map((n) => n.dataset?.value ?? n.value).filter(Boolean));
     const initial = await offered();
     expect(initial).toEqual(expect.arrayContaining(["light", "dark", "system", "nord", "ocean"]));
@@ -136,9 +136,9 @@ describe("CSS-only themes", () => {
   it("a component can carry its own theme: a dark terminal on a light page", async () => {
     const page = await newPage(env.browser, { colorScheme: "light" });
     await page.goto(componentUrl(env, "Terminal"));
-    await page.waitForSelector(".site-stage--example .vui-term");
+    await page.waitForSelector(".dk-example__stage[data-demo=example] .vui-term");
     await page.evaluate(() => window.vui.setTheme("light"));
-    const term = await page.locator(".site-stage--example .vui-term").first().evaluate((el) => getComputedStyle(el).backgroundColor);
+    const term = await page.locator(".dk-example__stage[data-demo=example] .vui-term").first().evaluate((el) => getComputedStyle(el).backgroundColor);
     expect(term).toBe(await asRgb(page, fromFile("dark", "--vui-background")));
     expect(await probe(page, "--vui-background")).toBe(await asRgb(page, fromFile("light", "--vui-background")));
     await page.context().close();

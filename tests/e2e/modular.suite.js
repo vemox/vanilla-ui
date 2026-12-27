@@ -20,7 +20,7 @@ const exportsOf = new Map(entries.map((entry) => [entry, [...read(`src/entries/$
 /** The page around the examples: the theme files, the examples' own helpers and a plain stage. */
 const HARNESS = `body { margin: 0; background: var(--vui-background); color: var(--vui-text); font-family: var(--vui-font-sans); line-height: 1.5; }
 main { display: block; width: 900px; padding: 16px; }
-.site-stage--example { display: flex; flex-wrap: wrap; gap: 0.75rem; padding: 1rem; margin-bottom: 1rem; }`;
+.dk-example__stage { display: flex; flex-wrap: wrap; gap: 0.75rem; padding: 1rem; margin-bottom: 1rem; }`;
 const app = [read("dist/themes/index.css"), read("site/app/examples.css"), HARNESS];
 const complete = [read("dist/vanilla-ui.css"), ...app];
 /** Entries whose exports the example code names. */
@@ -87,7 +87,7 @@ describe("per-component stylesheets", () => {
     await bare(page, complete);
     await page.evaluate((codes) => {
       for (const code of codes) {
-        const mount = Object.assign(document.createElement("div"), { className: "site-stage--example" });
+        const mount = Object.assign(document.createElement("div"), { className: "dk-example__stage" });
         document.querySelector("main").append(mount);
         const scope = { ...window.vui, mount, sample: window.vuiSite.sample };
         new Function(...Object.keys(scope), `"use strict";\n${code}`)(...Object.values(scope));

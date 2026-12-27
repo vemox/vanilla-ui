@@ -36,12 +36,12 @@ describe("DataTable in a real browser (client mode)", () => {
     const t = ex(page);
     await t.getByRole("button", { name: "Next page" }).click();
     await t.getByRole("searchbox").fill("PERSON 87"); // (a query like "07" would also match joined dates such as 2021-01-07)
-    await page.waitForFunction(() => document.querySelectorAll(".site-stage--example")[0].querySelectorAll("tbody tr[data-row-id]:not([aria-hidden=true])").length === 1);
+    await page.waitForFunction(() => document.querySelectorAll(".dk-example__stage[data-demo=example]")[0].querySelectorAll("tbody tr[data-row-id]:not([aria-hidden=true])").length === 1);
     expect(await names(t)).toEqual(["Person 87"]);
     await t.getByRole("searchbox").fill("zzz");
     await t.getByText("No results match your search.").waitFor();
     await t.getByRole("button", { name: "Clear search" }).click();
-    await page.waitForFunction(() => document.querySelectorAll(".site-stage--example")[0].querySelectorAll("tbody tr[data-row-id]:not([aria-hidden=true])").length === 10);
+    await page.waitForFunction(() => document.querySelectorAll(".dk-example__stage[data-demo=example]")[0].querySelectorAll("tbody tr[data-row-id]:not([aria-hidden=true])").length === 10);
     expect(await t.getByRole("searchbox").inputValue()).toBe("");
   });
 
@@ -155,7 +155,7 @@ describe("DataTable in a real browser (server mode and states)", () => {
     const page = await newPage(env.browser);
     // the first load starts with the page, so the watching has to start before it
     await page.addInitScript(() => new MutationObserver(() => {
-      const table = document.querySelectorAll(".site-stage--example")[1];
+      const table = document.querySelectorAll(".dk-example__stage[data-demo=example]")[1];
       if (table?.querySelector("[aria-busy=true]") && table.textContent.includes("Loading…")) window.sawLoading = true;
     }).observe(document, { subtree: true, childList: true, attributes: true }));
     await gotoComponent(page, env, "DataTable");
@@ -166,7 +166,7 @@ describe("DataTable in a real browser (server mode and states)", () => {
     const busy = await watch(t, "[aria-busy=true]");
     await t.getByRole("button", { name: /^Title/ }).click(); // ascending by title: "Ticket 1", "Ticket 10", ...
     await expect.poll(busy).toBe(true);
-    await page.waitForFunction(() => document.querySelectorAll(".site-stage--example")[1].querySelector("[aria-busy=true]") === null, null, { timeout: 4000 });
+    await page.waitForFunction(() => document.querySelectorAll(".dk-example__stage[data-demo=example]")[1].querySelector("[aria-busy=true]") === null, null, { timeout: 4000 });
     expect(await visibleRows(t).first().locator("td").first().innerText()).toBe("Ticket 1");
     await t.getByRole("searchbox").fill("ticket 24");
     // Wait for the RESULT, not for "idle": the search is debounced, so "nothing is loading" is already true before it has been applied.

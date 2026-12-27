@@ -1,18 +1,32 @@
-/*
- * The vanilla-ui documentation site and landing page. `npm run dev` serves it; `npm run build:site` writes it to
- * docs/ as one classic script and one stylesheet, so it opens from GitHub Pages under any path and from file://.
- */
+import "../docs-kit/layers.css";
 import "../../src/styles/index.css";
 import "../../src/themes/index.css";
-import "./site.css";
-import "./studio.css";
+import "../docs-kit/tokens.css";
+import "../docs-kit/derived.css";
+import "../docs-kit/base.css";
+import "../docs-kit/shell.css";
+import "../docs-kit/controls.css";
+import "../docs-kit/pages.css";
+import "../docs-kit/lens.css";
+import "../docs-kit/studio/studio.css";
 import "./examples.css";
+import "./content.css";
 import * as lib from "../../src/index.js";
-import { startSite } from "./frame.js";
-import { startPreview } from "../studio/preview.js";
+import { createDocs } from "../docs-kit/docs.js";
+import { sample } from "../samples.js";
+import config from "./docs.config.js";
+import { catalog, content } from "./content.js";
+import { failures } from "./examples.js";
+import { leaveKeysToDemos } from "./keys.js";
+import { followScheme, offerLightAndDarkOnly } from "./scheme.js";
 
-// The library is on window for anyone who wants to try it from the console (the browser tests use it too).
+const THEMES = { nord: "Nord", midnight: "Midnight", dracula: "Dracula", solarized: "Solarized" };
+const isPreview = location.hash === "#/studio-preview" && window.parent !== window;
+
 window.vui = lib;
-// The theme studio shows its preview in a frame of this same page, so the built site stays one script and one stylesheet.
-if (location.hash === "#/studio-preview" && window.parent !== window) startPreview(lib);
-else startSite(lib);
+for (const [name, label] of Object.entries(THEMES)) lib.registerTheme(name, { label, category: "Bundled" });
+document.getElementById("app").replaceChildren();
+if (!isPreview) followScheme(lib);
+const docs = leaveKeysToDemos(() => createDocs(config, content));
+if (docs) offerLightAndDarkOnly(document);
+window.vuiSite = { catalog, failures, sample, routes: catalog.components.map((component) => component.href), iconCount: lib.listIcons().length };

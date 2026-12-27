@@ -19,7 +19,7 @@ describe("Toast in a real browser", () => {
     await toast.waitFor();
     expect(await toast.innerText()).toContain("Changes saved");
     await settled(page);
-    const [box, vp] = await Promise.all([toast.boundingBox(), page.evaluate(() => ({ w: innerWidth, h: innerHeight }))]);
+    const [box, vp] = await Promise.all([toast.boundingBox(), page.evaluate(() => ({ w: document.body.getBoundingClientRect().width, h: innerHeight }))]);
     expect(Math.round(vp.w - (box.x + box.width))).toBeLessThanOrEqual(20);
     expect(Math.round(vp.h - (box.y + box.height))).toBeLessThanOrEqual(20);
     await page.screenshot({ path: "/tmp/shots/toast.png" });

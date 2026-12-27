@@ -2,9 +2,9 @@
  * Layout helpers for the examples in site/meta/examples.js: the stage that lays an example out in a wrapping row, and the
  * ex-* classes the example code uses. Plain CSS with kit tokens only; tests/e2e/modular.e2e.js loads this file on its own.
  */
-.site-stage--example { align-items: center; align-content: flex-start; justify-content: flex-start; }
-.site-stage--example > :is([data-vui="input"], [data-vui="alert"], [data-vui="rich-text-editor"], [data-vui="breadcrumbs"], [data-vui="stepper"], [data-vui="checkbox-group"], .ex-form) { flex: 1 1 100%; }
-.site-stage--example > :is([data-vui="combobox"], [data-vui="multi-select"], [data-vui="tag-input"]) { width: min(100%, 22rem); }
+.dk-example__stage { align-content: flex-start; justify-content: flex-start; }
+.dk-example__stage > :is([data-vui="input"], [data-vui="alert"], [data-vui="rich-text-editor"], [data-vui="breadcrumbs"], [data-vui="stepper"], [data-vui="checkbox-group"], .ex-form) { flex: 1 1 100%; }
+.dk-example__stage > :is([data-vui="combobox"], [data-vui="multi-select"], [data-vui="tag-input"]) { width: min(100%, 22rem); }
 .ex-output { width: 100%; margin: 0; padding: 0.75rem; border: 1px solid var(--vui-border); border-radius: var(--vui-radius-md); background: var(--vui-surface); font: 0.8125rem/1.5 var(--vui-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
 .ex-output:empty { padding: 0; border: 0; margin: 0; }
 .ex-form { display: flex; flex-direction: column; gap: 1rem; width: 100%; max-width: 26rem; }

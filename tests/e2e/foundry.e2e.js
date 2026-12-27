@@ -4,14 +4,14 @@ import { exampleOf, gotoComponent, newPage, start } from "./helpers.js";
 
 let env;
 /** Every moved example on the open docs page (not its live preview, variants or recipes). */
-const stages = (page) => page.locator(".site-stage--example");
+const stages = (page) => page.locator(".dk-example__stage[data-demo=example]");
 beforeAll(async () => { env = await start(); });
 afterAll(async () => { await env.stop(); });
 
 const open = async (route, options = {}) => {
   const page = await newPage(env.browser, options);
   await gotoComponent(page, env, route);
-  await page.waitForSelector(".site-stage--example");
+  await page.waitForSelector(".dk-example__stage[data-demo=example]");
   return page;
 };
 

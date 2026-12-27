@@ -276,7 +276,7 @@ const DRIVERS = {
   /* ---- data ---- */
   DataTable: async ({ page, S }) => {
     const rows = () => S.locator("tbody tr[data-row-id]").evaluateAll((trs) => trs.map((tr) => tr.textContent));
-    const knobs = page.getByRole("group", { name: "Change options" });
+    const knobs = page.getByRole("group", { name: "Options", exact: true });
     for (const knob of ["resizableColumns", "cellNavigation"]) await knobs.getByRole("switch", { name: knob }).click({ force: true });
     await later(page, 200);
     // sort: the header button changes the order
@@ -301,12 +301,13 @@ const DRIVERS = {
     await page.keyboard.press("Escape"); await later(page);
     // pin from the header menu; the pinned column stays put while the table scrolls sideways
     await page.setViewportSize({ width: 390, height: 900 }); await later(page, 300);
-    const wide = page.getByRole("group", { name: "Data table: Grouped columns, pinned rows and totals" });
+    const wide = page.getByRole("group", { name: "Grouped columns, pinned rows and totals" });
     await wide.locator("thead th").filter({ hasText: "Per hour" }).click({ button: "right", position: { x: 6, y: 6 } });
     const menuPanel = popup(page, "menu"); await menuPanel.waitFor({ timeout: 2000 }).catch(() => { throw new Error("right-click on a header opened no menu"); });
     await menuPanel.getByRole("menuitem", { name: "Pin to start" }).click(); await later(page, 200);
     const scroller = wide.locator(".vui-datatable__scroll");
     const xs = () => wide.evaluate((el) => { const head = [...el.querySelectorAll("thead th")]; const pick = (t) => head.find((th) => th.textContent.includes(t)).getBoundingClientRect().left; return [pick("Per hour"), pick("Billable")]; });
+    await scroller.evaluate((el) => { el.scrollLeft = 0; }); await later(page, 200);
     const [pin0, other0] = await xs();
     await scroller.evaluate((el) => { el.scrollLeft = el.scrollWidth; }); await later(page, 200);
     ok(await scroller.evaluate((el) => el.scrollLeft > 20), "the table does not scroll sideways at 390px");
@@ -315,7 +316,7 @@ const DRIVERS = {
     ok(other1 < other0 - 20, "the other columns did not scroll");
     await page.setViewportSize({ width: 1280, height: 900 }); await later(page, 300);
     // group rows: the group button folds its rows
-    const grouped = page.getByRole("group", { name: "Data table: Group rows by a column" });
+    const grouped = page.getByRole("group", { name: "Group rows by a column" });
     eq(await grouped.locator("tbody tr[data-group]").count(), 2, "group rows");
     const toggle = grouped.locator("tr[data-group='Design'] button[data-part='group']");
     await toggle.click(); await later(page);
@@ -323,7 +324,7 @@ const DRIVERS = {
     ok(!(await grouped.locator("tbody tr[data-row-id]").evaluateAll((trs) => trs.map((t) => t.textContent))).some((t) => t.includes("Ana Ortiz")), "collapsed group still shows its rows");
     // cell-range copy
     await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
-    const stock = page.getByRole("group", { name: "Data table: Copy a range of cells" });
+    const stock = page.getByRole("group", { name: "Copy a range of cells" });
     await stock.locator("tbody td").filter({ hasText: "A-100" }).click();
     await page.keyboard.press("Shift+ArrowRight"); await page.keyboard.press("Shift+ArrowDown"); await page.keyboard.press("ControlOrMeta+c"); await later(page, 200);
     eq((await page.evaluate(() => navigator.clipboard.readText())).split(/\r?\n/), ["A-100\t12", "A-101\t0"], "copied range");
@@ -377,13 +378,13 @@ describe("primary actions in the docs preview", () => {
     for (const name of names.filter((n) => !only || only.includes(n))) {
       page.problems.length = 0;
       await page.goto(`${SITE}#/components/${kebab(name)}`);
-      await page.waitForSelector(".site-demo");
-      const S = page.locator(`.site-demo [role="group"][aria-label="${humanize(name)} preview"]`).first();
+      await page.waitForSelector(".dk-demo");
+      const S = page.locator(`.dk-stage[aria-label="${humanize(name)}, live"] .dk-stage__host`).first();
       try {
         await S.waitFor({ timeout: 3000 });
         const driver = DRIVERS[name] ?? (async () => visible(S));
         await driver({ page, S });
-        if ((await page.locator(".site-example-error").count()) > 0) throw new Error(await page.locator(".site-example-error").first().textContent());
+        if ((await page.locator(".dk-stage__fail").count()) > 0) throw new Error(await page.locator(".dk-stage__fail").first().textContent());
         const problems = page.problems.filter((p) => !/favicon|ERR_FILE_NOT_FOUND/.test(p));
         if (problems.length) throw new Error(problems.join(" | "));
       } catch (error) {

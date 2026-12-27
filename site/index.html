@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Vanilla UI: components for plain JavaScript</title>
+    <title>Vanilla UI: components in plain JavaScript</title>
     <meta name="description" content="UI components for plain JavaScript. Each one is a function that returns a real DOM element, with no framework and no runtime dependencies." />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Vanilla UI" />
@@ -17,14 +17,14 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" type="image/svg+xml" href="./brand/logo.svg" />
-    <!-- Applies the stored theme before first paint (no flash). Same text as getThemeInitScript(). -->
-    <script>(function(){try{var e=document.documentElement,p=null;try{p=localStorage.getItem("vui-theme")}catch(_){}if(p!=="light"&&p!=="dark")p=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";e.setAttribute("data-theme",p);e.setAttribute("data-theme-base",p);e.setAttribute("data-theme-pref",p)}catch(_){}})();</script>
+    <!-- site:fonts -->
+    <!-- site:boot --><script src="./docs-kit/boot.js"></script><!-- /site:boot -->
     <!-- If the site's script cannot start, say so (and why) instead of showing "Loading the components…" forever. -->
     <script>(function(){var said=false;function say(t){var b=document.querySelector(".site-boot");if(!b||said)return;said=true;b.setAttribute("role","alert");b.textContent=t+" Open the browser console (F12) for the details."}addEventListener("error",function(e){var s=e.target;if(s&&s.tagName==="SCRIPT"){say("The site's script could not be loaded ("+(s.src||"inline")+").")}else if(s&&s.nodeType===1){return}else{say("The components could not start: "+(e.message||"an error")+".")}},true);addEventListener("unhandledrejection",function(e){var r=e.reason;say("The components could not start: "+(r&&r.message?r.message:String(r))+".")});setTimeout(function(){var b=document.querySelector(".site-boot");if(b&&!said)b.textContent="Still loading the components… If this stays, open the browser console (F12) to see why."},20000)})();</script>
     <!-- site:styles -->
   </head>
   <body>
-    <div id="app"><p class="site-boot" role="status">Loading the components…</p><noscript><p class="site-boot">This site runs the components live and needs JavaScript.</p></noscript></div>
+    <div id="app"><p class="site-boot" role="status" style="margin: 2rem; font: 1rem/1.6 system-ui, sans-serif">Loading the components…</p><noscript><p class="site-boot" style="margin: 2rem; font: 1rem/1.6 system-ui, sans-serif">This site runs the components live and needs JavaScript.</p></noscript></div>
     <!-- site:script --><script type="module" src="./app/main.js"></script><!-- /site:script -->
   </body>
 </html>

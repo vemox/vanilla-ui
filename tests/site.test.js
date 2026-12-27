@@ -6,9 +6,9 @@ import { META } from "../site/meta/index.js";
 import { OPTIONS } from "../site/meta/options.js";
 import { members, readMember, withMembers } from "../site/source.js";
 import { GUIDES } from "../site/guides.js";
-import { FEATURED, GROUP_ORDER, buildCatalog, humanize, kebab } from "../site/app/catalog.js";
-import { href, parseRoute } from "../site/app/router.js";
-import { buildIndex, createRecent, emptyResults, search } from "../site/app/search.js";
+import { GROUP_ORDER, buildCatalog, humanize, kebab } from "../site/app/catalog.js";
+import { currentAddress } from "../site/app/addresses.js";
+import { utilitySections } from "../site/app/utilities.js";
 import { variantExamples } from "../site/app/examples.js";
 import { siteHtml } from "../scripts/site-html.mjs";
 import { RECIPES } from "../site/meta/recipes.js";
@@ -26,6 +26,10 @@ describe("documentation entries", () => {
   it("only relate to things that exist", () => {
     const known = new Set(extractApi().map((e) => e.name).concat(["validators", "calendarModel", "tableModel"]));
     expect(Object.values(META).flatMap((m) => m.r).filter((name) => !known.has(name))).toEqual([]);
+  });
+  it("hold no leftovers of the source comments", () => {
+    const leftovers = extractApi().flatMap((c) => (c.options ?? []).filter((o) => /@\w+ \{|\[options\./.test(`${o.desc} ${o.def}`)).map((o) => `${c.name}.${o.name}: ${o.desc}`));
+    expect(leftovers).toEqual([]);
   });
   it("describe every option", () => {
     const missing = components.flatMap((c) => c.options.filter((o) => !o.desc && !OPTIONS[`${c.name}.${o.name}`] && !OPTIONS[o.name]).map((o) => `${c.name}.${o.name}`));
@@ -53,8 +57,8 @@ describe("site routes and sidebar", () => {
     const sidebar = catalog.groups.flatMap((g) => g.items.map((c) => c.name));
     expect(sidebar.sort()).toEqual(components.map((c) => c.name).sort());
     for (const c of catalog.components) {
-      expect(parseRoute(c.href)).toMatchObject({ view: "component", id: c.id });
-      expect(catalog.byId.get(parseRoute(c.href).id)).toBe(c);
+      expect(c.href).toBe(`#/components/${c.id}`);
+      expect(catalog.byId.get(c.id)).toBe(c);
     }
   });
   it("group components in the documented order, every group known", () => {
@@ -73,59 +77,22 @@ describe("site routes and sidebar", () => {
     expect(humanize("JsonViewer")).toBe("JSON viewer");
     expect(kebab("DataTable")).toBe("data-table");
   });
-  it("parse and build hash routes", () => {
-    expect(parseRoute("")).toMatchObject({ view: "landing" });
-    expect(parseRoute("#/")).toMatchObject({ view: "landing" });
-    expect(parseRoute("#/components/data-table/options")).toMatchObject({ view: "component", id: "data-table", section: "options" });
-    expect(parseRoute("#/guides/install")).toMatchObject({ view: "guide", id: "install" });
-    expect(parseRoute("#/icons")).toMatchObject({ view: "icons" });
-    expect(parseRoute("#/utilities/setTheme")).toMatchObject({ view: "utilities", section: "setTheme" });
-    expect(parseRoute("#/nothing/here")).toMatchObject({ view: "missing" });
-    expect(parseRoute("#/components/%E0%A4%A")).toMatchObject({ view: "component" });
-    expect(href("component", "button", "options")).toBe("#/components/button/options");
-    expect(href("landing")).toBe("#/");
-    expect(href("utilities", "setTheme")).toBe("#/utilities/setTheme");
+  it("lead from every old address to the page that has its content now", () => {
+    const moved = {
+      "/": "/", "/landing": "/", "/components/DataTable": "/components/data-table", "/components/data-table/options": "/components/data-table/options",
+      "/components/button/examples": "/components/button/variants", "/components/button/preview": "/components/button", "/components/modal/keyboard": "/components/modal/accessibility",
+      "/components/modal/events-and-methods": "/components/modal/options", "/icons": "/guides/icons", "/icons/remote-icons": "/guides/icons/remote-icons",
+      "/utilities/setTheme": "/guides/utilities/settheme", "/guides/install/use": "/guides/install/use", "/changelog/0.1.2": "/changelog/0.1.2", "/nothing/here": "/nothing/here",
+    };
+    for (const [old, now] of Object.entries(moved)) expect(currentAddress(old, catalog), old).toBe(now);
+  });
+  it("list every utility once", () => {
+    const utilities = extractApi().filter((entry) => !entry.component);
+    const listed = utilitySections(utilities).flatMap((group) => group.entries.map((entry) => entry.name));
+    expect(listed.sort()).toEqual(utilities.map((entry) => entry.name).sort());
   });
   it("have the guides the prompt names", () => {
     expect(catalog.guides.map((g) => g.href)).toEqual(expect.arrayContaining(["#/guides/install", "#/guides/theming", "#/guides/forms"]));
-  });
-});
-
-describe("site search", () => {
-  const catalog = buildCatalog(extractApi(), META, GUIDES);
-  const index = buildIndex(catalog);
-  it("finds every public component first by its exact export name", () => {
-    const misses = components.filter((c) => search(index, c.name)[0]?.name !== c.name).map((c) => c.name);
-    expect(misses).toEqual([]);
-  });
-  it("finds components by their humanized name and kebab id", () => {
-    expect(search(index, "rich text editor")[0].name).toBe("RichTextEditor");
-    expect(search(index, "data-table")[0].name).toBe("DataTable");
-  });
-  it("ranks prefixes before matches inside the text", () => {
-    const names = search(index, "date").slice(0, 3).map((e) => e.name);
-    expect(names.every((n) => /^Date/.test(n))).toBe(true);
-  });
-  it("finds by description and option name, and returns nothing for nonsense", () => {
-    expect(search(index, "markdown").map((e) => e.name)).toContain("RichTextEditor");
-    expect(search(index, "qqqzzz")).toEqual([]);
-  });
-  it("shows recent picks, then featured pages, on an empty query", () => {
-    const store = new Map();
-    const storage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };
-    const recent = createRecent(storage);
-    recent.push("component:Modal");
-    recent.push("component:Tabs");
-    recent.push("component:Modal");
-    expect(recent.list()).toEqual(["component:Modal", "component:Tabs"]);
-    const { recent: picks, featured } = emptyResults(index, createRecent(storage).list());
-    expect(picks.map((e) => e.name)).toEqual(["Modal", "Tabs"]);
-    expect(featured.map((e) => e.name)).toEqual(FEATURED.filter((n) => n !== "Modal"));
-  });
-  it("keeps working when storage throws", () => {
-    const recent = createRecent({ getItem() { throw new Error("denied"); }, setItem() { throw new Error("denied"); } });
-    recent.push("component:Button");
-    expect(recent.list()).toEqual(["component:Button"]);
   });
 });
 
@@ -142,6 +109,8 @@ describe("site examples and build", () => {
     expect(out).toContain('<script src="./assets/site.js"></script>');
     expect(out).toContain('href="./assets/site.css"');
     expect(out).not.toMatch(/type="module"|src="\//);
+    expect(out).toContain("vemox-docs:theme"); // the stored theme is applied before the first paint
+    expect(out).toContain("instrument-sans");
   });
 });
 
