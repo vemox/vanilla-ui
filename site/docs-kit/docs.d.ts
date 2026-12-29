@@ -55,6 +55,9 @@ export interface DocsContent {
   usage: { title: string; text: string; code: string };
   colourText: string;
   sister: { title: string; text: string };
+  benchTitle?: string;
+  bench?(): { node: HTMLElement; destroy?(): void };
+  spotlight?(): { node: HTMLElement; destroy?(): void };
   plugin?: Plugin;
   legacy?(path: string): string | undefined;
   routes?: Record<string, (context: { config: DocsConfig; content: DocsContent; shell: Shell }, id: string) => any>;

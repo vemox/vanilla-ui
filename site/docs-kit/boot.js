@@ -28,9 +28,14 @@
       + `@media (prefers-reduced-motion:no-preference){:root:root{${lines(css.motion)}}}`;
   };
   const system = matchMedia("(prefers-color-scheme: dark)");
-  const scheme = (choice) => (choice === "light" || choice === "dark" ? choice : system.matches ? "dark" : "light");
+  const scheme = (choice) => (choice === "dark" ? "dark" : choice === "light" ? "light" : system.matches ? "dark" : "light");
   const saved = read();
-  root.dataset.theme = scheme(saved.scheme);
+  const resolved = scheme(saved.scheme);
+  if (saved.scheme !== resolved) {
+    saved.scheme = resolved;
+    try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch { /* the page still paints the resolved choice */ }
+  }
+  root.dataset.theme = resolved;
   if (saved.css) paint(saved.css);
   globalThis.dkBoot = { KEY, read, paint, scheme, system };
 })();

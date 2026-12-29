@@ -46,7 +46,6 @@ export default {
   footer: [
     { title: "Vanilla UI", links: [{ label: "Components", href: "#/components/button" }, { label: "Theme studio", href: "#/studio" }, { label: "Changelog", href: "#/changelog" }] },
     { title: "Guides", links: guides.slice(0, 4) },
-    { title: "Also from vemox", links: [CHARTS] },
     { title: "Source", links: [{ label: "GitHub", href: pkg.repository }, { label: "npm", href: `https://www.npmjs.com/package/${pkg.name}` }, { label: "Apache 2.0 licence", href: `${pkg.repository}/blob/main/LICENSE` }] },
   ],
 };

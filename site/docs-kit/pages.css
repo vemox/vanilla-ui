@@ -94,7 +94,33 @@
 .dk-loading span:nth-child(3) { height: 24rem; margin-top: var(--dk-6); border-radius: var(--dk-radius-lg); }
 
 .dk-landing { min-width: 0; }
-.dk-hero { padding-top: var(--dk-16); }
+.dk-hero { padding-top: var(--dk-12); padding-bottom: var(--dk-8); }
+.dk-hero__lead,
+.dk-hero__stage,
+.dk-hero__install { width: min(96rem, calc(100% - 2 * var(--dk-gutter))); margin-inline: auto; }
+.dk-hero__lead { padding: 0 0 var(--dk-12); text-align: center; }
+.dk-hero h1 { max-width: 22em; margin-inline: auto; font-size: clamp(2rem, 1rem + 2.5vw, 3.35rem); font-weight: 600; font-stretch: 76%; line-height: 1.05; letter-spacing: -0.03em; text-wrap: balance; outline: 0; }
+.dk-hero__stage { padding: 0 0 var(--dk-12); }
+.dk-hero__stage > * { width: 100%; max-width: 100%; min-width: 0; }
+.dk-hero__pair { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(16rem, 22rem); gap: var(--dk-6); align-items: stretch; width: 100%; }
+.dk-hero__pair > * { min-width: 0; width: 100%; height: 100%; }
+.dk-hero__pair .dk-hero__host > :first-child,
+.dk-hero__pair .dk-bench,
+.dk-hero__pair .dk-bench__host { height: 100%; }
+.dk-hero__feature { display: grid; justify-items: center; gap: var(--dk-6); width: 100%; }
+.dk-hero__feature > * { width: 100%; min-width: 0; }
+.dk-hero__feature > h2 { margin: 0; text-align: center; }
+.dk-hero .dk-bench { width: 100%; margin: 0; }
+.dk-hero__install { margin-bottom: var(--dk-12); padding: 0; }
+.dk-ship { display: grid; gap: 0; overflow: hidden; background: var(--dk-surface-elevated); border: 1px solid var(--dk-border); border-radius: var(--dk-radius-xl); box-shadow: var(--dk-shadow-sm); }
+.dk-ship__tabs { display: flex; flex-wrap: wrap; gap: 0; padding: 0 var(--dk-2); border-bottom: 1px solid var(--dk-border); background: var(--dk-surface); }
+.dk-ship__tabs button { min-height: 3rem; padding: 0 var(--dk-4); border: 0; background: none; font: 600 var(--dk-size-sm)/1 var(--dk-font-mono); letter-spacing: 0.02em; color: var(--dk-text-muted); cursor: pointer; }
+.dk-ship__tabs button:hover { color: var(--dk-foreground); }
+.dk-ship__tabs button[aria-selected="true"] { color: var(--dk-primary); box-shadow: inset 0 -2px 0 var(--dk-primary); }
+.dk-ship__tabs button:focus-visible { outline-offset: -4px; }
+.dk-ship__line { display: flex; align-items: center; justify-content: space-between; gap: var(--dk-4); min-height: 4.5rem; padding: var(--dk-4) var(--dk-5, var(--dk-4)); }
+.dk-ship__line code { min-width: 0; font-size: clamp(1rem, 0.9rem + 0.4vw, 1.35rem); line-height: 1.35; overflow-wrap: anywhere; }
+@media (max-width: 40rem) { .dk-ship__line { align-items: stretch; flex-direction: column; } .dk-ship__tabs button { flex: 1; padding-inline: var(--dk-2); } }
 .dk-call { padding: 0 var(--dk-edge) var(--dk-12); font-size: var(--dk-call-size, clamp(2.25rem, 5.1vw, 4.875rem)); font-weight: 600; font-stretch: 76%; line-height: 1.12; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .dk-call__part { display: inline-block; white-space: pre; }
 .dk-call__quiet { font-weight: 400; color: var(--dk-text-muted); }
@@ -117,10 +143,7 @@
 .dk-call__stage { display: flex; align-items: center; justify-content: center; min-height: 13.5rem; padding: var(--dk-6) var(--dk-edge) var(--dk-8); opacity: 1; clip-path: inset(0); transition: opacity var(--dk-layout) var(--dk-ease), clip-path var(--dk-layout) var(--dk-ease); }
 .dk-call__stage:not([data-wide]) > * { zoom: 2.25; max-width: 100%; }
 .dk-call__stage[data-wide] { display: block; padding-bottom: var(--dk-6); }
-.dk-hero__base { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--dk-gutter); align-items: center; padding: var(--dk-6) var(--dk-edge); border-top: 1px solid var(--dk-border); }
-.dk-hero h1 { grid-column: 1 / span 7; margin: 0; font-size: var(--dk-size-xl); font-weight: 600; font-stretch: 85%; line-height: 1.25; text-wrap: balance; outline: 0; }
-.dk-install { grid-column: 8 / -1; display: flex; align-items: center; justify-content: space-between; gap: var(--dk-3); min-width: 0; }
-.dk-install code { min-width: 0; font-size: var(--dk-size-sm); overflow-wrap: anywhere; }
+.dk-hero__install code { min-width: 0; overflow-wrap: anywhere; }
 
 .dk-band { border-top: 1px solid var(--dk-border); }
 .dk-band__head { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--dk-3) var(--dk-gutter); align-items: center; padding: var(--dk-16) var(--dk-edge) var(--dk-8); }
@@ -169,7 +192,8 @@
 .dk-facts dd { display: grid; margin: 0; }
 .dk-facts strong { font-size: var(--dk-size-xl); font-weight: 600; font-stretch: 80%; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .dk-facts dd span { font-size: var(--dk-size-xs); color: var(--dk-text-muted); }
-.dk-bench { display: grid; justify-items: center; gap: var(--dk-4); width: min(52rem, calc(100% - 2 * var(--dk-gutter))); margin-inline: auto; }
+.dk-bench__title { padding: var(--dk-12) var(--dk-edge) var(--dk-6); text-align: center; }
+.dk-bench { display: grid; justify-items: center; gap: var(--dk-4); width: min(72rem, calc(100% - 2 * var(--dk-gutter))); margin-inline: auto; margin-block-end: var(--dk-16); }
 .dk-bench__host { width: 100%; display: grid; gap: var(--dk-4); padding: var(--dk-4); background: var(--dk-surface-elevated); border: 1px solid var(--dk-border); border-radius: var(--dk-radius-lg); opacity: 1; clip-path: inset(0 round var(--dk-radius-lg)); transition: opacity var(--dk-layout) var(--dk-ease), clip-path var(--dk-layout) var(--dk-ease); }
 .dk-bench__caption { margin: 0; max-width: 42rem; text-align: center; font-size: var(--dk-size-sm); color: var(--dk-text-muted); text-wrap: pretty; }
 @starting-style {
@@ -185,11 +209,11 @@
 
 @media (max-width: 63.99rem) {
   .dk-hero { padding-top: var(--dk-8); }
-  .dk-sister > :is(h2, p), .dk-hero h1, .dk-install, .dk-band__head h2, .dk-band__head > p, .dk-band__head .dk-gallery__filter, .dk-band--split > * { grid-column: 1 / -1; }
+  .dk-hero__pair { grid-template-columns: minmax(0, 1fr); }
+  .dk-sister > :is(h2, p), .dk-band__head h2, .dk-band__head > p, .dk-band__head .dk-gallery__filter, .dk-band--split > * { grid-column: 1 / -1; }
   .dk-band__head .dk-gallery__filter { grid-column: 1 / span 8; }
   .dk-band__head .dk-gallery__count { grid-column: 9 / -1; }
   .dk-sister .dk-btn { grid-column: 1 / -1; justify-self: start; }
-  .dk-install { margin-top: var(--dk-4); }
   .dk-band__head { padding-top: var(--dk-12); }
 }
 @media (max-width: 40rem) {

@@ -19,6 +19,7 @@ import { destroyWithin, exampleCode, knobsFor, markBlocks, run, variantExamples 
 import { plugin } from "./studio/plugin.js";
 import { utilityGuide } from "./utilities.js";
 import { bench } from "./bench.js";
+import { spotlight } from "./hero.js";
 
 const entries = new Map(api.map((entry) => [entry.name, entry]));
 export const catalog = buildCatalog(api, META, GUIDES);
@@ -210,6 +211,7 @@ export const content = {
   },
   colourText: "One colour goes in. Light and dark values for text, lines and controls come out, checked for contrast.",
   bench,
+  spotlight,
   sister: { title: "The sister library", text: "Vanilla Charts draws charts on canvas. It has its own docs." },
   releases: () => releases.map((release) => ({
     version: release.version, date: release.date, intro: rich(release.intro),

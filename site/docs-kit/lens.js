@@ -108,7 +108,7 @@ export function createLens({ onClose }) {
     if (el.getRootNode() !== document) return el.getRootNode().host;
     return el === document.documentElement ? document.body : el;
   };
-  const SPECIMEN = ".dk-stage__host, .dk-call__stage, .dk-gallery__stage, .dk-example__stage, .dk-bench__host, .dk-specimen, .sp";
+  const SPECIMEN = ".dk-stage__host, .dk-call__stage, .dk-gallery__stage, .dk-example__stage, .dk-bench__host, .dk-hero__host, .dk-specimen, .sp";
   const componentAt = (node) => {
     if (!(node instanceof Element) || root.contains(node)) return null;
     const part = getPlugin()?.preview?.partAt?.(node);

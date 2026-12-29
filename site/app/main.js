@@ -18,7 +18,7 @@ import config from "./docs.config.js";
 import { catalog, content } from "./content.js";
 import { failures } from "./examples.js";
 import { leaveKeysToDemos } from "./keys.js";
-import { followScheme, offerLightAndDarkOnly } from "./scheme.js";
+import { followScheme } from "./scheme.js";
 import { onTheme, theme } from "../docs-kit/theme.js";
 import { build, fullValues } from "../docs-kit/studio/model.js";
 import { currentState } from "../docs-kit/studio/wear.js";
@@ -31,7 +31,7 @@ for (const [name, label] of Object.entries(THEMES)) lib.registerTheme(name, { la
 document.getElementById("app").replaceChildren();
 if (!isPreview) followScheme(lib);
 if (!isPreview) {
-  const hosts = ".dk-stage__host, .dk-call__stage, .dk-gallery__stage, .dk-example__stage, .dk-bench__host";
+  const hosts = ".dk-stage__host, .dk-call__stage, .dk-gallery__stage, .dk-example__stage, .dk-bench__host, .dk-hero__host";
   let built = null;
   const paintHost = (host) => {
     const values = fullValues(built ?? (built = build(currentState())), theme.scheme);
@@ -52,5 +52,4 @@ if (!isPreview) {
   watch.observe(document.documentElement, { childList: true, subtree: true });
 }
 const docs = leaveKeysToDemos(() => createDocs(config, content));
-if (docs) offerLightAndDarkOnly(document);
 window.vuiSite = { catalog, failures, sample, routes: catalog.components.map((component) => component.href), iconCount: lib.listIcons().length };

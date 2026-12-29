@@ -76,7 +76,7 @@ export function bench() {
     ],
   });
   host.append(toaster, tabs);
-  const node = h("div", { class: "dk-bench" }, host, h("p", { class: "dk-bench__caption" }, "A live workspace of Vanilla UI. Tabs, the table, the field, the dialog and the toast are the real components."));
+  const node = h("div", { class: "dk-bench" }, host);
   return {
     node,
     destroy() {

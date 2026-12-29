@@ -3,30 +3,16 @@ import { calm, h, icon, isMac } from "./dom.js";
 import { createIndex, createPalette } from "./search.js";
 import { onTheme, setScheme, theme } from "./theme.js";
 
-const SCHEMES = [["light", "sun", "Light"], ["dark", "moon", "Dark"], ["system", "screen", "Same as the system"]];
-
 function schemeSwitch() {
-  const buttons = SCHEMES.map(([id, glyph, label]) => h("button", { type: "button", role: "radio", class: "dk-btn", "data-quiet": true, "data-icon": true, "data-choice": id, "aria-label": label, title: label }, icon(glyph)));
-  const root = h("div", { class: "dk-scheme", role: "radiogroup", "aria-label": "Colour scheme" }, buttons);
+  const knob = h("span", { class: "dk-scheme__knob", "aria-hidden": "true" });
+  const root = h("button", { type: "button", class: "dk-scheme", role: "switch", "aria-label": "Colour scheme" }, h("span", {}, "Light"), h("span", {}, "Dark"), knob);
   const mark = () => {
-    for (const button of buttons) {
-      const on = button.dataset.choice === theme.choice;
-      button.setAttribute("aria-checked", String(on));
-      button.tabIndex = on ? 0 : -1;
-    }
+    const dark = theme.choice === "dark";
+    root.setAttribute("aria-checked", String(dark));
+    root.title = dark ? "Dark. Switch to light" : "Light. Switch to dark";
   };
-  root.addEventListener("click", (event) => {
-    const button = event.target.closest("button");
-    if (button) { setScheme(button.dataset.choice); mark(); }
-  });
-  root.addEventListener("keydown", (event) => {
-    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
-    if (!step) return;
-    event.preventDefault();
-    const next = buttons[(buttons.indexOf(document.activeElement) + step + buttons.length) % buttons.length];
-    next.focus();
-    next.click();
-  });
+  root.addEventListener("click", () => setScheme(darkNow() ? "light" : "dark"));
+  function darkNow() { return theme.choice === "dark"; }
   mark();
   return { root, stop: onTheme(mark) };
 }
@@ -90,26 +76,6 @@ export function createShell(config) {
   const second = schemeSwitch();
   stops.push(scheme.stop, second.stop, onTheme(() => requestAnimationFrame(() => place(current()))));
   const search = h("button", { type: "button", class: "dk-btn dk-search", "aria-keyshortcuts": isMac() ? "Meta+K" : "Control+K", onclick: () => palette.open() }, icon("search"), h("span", {}, "Search"), h("kbd", { "aria-hidden": "true" }, isMac() ? "⌘K" : "Ctrl K"));
-  let lens = null;
-  let loading = null;
-  const xrays = [];
-  const setXray = async (on) => {
-    if (on && !lens) {
-      loading ??= import("./lens.js").then(({ createLens }) => createLens({ onClose: () => markXray(false) }));
-      lens = await loading;
-    }
-    if (on) lens.start();
-    else lens?.stop();
-    markXray(on);
-  };
-  const markXray = (on) => { for (const button of xrays) button.setAttribute("aria-pressed", String(on)); };
-  const flipXray = () => setXray(xrays[0].getAttribute("aria-pressed") !== "true");
-  const xray = (wide) => {
-    const button = h("button", { type: "button", class: "dk-btn", "data-quiet": true, "data-icon": !wide, "aria-pressed": "false", "aria-keyshortcuts": "X", "aria-label": wide ? null : "X-ray: show the tokens behind this page", title: wide ? null : "X-ray (X)", onclick: () => { openDrawer(false); flipXray(); } }, icon("xray"), wide ? "X-ray" : null);
-    xrays.push(button);
-    return button;
-  };
-  const sibling = () => h("a", { class: "dk-btn dk-wide", "data-quiet": true, href: config.sibling.href }, config.sibling.label);
   const source = () => h("a", { class: "dk-btn dk-wide", "data-quiet": true, href: config.repo, rel: "noreferrer" }, "GitHub");
 
   const menu = h("button", { type: "button", class: "dk-btn dk-menu", "data-quiet": true, "data-icon": true, "aria-expanded": "false", "aria-controls": "dk-side", "aria-label": "Menu" }, icon("menu"));
@@ -117,7 +83,7 @@ export function createShell(config) {
   const bar = h("header", { class: "dk-bar" }, menu,
     h("a", { class: "dk-brand", href: config.home ?? "#/", "aria-label": `Vanilla ${config.product}, start page` }, mark, h("span", {}, "Vanilla ", h("b", {}, config.product))),
     h("a", { class: "dk-version", href: config.nav.find((item) => item.id === "changelog")?.href ?? config.repo, "aria-label": `Version ${config.version}, changelog` }, config.version), nav, h("span", { class: "dk-spacer" }),
-    h("div", { class: "dk-tools" }, search, h("span", { class: "dk-wide dk-tools" }, xray(false), scheme.root), sibling(), source()));
+    h("div", { class: "dk-tools" }, search, h("span", { class: "dk-wide dk-tools" }, scheme.root), source()));
 
   const filter = h("input", { type: "search", "aria-label": `Filter ${base.label.toLowerCase()}`, placeholder: "Filter", autocomplete: "off", spellcheck: "false" });
   const sideLinks = new Map();
@@ -130,7 +96,7 @@ export function createShell(config) {
     return h("details", { class: "dk-group" }, h("summary", {}, group, h("span", {}, items.length)), list);
   });
   const none = h("p", { class: "dk-side__none", hidden: true }, "Nothing matches.");
-  const extra = h("div", { class: "dk-side__extra" }, config.nav.map((item) => h("a", { href: item.href, "data-id": item.id }, item.label)), h("a", { href: config.sibling.href }, config.sibling.label), h("a", { href: config.repo, rel: "noreferrer" }, "GitHub"), h("div", { class: "dk-tools" }, second.root, xray(true)));
+  const extra = h("div", { class: "dk-side__extra" }, config.nav.map((item) => h("a", { href: item.href, "data-id": item.id }, item.label)), h("a", { href: config.repo, rel: "noreferrer" }, "GitHub"), h("div", { class: "dk-tools" }, second.root));
   const side = h("nav", { class: "dk-side", id: "dk-side", "aria-label": "Documentation" }, extra, h("div", { class: "dk-field" }, icon("search"), filter), groups, none);
   let opened = [];
   filter.addEventListener("input", () => {
@@ -167,7 +133,15 @@ export function createShell(config) {
   const rail = h("aside", { class: "dk-rail", "aria-label": "On this page" });
   const main = h("main", { class: "dk-main", id: "main", tabindex: "-1" }, content, rail);
   const body = h("div", { class: "dk-body" }, side, main);
-  const foot = h("footer", { class: "dk-foot" }, config.footer.map((group) => h("div", {}, h("h2", {}, group.title), h("ul", {}, group.links.map((link) => h("li", {}, h("a", { href: link.href }, link.label)))))));
+  const foot = h("footer", { class: "dk-foot" },
+    h("p", { class: "dk-foot__giant", "aria-hidden": "true" }, "vemox"),
+    h("div", { class: "dk-foot__top" },
+      h("div", {},
+        h("p", { class: "dk-foot__kicker" }, `Version ${config.version}`),
+        h("p", { class: "dk-foot__lead" }, config.product === "Charts" ? "Rows in. A canvas out. Every colour is a CSS variable." : "One call. A real element. Nothing between you and the DOM.")),
+      h("a", { class: "dk-btn", href: config.repo, rel: "noreferrer" }, "Source on GitHub")),
+    h("div", { class: "dk-foot__cols" }, config.footer.map((group) => h("div", {}, h("h2", {}, group.title), h("ul", {}, group.links.map((link) => h("li", {}, h("a", { href: link.href }, link.label))))))),
+    h("div", { class: "dk-foot__base" }, h("p", {}, "Apache 2.0"), h("p", {}, "Plain JavaScript. No framework.")));
   const skip = h("a", { class: "dk-skip", href: "#main", onclick: (event) => { event.preventDefault(); main.focus(); } }, "Skip to content");
   const mounted = [skip, bar, body, foot, palette.dialog];
   (config.root ?? document.body).prepend(...mounted);
@@ -177,7 +151,6 @@ export function createShell(config) {
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") { event.preventDefault(); palette.open(); return; }
     if (event.metaKey || event.ctrlKey || event.altKey || typing(event.target) || document.querySelector("dialog[open]")) return;
     if (event.key === "/") { event.preventDefault(); palette.open(); }
-    if (event.key.toLowerCase() === "x" && !event.repeat) { event.preventDefault(); flipXray(); }
   }, { signal });
   addEventListener("resize", () => place(current()), { signal });
   document.fonts?.ready.then(() => place(current()));
@@ -240,7 +213,6 @@ export function createShell(config) {
     destroy() {
       off.abort();
       spy?.();
-      lens?.stop();
       for (const stop of stops) stop();
       for (const el of mounted) el.remove();
     },

@@ -18,7 +18,7 @@
   --dk-16: 4rem;
   --dk-24: 6rem;
   --dk-32: 8rem;
-  --dk-edge: max(var(--dk-gutter), calc((100cqw - 90rem) / 2 + var(--dk-gutter)));
+  --dk-edge: max(var(--dk-gutter), calc((100cqw - 110rem) / 2 + var(--dk-gutter)));
   --dk-control: var(--dk-height-md, 2.5rem);
   --dk-ease: cubic-bezier(0.2, 0, 0, 1);
   --dk-fast: calc(120ms * var(--dk-motion-scale, 1));

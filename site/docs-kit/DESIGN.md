@@ -7,7 +7,7 @@ Subject: two libraries where one function call returns one real element and CSS 
 | Part | Decision |
 |---|---|
 | Direction | A precise instrument: quiet chrome, hairlines, large type only for code you can operate |
-| Structure | 12 columns, 90rem, one shared left edge for brand, sidebar text, title and tables |
+| Structure | 12 columns, 110rem, one shared left edge for brand, sidebar text, title and tables |
 | Opening | The living call, set at display size. Argument values are the only teal in it, because they are the only controls |
 | Current place | A segment of an existing hairline turns teal: under the header link, in the outline rail. No pills, no extra line |
 | Colour control | A ruler of 72 ticks, one per 5 degrees of hue, drawn by the theme engine at the lightness it would really use |

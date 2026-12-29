@@ -35,7 +35,7 @@ const go = async (page, to) => {
 };
 const token = (page, name) => page.evaluate((n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim(), name);
 const scheme = (page) => page.evaluate(() => document.documentElement.dataset.theme);
-const schemes = (page) => page.locator(".dk-bar .dk-scheme button").evaluateAll((all) => all.map((one) => [one.dataset.choice, one.getAttribute("aria-checked"), one.tabIndex]));
+const schemeChecked = (page) => page.locator(".dk-bar .dk-scheme").getAttribute("aria-checked");
 
 /** A static file server that serves docs/ under /vanilla-ui/, the way GitHub Pages serves a project site. */
 function pagesServer() {
@@ -147,7 +147,8 @@ describe("documentation site", () => {
     expect(await page.locator("html[data-xray]").count()).toBe(0);
     await page.locator("main h1").focus();
     await page.keyboard.press("x");
-    await page.locator("html[data-xray]").waitFor();
+    expect(await page.locator("html[data-xray]").count()).toBe(0);
+    expect(await page.getByRole("button", { name: /X-ray/ }).count()).toBe(0);
     expect(page.problems).toEqual([]);
     await page.context().close();
   });
@@ -263,7 +264,8 @@ describe("documentation site", () => {
       await page.waitForFunction((text) => document.querySelector(".doc-demo [role=status]").textContent === text, `Played ${name} to ${theme}`);
     }
     expect(await status.textContent()).toBe("Played fade to dark");
-    expect(await schemes(page)).toEqual([["light", "false", -1], ["dark", "true", 0]]);
+    expect(await scheme(page)).toBe("dark");
+    expect(await schemeChecked(page)).toBe("true");
     expect(page.problems).toEqual([]);
     await page.context().close();
   });
@@ -301,7 +303,7 @@ describe("documentation site", () => {
       await page.locator(".dk-bar").getByRole("link", { name: "Components", exact: true }).click();
       await titleIs(page, "Button");
       expect(await page.evaluate(() => [...document.fonts].filter((font) => font.status === "loaded").map((font) => font.family.replace(/"/g, "")).sort())).toEqual(expect.arrayContaining(["IBM Plex Mono", "Instrument Sans"]));
-      await page.locator('.dk-bar [data-choice="dark"]').click();
+      await page.locator(".dk-bar .dk-scheme").click();
       expect(await scheme(page)).toBe("dark");
       await page.waitForTimeout(250);
       await page.goto(`${server.url}#/components/rich-text-editor`);
@@ -315,22 +317,22 @@ describe("documentation site", () => {
     }
   });
 
-  it("offers light and dark only, follows the system until the reader chooses, and keeps the choice", async () => {
+  it("offers light and dark only, keeps the reader's choice, and does not follow the system", async () => {
     const page = await open("/components/button", { colorScheme: "dark" });
-    expect(await schemes(page)).toEqual([["light", "false", -1], ["dark", "true", 0]]);
+    expect(await scheme(page)).toBe("dark");
+    expect(await schemeChecked(page)).toBe("true");
     await page.emulateMedia({ colorScheme: "light" });
-    await expect.poll(() => scheme(page)).toBe("light");
-    expect(await schemes(page)).toEqual([["light", "true", 0], ["dark", "false", -1]]);
-    await page.locator('.dk-bar [data-choice="light"]').focus();
-    await page.keyboard.press("ArrowRight");
-    expect([await scheme(page), await page.evaluate(() => window.vui.getTheme().theme)]).toEqual(["dark", "dark"]);
+    await page.waitForTimeout(250);
+    expect(await scheme(page)).toBe("dark");
+    await page.locator(".dk-bar .dk-scheme").click();
+    expect([await scheme(page), await page.evaluate(() => window.vui.getTheme().theme)]).toEqual(["light", "light"]);
     await page.emulateMedia({ colorScheme: "dark" });
     await page.emulateMedia({ colorScheme: "light" });
     await go(page, "/");
-    expect([await scheme(page), await schemes(page)]).toEqual(["dark", [["light", "false", -1], ["dark", "true", 0]]]);
+    expect(await scheme(page)).toBe("light");
     for (const [old, expected] of [["dark", "dark"], ["light", "light"], ["system", "light"], ["nord", "light"]]) {
       await page.waitForTimeout(200); // the site stores its own choice after 120 ms; clear it after that
-      await page.evaluate((value) => { localStorage.clear(); localStorage.setItem("vui-theme", value); }, old);
+      await page.evaluate((value) => { localStorage.clear(); localStorage.setItem("vemox-docs:theme", JSON.stringify({ scheme: value })); }, old);
       await page.reload();
       await page.waitForSelector("main h1");
       expect([old, await scheme(page)]).toEqual([old, expected]);
@@ -390,22 +392,6 @@ describe("landing page", () => {
     const sizes = JSON.parse(readFileSync("site/meta/sizes.json", "utf8"));
     const kB = (bytes) => `${(bytes / 1000).toFixed(1)} kB`;
     expect(await page.locator(".dk-facts strong").allTextContents()).toEqual([String(names.length), "0", kB(sizes.button), kB(sizes.stylesheet)]);
-    await page.context().close();
-  });
-});
-
-describe("X-ray", () => {
-  it("lists the tokens of what it points at and changes them", async () => {
-    const page = await site(); // from disk the browser hides stylesheets from scripts
-    await page.goto(`${env.url}/#/components/button`);
-    await page.waitForSelector("main h1");
-    await page.getByRole("button", { name: "X-ray: show the tokens behind this page" }).click();
-    await page.locator(".dk-stage__host button").click({ position: { x: 6, y: 20 } });
-    await expect.poll(() => page.locator(".dk-lens").textContent()).toContain("--vui-primary");
-    await page.keyboard.press("Escape");
-    await page.keyboard.press("Escape");
-    await expect.poll(() => page.locator("html[data-xray]").count()).toBe(0);
-    expect(page.problems).toEqual([]);
     await page.context().close();
   });
 });

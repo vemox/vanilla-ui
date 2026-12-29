@@ -5,6 +5,51 @@ import { getPlugin } from "../plugin.js";
 import { onTheme, theme } from "../theme.js";
 
 const FIRST = 16;
+let shipSerial = 0;
+
+function installBoard(install) {
+  const name = String(install).replace(/^(?:npm|pnpm|yarn|bun|deno)\s+(?:install|add|i)\s+(?:npm:)?/, "").trim();
+  const managers = [
+    ["npm", `npm install ${name}`],
+    ["pnpm", `pnpm add ${name}`],
+    ["yarn", `yarn add ${name}`],
+    ["bun", `bun add ${name}`],
+    ["deno", `deno add npm:${name}`],
+  ];
+  const serial = shipSerial += 1;
+  let current = 0;
+  const code = h("code", {}, managers[0][1]);
+  const tabs = managers.map(([label], index) => h("button", {
+    type: "button",
+    role: "tab",
+    id: `dk-ship-${serial}-${label}`,
+    "aria-selected": index === 0 ? "true" : "false",
+    "aria-controls": `dk-ship-panel-${serial}`,
+    tabindex: index === 0 ? "0" : "-1",
+  }, label));
+  const select = (index) => {
+    current = index;
+    tabs.forEach((tab, i) => {
+      const on = i === index;
+      tab.setAttribute("aria-selected", String(on));
+      tab.tabIndex = on ? 0 : -1;
+    });
+    code.textContent = managers[index][1];
+  };
+  tabs.forEach((tab, index) => tab.addEventListener("click", () => { select(index); tab.focus(); }));
+  const list = h("div", { class: "dk-ship__tabs", role: "tablist", "aria-label": "Package manager" }, ...tabs);
+  list.addEventListener("keydown", (event) => {
+    const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : event.key === "Home" ? -current : event.key === "End" ? managers.length - 1 - current : 0;
+    if (!step && event.key !== "Home" && event.key !== "End") return;
+    event.preventDefault();
+    const next = (current + step + managers.length) % managers.length;
+    select(next);
+    tabs[next].focus();
+  });
+  return h("div", { class: "dk-ship" },
+    list,
+    h("div", { class: "dk-ship__line", id: `dk-ship-panel-${serial}`, role: "tabpanel", "aria-labelledby": tabs[0].id }, code, copyButton(() => managers[current][1], { name: "install command" })));
+}
 
 export function fit(host, least = 0.5) {
   const style = getComputedStyle(host);
@@ -160,16 +205,20 @@ export function landingPage({ config, content }) {
 
   const colour = colourControl();
   const usage = codeBlock(content.usage.code, { label: "Usage code" });
-  const install = h("code", {}, content.install);
   const bench = content.bench?.() ?? null;
+  const spotlight = content.spotlight?.() ?? null;
+  const callOnly = h("div", { class: "dk-hero__call" }, call.line, h("div", { class: "dk-hero__returns" }, h("p", {}, content.verb ?? "returns"), call.returned), call.stage);
+  const example = spotlight && bench
+    ? h("div", { class: "dk-hero__pair" }, spotlight.node, bench.node)
+    : bench
+      ? h("div", { class: "dk-hero__feature" }, ...(content.benchTitle ? [h("h2", { class: "dk-h2", id: "dk-bench-title" }, content.benchTitle)] : []), bench.node)
+      : (spotlight?.node ?? callOnly);
 
   const node = h("div", { class: "dk-landing" },
     h("section", { class: "dk-hero", "aria-labelledby": "dk-claim" },
-      call.line,
-      h("div", { class: "dk-hero__returns" }, h("p", {}, content.verb ?? "returns"), call.returned),
-      call.stage,
-      h("div", { class: "dk-hero__base" }, h("h1", { id: "dk-claim", tabindex: "-1" }, content.claim), h("div", { class: "dk-install" }, install, copyButton(() => content.install, { name: "install command" })))),
-    ...(bench ? [h("section", { class: "dk-band", "aria-labelledby": "dk-bench-title" }, h("h2", { class: "dk-hidden", id: "dk-bench-title" }, "Live workspace"), bench.node)] : []),
+      h("div", { class: "dk-hero__lead" }, h("h1", { id: "dk-claim", tabindex: "-1" }, content.claim)),
+      h("div", { class: "dk-hero__stage" }, example),
+      h("div", { class: "dk-hero__install" }, installBoard(content.install))),
     h("section", { class: "dk-band", "aria-labelledby": "dk-all" },
       h("div", { class: "dk-band__head" }, h("h2", { class: "dk-h2", id: "dk-all" }, content.galleryTitle), h("div", { class: "dk-field dk-gallery__filter" }, icon("search"), filter), count, h("a", { class: "dk-skip dk-skip--in", href: "#dk-colour", onclick: (event) => { event.preventDefault(); document.getElementById("dk-colour").focus(); } }, "Skip the gallery")),
       wall.grid, none, h("div", { class: "dk-band__foot" }, more)),
@@ -178,7 +227,6 @@ export function landingPage({ config, content }) {
       colour.root),
     h("section", { class: "dk-band dk-band--split", "aria-labelledby": "dk-use" },
       h("div", { class: "dk-facts" }, h("h2", { class: "dk-h2" }, "Measured"), h("dl", {}, content.facts.map((fact) => h("div", {}, h("dt", {}, fact.label), h("dd", {}, h("strong", {}, fact.value), h("span", {}, fact.source)))))),
-      h("div", {}, h("h2", { class: "dk-h2", id: "dk-use" }, content.usage.title), h("p", { class: "dk-band__text" }, content.usage.text), usage.el)),
-    h("section", { class: "dk-band dk-sister", "aria-labelledby": "dk-other" }, h("h2", { class: "dk-h2", id: "dk-other" }, content.sister.title), h("p", {}, content.sister.text), h("a", { class: "dk-btn", href: config.sibling.href }, `Open ${config.sibling.label}`)));
-  return { node, title: "", side: false, outline: [], heading: node.querySelector("h1"), ready: call.fit, destroy() { call.destroy(); wall.destroy(); colour.destroy(); bench?.destroy(); } };
+      h("div", {}, h("h2", { class: "dk-h2", id: "dk-use" }, content.usage.title), h("p", { class: "dk-band__text" }, content.usage.text), usage.el)));
+  return { node, title: "", side: false, outline: [], heading: node.querySelector("h1"), ready: call.fit, destroy() { call.destroy(); wall.destroy(); colour.destroy(); bench?.destroy(); spotlight?.destroy?.(); } };
 }

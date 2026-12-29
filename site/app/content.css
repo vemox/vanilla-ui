@@ -29,3 +29,22 @@ html:has(> body[style*="overflow: hidden"]) { scrollbar-gutter: auto; }
 .bench-stack { display: grid; gap: var(--dk-3); }
 .bench-row { display: flex; flex-wrap: wrap; gap: var(--dk-2); align-items: center; }
 .dk-bench__host .vui-tabs, .dk-bench__host [data-vui="data-table"] { width: 100%; min-width: 0; }
+
+.dk-hero__pair {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr); /* two equal columns */
+  gap: 16px;  
+}
+.dk-hero__pair .dk-hero__host > :first-child { display: flex; flex-direction: column; height: 100%; }
+.dk-hero__pair .dk-hero__host > :first-child > :first-child { flex: 1; }
+.hero-stack { display: grid; gap: var(--dk-6); }
+.hero-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--dk-3); }
+.hero-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--dk-4); }
+.hero-progress { display: grid; gap: var(--dk-2); }
+.hero-progress p, .hero-note { margin: 0; font-size: var(--dk-size-sm); color: var(--dk-text-muted); }
+.hero-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--dk-2); }
+@media (max-width: 40rem) {
+  .hero-stats { grid-template-columns: 1fr; }
+  .hero-actions { justify-content: stretch; }
+  .hero-actions > * { flex: 1; }
+}

@@ -27,7 +27,7 @@ The address is printed. `#/load-error` shows the error page, `#/kit-fixture/item
 | `docs.js`, `pages/` | `createDocs(config, content)`: the router and every page type |
 | `controls.js` | Slider, select, segmented control, switch, checkbox, text field |
 | `call.js`, `code.js`, `search.js`, `dom.js`, `icon.js` | The living call, code blocks, search, helpers, `<app-icon>` |
-| `lens.js` | X-ray, loaded on first use |
+| `lens.js` | Unused by the shell. Kept so an older plugin lens still type-checks |
 | `studio/` | Theme engine and studio frame |
 | `verify/` | Sync script, kit test, boundary check, comparison of the two sites |
 
@@ -77,7 +77,7 @@ createDocs(config, content);
 | `calls` | Functions for the living call |
 | `guides`, `releases()` | Articles and changelog |
 | `plugin` | What the studio, the check and X-ray need to know about your library |
-| `sister` | `{ title, text }` for the band that links to `config.sibling`. Text and a link, nothing else |
+| `sister` | Still on the type, so older content objects stay valid. The landing does not draw a sister band |
 | `colourText` | The sentence beside the colour control |
 | `facts` | Numbers with their source. Only what the repository can reproduce |
 | `legacy(path)` | Old address to new address |
@@ -107,7 +107,7 @@ The kit keeps the `parts` of a plugin it does not know. A theme made on one site
 |---|---|---|
 | `derive(state)` | choices | Full light and dark theme, repaired, with the list of repairs |
 | `wear(state)` | choices | Derives, paints the site, stores it |
-| `setScheme("light" \| "dark" \| "system")` | | Switches both sites |
+| `setScheme("light" \| "dark")` | | Stores only that choice. A first visit with no stored choice takes the system look once, writes it, and does not follow the system after that |
 | `encode(state)`, `decode(code)` | | Links. New ones start with `v2-`. Each site opens the links of its own old studio |
 
 Stored under `vemox-docs:theme`, with drafts in `vemox-docs:draft` and saved themes in `vemox-docs:themes`. On the first visit a site reads its own old keys once.

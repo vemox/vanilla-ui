@@ -99,9 +99,45 @@ export function studioPage(context, code) {
   compare.addEventListener("keydown", (event) => { if (event.key === " " || event.key === "Enter") { event.preventDefault(); holdOn(true); } });
   compare.addEventListener("keyup", () => holdOn(false));
   const press = (label, glyph, run) => { const button = h("button", { type: "button", class: "dk-btn", "data-quiet": true, "aria-pressed": "false", onclick: () => { const on = button.getAttribute("aria-pressed") !== "true"; button.setAttribute("aria-pressed", String(on)); run(on); } }, icon(glyph), label); return button; };
-  const seen = h("div", { class: "st-frames" }, frames[0].frame);
-  const splitter = press("Light and dark", "split", (on) => { split = on; seen.toggleAttribute("data-split", on); frames[1].ready = false; if (on) seen.append(frames[1].frame); else frames[1].frame.remove(); paintAll(); schemes.hidden = on; });
-  const phone = press("Phone", "phone", (on) => seen.toggleAttribute("data-phone", on));
+  const shells = frames.map((one) => h("div", { class: "st-device" }, h("div", { class: "st-device__bezel" }, h("span", { class: "st-device__island", "aria-hidden": "true" }), one.frame, h("span", { class: "st-device__home", "aria-hidden": "true" }))));
+  const seen = h("div", { class: "st-frames" }, shells[0]);
+  const splitter = press("Light and dark", "split", (on) => { split = on; seen.toggleAttribute("data-split", on); frames[1].ready = false; if (on) seen.append(shells[1]); else shells[1].remove(); paintAll(); schemes.hidden = on; fitPhone(); });
+  const PHONES = [
+    { id: "se", label: "iPhone SE · 375×667", w: 375, h: 667 },
+    { id: "14", label: "iPhone 14 · 390×844", w: 390, h: 844 },
+    { id: "16", label: "iPhone 16 · 393×852", w: 393, h: 852 },
+    { id: "16pro", label: "iPhone 16 Pro · 402×874", w: 402, h: 874 },
+    { id: "16max", label: "iPhone 16 Pro Max · 440×956", w: 440, h: 956 },
+    { id: "pixel", label: "Pixel 8 · 412×915", w: 412, h: 915 },
+    { id: "galaxy", label: "Galaxy S24 · 360×780", w: 360, h: 780 },
+  ];
+  let phoneId = "14";
+  let phone;
+  const phones = select({ label: "Phone size", hidden: true, value: phoneId, options: PHONES, onChange: (id) => { phoneId = id; fitPhone(); } });
+  phones.classList.add("st-phone");
+  phones.hidden = true;
+  const fitPhone = () => {
+    const on = phone.getAttribute("aria-pressed") === "true";
+    const spec = PHONES.find((item) => item.id === phoneId) ?? PHONES[0];
+    seen.toggleAttribute("data-phone", on);
+    phones.hidden = !on;
+    if (!on) {
+      seen.style.removeProperty("--st-phone-w");
+      seen.style.removeProperty("--st-phone-h");
+      seen.style.removeProperty("--st-phone-scale");
+      return;
+    }
+    seen.style.setProperty("--st-phone-w", String(spec.w));
+    seen.style.setProperty("--st-phone-h", String(spec.h));
+    const box = seen.getBoundingClientRect();
+    const count = seen.hasAttribute("data-split") ? 2 : 1;
+    const gap = count > 1 ? 24 : 0;
+    const scale = Math.min(1, Math.max(160, box.width - 40 - gap) / count / (spec.w + 28), Math.max(200, box.height - 28) / (spec.h + 48));
+    seen.style.setProperty("--st-phone-scale", String(Math.max(0.28, scale)));
+  };
+  phone = press("Phone", "phone", () => fitPhone());
+  const phoneWatch = new ResizeObserver(() => { if (seen.hasAttribute("data-phone")) fitPhone(); });
+  phoneWatch.observe(seen);
   const finder = press("Find", "pick", (on) => find(on));
   function find(on) { finding = on; finder.setAttribute("aria-pressed", String(on)); for (const one of frames) if (one.ready) send(one.frame.contentWindow, "find", { on }); if (on) toast("Point at a part of the preview and click it. Its tokens open on the left."); }
   const schemes = segmented({ label: "Theme to edit", hidden: true, value: scheme, options: [{ id: "light", label: "Light" }, { id: "dark", label: "Dark" }], onChange: (value) => { scheme = value; paintAll(); if (tab !== "check") open(tab); else panels.refresh(); } });
@@ -109,7 +145,7 @@ export function studioPage(context, code) {
   const exporter = createExport(store);
   const use = h("button", { type: "button", class: "dk-btn", "data-primary": true });
   const showUse = () => { use.textContent = used ? "Stop using it here" : "Use on this site"; };
-  use.addEventListener("click", () => { used = !used; wear(used ? store.state : DEFAULTS); showUse(); toast(used ? "Both docs sites now wear this theme, in every open tab." : "Both docs sites are back to their own theme."); });
+  use.addEventListener("click", () => { used = !used; wear(used ? store.state : DEFAULTS); showUse(); toast(used ? "This site now wears this theme, in every open tab." : "This site is back to its own theme."); });
   showUse();
 
   const status = h("p", { class: "st-status", role: "status" });
@@ -142,17 +178,18 @@ export function studioPage(context, code) {
     else store.undo();
   };
   document.addEventListener("keydown", keys);
-  const title = h("h1", { class: "dk-hidden", tabindex: "-1" }, "Theme studio");
-  const node = h("div", { class: "st" }, title, probe,
-    h("div", { class: "st-bar" }, h("div", { class: "st-line" }, undo, redo, chance, lock("colour", "Colour"), lock("type", "Type"), lock("shape", "Shape"), reset), h("div", { class: "st-line" }, use, h("button", { type: "button", class: "dk-btn", onclick: () => exporter.open() }, "Export"), h("button", { type: "button", class: "dk-btn", onclick: () => exporter.open("import") }, "Import"))),
+  const title = h("h1", { class: "st-title", tabindex: "-1" }, "Theme studio");
+  const node = h("div", { class: "st" }, probe,
+    h("div", { class: "st-bar" }, h("div", { class: "st-line" }, title, undo, redo, chance, lock("colour", "Colour"), lock("type", "Type"), lock("shape", "Shape"), reset), h("div", { class: "st-line" }, use, h("button", { type: "button", class: "dk-btn", onclick: () => exporter.open() }, "Export"), h("button", { type: "button", class: "dk-btn", onclick: () => exporter.open("import") }, "Import"))),
     h("div", { class: "st-side" }, nav, body),
-    h("div", { class: "st-view" }, h("div", { class: "st-view__bar" }, scenes, schemes, splitter, phone, finder, compare), seen, status),
+    h("div", { class: "st-view" }, h("div", { class: "st-view__bar" }, scenes, schemes, splitter, phone, phones, finder, compare), seen, status),
     exporter.dialog);
   requestAnimationFrame(() => open(tab));
   return {
     node, app: true, title: "Theme studio", heading: title, side: false, outline: [],
     route(target) { const next = target.code ? decode(target.code) : null; if (next) store.set(next, "", "replace"); },
     destroy() {
+      phoneWatch.disconnect();
       document.removeEventListener("keydown", keys);
       for (const stop of off) stop();
       cancelAnimationFrame(frame);

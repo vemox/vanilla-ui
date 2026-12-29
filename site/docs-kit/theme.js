@@ -9,9 +9,11 @@ let timer = 0;
 let pending = null;
 let derived = null;
 
+const chosen = (value) => (value === "dark" ? "dark" : "light");
+
 export const theme = {
   get scheme() { return root.dataset.theme === "dark" ? "dark" : "light"; },
-  get choice() { return saved.scheme ?? "system"; },
+  get choice() { return chosen(saved.scheme); },
   get code() { return saved.code ?? null; },
 };
 
@@ -32,8 +34,9 @@ export function onTheme(run) {
 }
 
 export function setScheme(choice) {
-  saved = { ...saved, scheme: choice };
-  root.dataset.theme = boot.scheme(choice);
+  const next = chosen(choice);
+  saved = { ...saved, scheme: next };
+  root.dataset.theme = next;
   keep();
   tell();
 }
@@ -51,16 +54,10 @@ export function wearCss({ code, css }, from = null, { paint = true } = {}) {
   });
 }
 
-boot.system.addEventListener("change", () => {
-  if (theme.choice !== "system") return;
-  root.dataset.theme = boot.scheme("system");
-  tell();
-});
-
 addEventListener("storage", (event) => {
   if (event.key !== boot.KEY && event.key !== null) return;
   saved = boot.read();
-  root.dataset.theme = boot.scheme(saved.scheme);
+  root.dataset.theme = chosen(saved.scheme);
   derived = null;
   boot.paint(saved.css);
   tell();
