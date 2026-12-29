@@ -3,14 +3,14 @@ import { componentUrl, gotoComponent, newPage, start, recordAnimations } from ".
 
 let env;
 /** Every moved example on the open docs page (not its live preview, variants or recipes). */
-const stages = (page) => page.locator(".site-stage--example");
+const stages = (page) => page.locator(".dk-example__stage[data-demo=example]");
 beforeAll(async () => { env = await start(); });
 afterAll(async () => { await env.stop(); });
 
 const open = async (route, options = {}) => {
   const page = await newPage(env.browser, { reducedMotion: "no-preference", ...options });
   await gotoComponent(page, env, route);
-  await page.waitForSelector(".site-stage--example");
+  await page.waitForSelector(".dk-example__stage[data-demo=example]");
   return page;
 };
 /** Wait until no finite animation or transition is running. */
@@ -35,7 +35,9 @@ describe("motion with no preference", () => {
 
   it("menus and submenus enter, sit beside their parent item and are clickable", async () => {
     const page = await open("DropdownMenu");
-    await page.getByRole("button", { name: "View options" }).click();
+    const trigger = page.getByRole("button", { name: "View options" });
+    await trigger.evaluate((el) => el.scrollIntoView({ block: "center" })); // room below, so the submenu need not move up
+    await trigger.click();
     const share = page.getByRole("menuitem", { name: "Share" });
     await share.hover();
     const sub = page.getByRole("menu", { name: "Share" });
@@ -161,7 +163,7 @@ describe("motion with no preference", () => {
 
   it("confetti draws and removes itself", async () => {
     const page = await open("SuccessCheck");
-    await page.getByRole("button", { name: "Celebrate" }).click();
+    await page.getByRole("button", { name: "Celebrate", exact: true }).click();
     await page.locator("canvas.vui-confetti").waitFor();
     await page.waitForTimeout(400);
     await page.screenshot({ path: "/tmp/shots/open-confetti.png" });

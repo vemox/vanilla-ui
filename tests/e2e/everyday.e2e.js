@@ -23,10 +23,10 @@ async function open(name, viewport = { width: 1280, height: 900 }) {
   const url = `${SITE}#/components/${kebab(name)}`;
   // the same address again would only be a hash "change" that does nothing: reload, so the page starts fresh
   if (page.url() === url) await page.reload(); else await page.goto(url);
-  await page.waitForSelector(".site-demo");
-  const S = page.locator(`.site-demo [role="group"][aria-label="${humanize(name)} preview"]`).first();
+  await page.waitForSelector(".dk-demo");
+  const S = page.locator(`.dk-stage[aria-label="${humanize(name)}, live"] .dk-stage__host`).first();
   await S.waitFor();
-  expect(await page.locator(".site-example-error").count()).toBe(0);
+  expect(await page.locator(".dk-stage__fail").count()).toBe(0);
   return S;
 }
 const box = (locator) => locator.evaluate((el) => { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, r: r.right, b: r.bottom }; });
@@ -52,7 +52,7 @@ describe("everyday components in Chromium", () => {
 
   it("Text: the muted tone is a different colour from body text", async () => {
     const S = await open("Text");
-    const [muted, body] = await S.locator("[data-vui=text]").evaluate((el) => [getComputedStyle(el).color, getComputedStyle(document.querySelector(".site-page") ?? document.body).color]);
+    const [muted, body] = await S.locator("[data-vui=text]").evaluate((el) => [getComputedStyle(el).color, getComputedStyle(document.querySelector(".dk-page") ?? document.body).color]);
     expect(muted).not.toBe(body);
     clean();
   });
@@ -496,7 +496,7 @@ describe("everyday pickers and states in Chromium", () => {
     await S.getByRole("radio", { name: "List" }).focus();
     await page.keyboard.press("ArrowRight");
     expect(await S.getByRole("radio", { name: "Board" }).isChecked()).toBe(true);
-    await page.locator(".site-demo").getByRole("button", { name: "Reset" }).first().click();
+    await page.locator(".dk-demo").getByRole("button", { name: "Reset options" }).first().click();
     await expect.poll(() => S.getByRole("radio", { name: "Board" }).isChecked()).toBe(true);
     clean();
   });

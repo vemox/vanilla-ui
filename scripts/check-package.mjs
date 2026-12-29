@@ -64,6 +64,7 @@ const CASES = {
   "A: Input (subpath)": `import { Input } from "${pkg.name}/input";\nimport "${pkg.name}/styles/base.css";\nimport "${pkg.name}/input/styles.css";\ndocument.body.append(Input({ label: "Name" }));`,
   "B: Input + Button (subpaths)": `import { Input } from "${pkg.name}/input";\nimport { Button } from "${pkg.name}/button";\nimport "${pkg.name}/styles/base.css";\nimport "${pkg.name}/input/styles.css";\nimport "${pkg.name}/button/styles.css";\ndocument.body.append(Input({ label: "Name" }), Button({ label: "Save" }));`,
   "C: Input, Button, Modal (root)": `import { Input, Button, Modal } from "${pkg.name}";\nimport "${pkg.name}/styles.css";\ndocument.body.append(Input({ label: "Name" }), Button({ label: "Save" }), Modal({ title: "Hello" }));`,
+  "D: Button (subpath)": `import { Button } from "${pkg.name}/button";\nimport "${pkg.name}/styles/base.css";\nimport "${pkg.name}/button/styles.css";\ndocument.body.append(Button({ label: "Save" }));`,
 };
 // components that A and B must not contain: their class names in the JavaScript, or a style rule that styles only them
 const UNRELATED = { DataTable: ["vui-datatable"], CodeEditor: ["vui-code-editor", "vui-ce"], RichTextEditor: ["vui-rte", "vui-editor", "vui-rich"], VideoPlayer: ["vui-video"], AudioPlayer: ["vui-audio"],
@@ -96,12 +97,19 @@ for (const [name, code] of Object.entries(CASES)) {
   const lazy = output.filter((o) => o.type === "chunk" && !o.isEntry).map((o) => o.fileName);
   const present = Object.entries(UNRELATED).filter(([, blocks]) => blocks.some((b) => js.includes(`"${b}`) || js.includes(`'${b}`) || js.includes(`\`${b}`)) || exclusiveRules(css, blocks) > 0).map(([component]) => component);
   report[name] = { js: js.length, jsGzip: gzipSync(js).length, css: css.length, cssGzip: gzipSync(css).length, lazyChunks: lazy.length, contains: present };
-  if (name.startsWith("A") || name.startsWith("B")) check(!present.length, `${name} contains unrelated components: ${present.join(", ")}`);
-  check(/vui-input/.test(css), `${name} has no Input styles`);
+  if (!name.startsWith("C")) check(!present.length, `${name} contains unrelated components: ${present.join(", ")}`);
+  check(name.startsWith("D") || /vui-input/.test(css), `${name} has no Input styles`);
   check((js.match(/\[vanilla-ui\] cleanup failed/g) ?? []).length === 1, `${name}: the shared lifecycle code is not included exactly once`);
 }
 check(report["A: Input (subpath)"].js < report["C: Input, Button, Modal (root)"].js, "a single subpath import is not smaller than the root build");
 check(report["A: Input (subpath)"].css * 5 < report["C: Input, Button, Modal (root)"].css, "Input's CSS is not much smaller than the complete stylesheet");
+
+const button = report["D: Button (subpath)"];
+const measured = { button: button.jsGzip + button.cssGzip, stylesheet: report["C: Input, Button, Modal (root)"].cssGzip };
+const sizesFile = join(ROOT, "site/meta/sizes.json");
+if (process.argv.includes("--write-sizes")) writeFileSync(sizesFile, `${JSON.stringify(measured, null, 2)}\n`);
+const stated = JSON.parse(readFileSync(sizesFile, "utf8"));
+for (const [name, bytes] of Object.entries(measured)) check(Math.abs(stated[name] - bytes) < bytes * 0.03, `site/meta/sizes.json says ${stated[name]} bytes for ${name}, measured ${bytes}: run npm run test:package -- --write-sizes`);
 
 writeFileSync(join(ROOT, "dist/bundle-report.json"), `${JSON.stringify(report, null, 2)}\n`);
 console.table(Object.fromEntries(Object.entries(report).map(([k, v]) => [k, { "JS kB": (v.js / 1024).toFixed(1), "JS gzip": (v.jsGzip / 1024).toFixed(1), "CSS kB": (v.css / 1024).toFixed(1), "CSS gzip": (v.cssGzip / 1024).toFixed(1), unrelated: v.contains.join(", ") || "none" }])));

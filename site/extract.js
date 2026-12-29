@@ -24,14 +24,24 @@ export function splitTop(text, separators) {
   return parts.map((part) => part.trim()).filter(Boolean);
 }
 
-/** The balanced `{...}` starting at `open`. */
-function block(text, open) {
+/** The balanced `{...}` (or `[...]`) starting at `open`. */
+function block(text, open, [first, last] = "{}") {
   let depth = 0;
   for (let i = open; i < text.length; i += 1) {
-    if (text[i] === "{") depth += 1;
-    else if (text[i] === "}" && !--depth) return text.slice(open + 1, i);
+    if (text[i] === first) depth += 1;
+    else if (text[i] === last && !--depth) return text.slice(open + 1, i);
   }
   return "";
+}
+
+/** `[options.size=[1, 2]] how big` or `options.size how big`, up to the end of the line or the next tag. */
+function readParam(text) {
+  const line = text.split(/\n|\s@\w+/)[0].trim();
+  const optional = line.startsWith("[");
+  const inside = optional ? block(line, 0, "[]") : /^\S*/.exec(line)[0];
+  const [path, ...value] = inside.split("=");
+  const desc = line.slice(inside.length + (optional ? 2 : 0)).trim().replace(/^-\s*/, "");
+  return { path: path.trim(), def: value.join("=").trim(), required: !optional, desc };
 }
 
 function typedefs() {
@@ -112,11 +122,10 @@ function describe(path, local) {
   for (const tag of body.matchAll(/@param \{/g)) {
     const start = tag.index + tag[0].length - 1;
     const type = block(body, start);
-    const rest = body.slice(start + type.length + 2).split("\n")[0];
-    const parsed = /^\s*\[?([\w.]+)(?:=([^\]]*))?\]?\s*(.*)$/.exec(rest);
-    const [owner, name] = parsed?.[1].split(".") ?? [];
-    if (name && /^(options|props)$/.test(owner)) byName.set(name, { name, type: type.replace(/import\("[^"]*"\)\./g, ""), required: !rest.trim().startsWith("["), def: parsed[2] ?? "", desc: parsed[3].replace(/^-\s*/, "") });
-    else if (/^(options|props)$/.test(owner ?? "")) options = optionsOf(type);
+    const { path: owned, ...param } = readParam(body.slice(start + type.length + 2));
+    const [owner, name] = owned.split(".");
+    if (name && /^(options|props)$/.test(owner)) byName.set(name, { name, type: type.replace(/import\("[^"]*"\)\./g, ""), ...param });
+    else if (/^(options|props)$/.test(owner)) options = optionsOf(type);
   }
   for (const option of options) if (byName.has(option.name)) { const extra = byName.get(option.name); option.def = extra.def; option.desc = extra.desc; byName.delete(option.name); }
   options.push(...byName.values());

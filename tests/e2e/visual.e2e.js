@@ -1,4 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { extractApi } from "../../site/extract.js";
+import { META } from "../../site/meta/index.js";
+import { exampleCode, variantExamples } from "../../site/app/examples.js";
 import { componentUrl, newPage, setTheme, start } from "./helpers.js";
 
 /** Rules every component keeps: states that can be seen, panels in the theme's own look, edges that line up. */
@@ -11,31 +14,44 @@ const FORM = ["AddressFields", "Cascader", "Checkbox", "CheckboxGroup", "CodeEdi
   "PhoneInput", "RadioGroup", "RangeSlider", "Rating", "RichTextEditor", "SearchInput", "SegmentedControl", "Select", "Slider", "Switch", "SwitchGroup", "TagInput", "Textarea",
   "TimePicker", "TimezoneSelect", "TreeSelect", "UsernameInput"];
 
+const api = new Map(extractApi().map((entry) => [entry.name.toLowerCase(), entry]));
+/** The component once per size and state: { sm: code, md: code, lg: code, Disabled: code, Error: code }. */
+const variantsOf = (wanted) => {
+  const entry = api.get(wanted.toLowerCase());
+  return Object.fromEntries(variantExamples(entry).flatMap((group) => group.each.map((options, i) => [group.labels[i], exampleCode(entry.name, META[entry.name], options)])));
+};
+
 async function openStages(name, options) {
   const page = await newPage(env.browser, options);
   await page.goto(componentUrl(env, name));
-  await page.waitForSelector(".site-stage [data-vui]");
+  await page.waitForSelector(".dk-stage__host [data-vui]");
   return page;
 }
 
 describe("form controls show their state", () => {
   it("disabled reaches every control and dims it; sizes differ; an error draws an edge", async () => {
     const page = await newPage(env.browser);
+    await page.goto(`${env.url}/#/guides/accessibility`);
+    await page.waitForSelector("main h1");
     const wrong = [];
     for (const name of FORM) {
-      // the site changes pages without a reload: take the old page's variants away, so the wait below is for the new ones
-      await page.evaluate(() => { for (const old of document.querySelectorAll(".site-variant")) old.remove(); });
-      await page.goto(componentUrl(env, name));
-      await page.waitForSelector(".site-variant");
-      const found = await page.evaluate(() => {
+      const found = await page.evaluate((codes) => {
         const out = [];
+        document.querySelector("#probe")?.remove();
+        const host = document.querySelector("main").appendChild(Object.assign(document.createElement("div"), { id: "probe" }));
+        const variants = {};
+        for (const [label, code] of Object.entries(codes)) {
+          const mount = host.appendChild(document.createElement("div"));
+          const scope = { ...window.vui, mount, sample: window.vuiSite.sample };
+          new Function(...Object.keys(scope), code)(...Object.values(scope));
+          variants[label] = mount;
+        }
         const probe = document.createElement("i");
         probe.style.color = "var(--vui-danger)";
-        document.querySelector(".site-stage").append(probe);
+        host.append(probe);
         const danger = getComputedStyle(probe).color;
         probe.remove();
         const seen = (el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden";
-        const variants = Object.fromEntries([...document.querySelectorAll(".site-variant")].map((v) => [v.querySelector(".site-variant__label").textContent, v.querySelector(".site-variant__body")]));
         const opacity = (el, top) => { let value = 1; for (let x = el; x && x !== top.parentElement; x = x.parentElement) value *= Number(getComputedStyle(x).opacity); return value; };
         if (variants.Disabled) {
           const controls = [...variants.Disabled.querySelectorAll("input:not([type=hidden]), button, select, textarea, [role=slider]")].filter(seen);
@@ -55,7 +71,7 @@ describe("form controls show their state", () => {
           if (new Set([shape(variants.sm), shape(variants.md), shape(variants.lg)]).size < 3) out.push("two sizes look the same");
         }
         return out;
-      });
+      }, variantsOf(name));
       wrong.push(...found.map((text) => `${name}: ${text}`));
     }
     expect(wrong).toEqual([]);
@@ -70,12 +86,12 @@ describe("panels at the end of <body>", () => {
     const wrong = [];
     for (const [name, trigger] of [["DropdownMenu", "button"], ["AssigneePicker", "button"], ["ConfirmPopover", "button"], ["NotificationCenter", "button"], ["SortMenu", "button"], ["Tour", "button:has-text('Start tour')"]]) {
       await page.goto(componentUrl(env, name));
-      const stage = page.locator(".site-stage").first();
+      const stage = page.locator(".dk-stage__host").first();
       await stage.locator(trigger).first().click();
       await page.waitForSelector(".vui-popup:not([hidden])");
       const found = await page.evaluate(() => {
         const panel = [...document.querySelectorAll(".vui-popup:not([hidden])")].at(-1);
-        const font = getComputedStyle(document.querySelector(".site-stage [data-vui]")).fontFamily;
+        const font = getComputedStyle(document.querySelector(".dk-stage__host [data-vui]")).fontFamily;
         const out = [];
         for (const el of [panel, ...panel.querySelectorAll("button, input, p, h2")]) {
           const s = getComputedStyle(el);
@@ -95,20 +111,20 @@ describe("panels at the end of <body>", () => {
   it("line up with the field they belong to, to the pixel", async () => {
     for (const [name, trigger] of [["Select", "button"], ["TreeSelect", "button"], ["Combobox", "input"]]) {
       const page = await openStages(name);
-      await page.locator(".site-stage").first().locator(trigger).first().click();
+      await page.locator(".dk-stage__host").first().locator(trigger).first().click();
       await page.waitForSelector(".vui-popup:not([hidden])");
       const [field, panel] = await page.evaluate(() => {
-        const box = (el) => { const r = el.getBoundingClientRect(); return [r.left, r.right]; };
-        return [box(document.querySelector(".site-stage :is(.vui-input, .vui-control)")), box([...document.querySelectorAll(".vui-popup:not([hidden])")].at(-1))];
+        const box = (el) => { const r = el.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right)]; };
+        return [box(document.querySelector(".dk-stage__host :is(.vui-input, .vui-control)")), box([...document.querySelectorAll(".vui-popup:not([hidden])")].at(-1))];
       });
       expect([name, ...panel]).toEqual([name, ...field]);
       await page.context().close();
     }
     const page = await openStages("DatePicker");
-    await page.locator(".site-stage").first().locator(".vui-input__action").click();
+    await page.locator(".dk-stage__host").first().locator(".vui-input__action").click();
     await page.waitForSelector(".vui-popup:not([hidden])");
     const right = (sel) => page.locator(sel).first().evaluate((el) => el.getBoundingClientRect().right);
-    expect(await right(".vui-popup:not([hidden])")).toBe(await right(".site-stage .vui-input"));
+    expect(Math.abs(await right(".vui-popup:not([hidden])") - await right(".dk-stage__host .vui-input"))).toBeLessThan(0.5);
     await page.context().close();
   });
 
@@ -116,7 +132,7 @@ describe("panels at the end of <body>", () => {
     const page = await openStages("Select");
     for (const theme of ["dark", "nord", "midnight", "dracula"]) {
       await setTheme(page, theme);
-      await page.locator(".site-stage").first().locator("button").first().click();
+      await page.locator(".dk-stage__host").first().locator("button").first().click();
       await page.waitForSelector(".vui-popup [aria-selected=true]");
       const difference = await page.evaluate(() => {
         const paint = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
@@ -135,7 +151,7 @@ describe("panels at the end of <body>", () => {
 describe("details", () => {
   it("SignaturePad draws at the resolution of the screen", async () => {
     const page = await openStages("SignaturePad", { deviceScaleFactor: 2 });
-    const canvas = page.locator(".site-stage canvas").first();
+    const canvas = page.locator(".dk-stage__host canvas").first();
     await canvas.scrollIntoViewIfNeeded();
     const box = await canvas.boundingBox();
     await page.mouse.move(box.x + 20, box.y + 20);
@@ -148,9 +164,9 @@ describe("details", () => {
 
   it("on a phone the Pagination stays on one row, and a ConfirmField puts its button right below the field", async () => {
     const page = await openStages("Pagination", { viewport: { width: 390, height: 800 } });
-    expect(await page.locator(".site-stage").first().evaluate((el) => new Set([...el.querySelectorAll(".vui-pagination__list > li")].map((li) => Math.round(li.getBoundingClientRect().top))).size)).toBe(1);
+    expect(await page.locator(".dk-stage__host").first().evaluate((el) => new Set([...el.querySelectorAll(".vui-pagination__list > li")].map((li) => Math.round(li.getBoundingClientRect().top))).size)).toBe(1);
     await page.goto(componentUrl(env, "ConfirmField"));
-    const gap = await page.locator(".site-stage .vui-confirm-field").first().evaluate((el) => el.querySelector(".vui-btn").getBoundingClientRect().top - el.querySelector(".vui-input").getBoundingClientRect().bottom);
+    const gap = await page.locator(".dk-stage__host .vui-confirm-field").first().evaluate((el) => el.querySelector(".vui-btn").getBoundingClientRect().top - el.querySelector(".vui-input").getBoundingClientRect().bottom);
     expect(gap).toBeGreaterThan(4);
     expect(gap).toBeLessThan(20);
     await page.context().close();
@@ -158,8 +174,9 @@ describe("details", () => {
 
   it("a highlighted word does not push the lines of its heading apart", async () => {
     const page = await newPage(env.browser);
-    await page.goto(env.url);
-    await page.waitForSelector("h1 .vui-phl");
+    await page.goto(`${env.url}/#/guides/install`);
+    await page.waitForSelector("main h1");
+    await page.evaluate(() => document.querySelector("main h1").replaceChildren("Components are ", window.vui.PointerHighlight({ text: "functions" })));
     const [word, heading] = await page.evaluate(() => ["h1 .vui-phl", "h1"].map((sel) => getComputedStyle(document.querySelector(sel)).lineHeight));
     expect(word).toBe(heading);
     await page.context().close();

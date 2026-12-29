@@ -54,7 +54,7 @@ describe("DropdownMenu in a real browser", () => {
     await page.keyboard.press("Tab");
     await page.getByRole("menu").waitFor({ state: "hidden" });
     // the next focusable after the trigger is in the same example (its code block), not the end of the page
-    expect(await page.evaluate(() => document.activeElement.closest(".site-example") !== null)).toBe(true);
+    expect(await page.evaluate(() => document.activeElement.closest(".dk-example") !== null)).toBe(true);
   });
 
   it("near the bottom edge the menu flips above the trigger and stays on screen", async () => {

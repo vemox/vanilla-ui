@@ -4,6 +4,7 @@ import { defineConfig } from "vite";
 import tailwindcss from "@tailwindcss/vite";
 import { extractApi } from "./site/extract.js";
 import { parseChangelog } from "./site/changelog/parse.js";
+import { libraryDefaults } from "./site/theme-defaults.js";
 
 /** The documentation site reads option names and types from the source through this module. */
 const apiModule = () => ({
@@ -28,15 +29,21 @@ const pkgModule = () => ({
   },
 });
 
-/** The theme files as text: the theme studio reads the kit's own values from them, so its defaults are the kit. */
-const themeSourceModule = () => ({
-  name: "vui-theme-source",
-  resolveId: (id) => (id === "virtual:vui-theme-source" ? "\0vui-theme-source" : null),
-  load: (id) => (id === "\0vui-theme-source" ? `export default ${JSON.stringify(Object.fromEntries(["light", "dark", "tokens"].map((name) => [name, readFileSync(`src/themes/${name}.css`, "utf8")])))};` : null),
+/** The values the library ships, read from src/themes: the theme studio exports only what differs from them. */
+const defaultsModule = () => ({
+  name: "vui-defaults",
+  resolveId: (id) => (id === "virtual:vui-defaults" ? "\0vui-defaults" : null),
+  load: (id) => (id === "\0vui-defaults" ? `export default ${JSON.stringify(libraryDefaults())};` : null),
   handleHotUpdate({ file, server }) {
-    const themes = server.moduleGraph.getModuleById("\0vui-theme-source");
-    if (themes && /\/src\/themes\/.*\.css$/.test(file)) server.moduleGraph.invalidateModule(themes);
+    const defaults = server.moduleGraph.getModuleById("\0vui-defaults");
+    if (defaults && /\/src\/themes\/.*\.css$/.test(file)) server.moduleGraph.invalidateModule(defaults);
   },
+});
+
+/** package.json calls every script side-effect free, which is true for the library only: the kit registers its icon element on import. */
+const keepSiteModules = () => ({
+  name: "vui-keep-site-modules",
+  transform: (_, id) => (/\/site\/.*\.js$/.test(id) ? { moduleSideEffects: true } : null),
 });
 
 /** CHANGELOG.md as data for the changelog page. */
@@ -70,13 +77,16 @@ const serveRoot = (command, mode) => (command !== "serve" || mode === "test" ? u
 // `vite build`                       -> distributable library in dist/ (JS + one CSS file)
 // `vite build --mode site`           -> site bundle in docs/assets (one classic script, so docs/index.html opens from disk and any subpath)
 export default defineConfig(({ command, mode }) => ({
-  plugins: [tailwindcss(), apiModule(), pkgModule(), themeSourceModule(), changelogModule()],
+  plugins: [tailwindcss(), keepSiteModules(), apiModule(), pkgModule(), defaultsModule(), changelogModule()],
   base: "./",
   root: serveRoot(command, mode),
   server: { fs: { allow: [import.meta.dirname] } },
   build:
     mode === "site"
-      ? { cssTarget, outDir: "docs/assets", emptyOutDir: true, lib: { entry: "site/app/main.js", name: "vuiSiteBundle", formats: ["iife"], fileName: () => "site.js", cssFileName: "site" } }
+      ? {
+          cssTarget, outDir: "docs/assets", emptyOutDir: true, cssCodeSplit: false, assetsInlineLimit: 0, chunkSizeWarningLimit: 2500,
+          rollupOptions: { input: "site/app/main.js", checks: { emptyImportMeta: false }, output: { format: "iife", codeSplitting: false, entryFileNames: "site.js", assetFileNames: ({ names }) => (names[0]?.endsWith(".css") ? "site.css" : "[name][extname]") } },
+        }
       : {
           // one file per source module, so a component entry pulls in only the modules it imports
           cssTarget,

@@ -9,14 +9,14 @@ const open = async (options = {}) => {
   const context = { permissions: ["clipboard-read", "clipboard-write"], ...options };
   const page = await newPage(env.browser, context);
   await gotoComponent(page, env, "CodeEditor");
-  await page.waitForSelector(".site-stage--example .vui-tok-keyword");
+  await page.waitForSelector(".dk-example__stage[data-demo=example] .vui-tok-keyword");
   return page;
 };
-const example = (page, n = 0) => page.locator(".site-stage--example").nth(n);
-const value = (page, n = 0) => page.evaluate((i) => document.querySelectorAll('.site-stage--example [data-vui="code-editor"]')[i].getValue(), n);
+const example = (page, n = 0) => page.locator(".dk-example__stage[data-demo=example]").nth(n);
+const value = (page, n = 0) => page.evaluate((i) => document.querySelectorAll('.dk-example__stage[data-demo=example] [data-vui="code-editor"]')[i].getValue(), n);
 async function write(page, code, language) {
   await page.evaluate(async ([text, lang]) => {
-    const editor = document.querySelector('.site-stage--example [data-vui="code-editor"]');
+    const editor = document.querySelector('.dk-example__stage[data-demo=example] [data-vui="code-editor"]');
     if (lang) await editor.setLanguage(lang);
     editor.setValue(text);
     editor.setSelection(text.length);
@@ -46,7 +46,7 @@ describe("CodeEditor in a browser", () => {
     const page = await open();
     await write(page, `const long = "${"word ".repeat(60)}";\n\tconst tabbed = 1;`, "javascript");
     const check = () => page.evaluate(() => {
-      const editor = document.querySelector('.site-stage--example [data-vui="code-editor"]');
+      const editor = document.querySelector('.dk-example__stage[data-demo=example] [data-vui="code-editor"]');
       const code = editor.querySelectorAll(".vui-ce__code")[1];
       const input = editor.querySelector("textarea");
       const a = getComputedStyle(code);
@@ -74,7 +74,7 @@ describe("CodeEditor in a browser", () => {
   it("clicking in the text puts the caret where the glyph is", async () => {
     const page = await open();
     const spot = await page.evaluate(() => {
-      const span = [...document.querySelectorAll('.site-stage--example [data-vui="code-editor"] .vui-tok-function')].find((n) => n.textContent === "count");
+      const span = [...document.querySelectorAll('.dk-example__stage[data-demo=example] [data-vui="code-editor"] .vui-tok-function')].find((n) => n.textContent === "count");
       const r = span.getBoundingClientRect();
       return { x: r.left + 1, y: r.top + r.height / 2 };
     });
@@ -101,7 +101,7 @@ describe("CodeEditor in a browser", () => {
     await area.focus();
     await page.keyboard.press("Control+Shift+[");
     await example(page).locator(".vui-ce__number").first().click();
-    expect(await page.evaluate(() => document.querySelector('.site-stage--example [data-vui="code-editor"]').getSelection().text)).toBe("use std::collections::HashMap;\n");
+    expect(await page.evaluate(() => document.querySelector('.dk-example__stage[data-demo=example] [data-vui="code-editor"]').getSelection().text)).toBe("use std::collections::HashMap;\n");
     await page.context().close();
   });
 
@@ -186,7 +186,7 @@ describe("CodeEditor in a browser", () => {
     await page.keyboard.press("Control+End");
     await large.locator(".vui-ce__number", { hasText: /^5000$/ }).waitFor({ timeout: 5000 });
     const spent = await page.evaluate(() => {
-      const editor = document.querySelectorAll('.site-stage--example [data-vui="code-editor"]')[1];
+      const editor = document.querySelectorAll('.dk-example__stage[data-demo=example] [data-vui="code-editor"]')[1];
       const started = performance.now();
       for (let i = 0; i < 10; i += 1) editor.insert("x");
       editor.refresh();
@@ -202,7 +202,7 @@ describe("CodeEditor in a browser", () => {
     const large = example(page, 1);
     await large.locator("textarea").evaluate((el) => { el.focus(); el.setSelectionRange(el.value.length, el.value.length); });
     const result = await page.evaluate(() => {
-      const editor = document.querySelectorAll('.site-stage--example [data-vui="code-editor"]')[1];
+      const editor = document.querySelectorAll('.dk-example__stage[data-demo=example] [data-vui="code-editor"]')[1];
       const area = editor.querySelector("textarea");
       // count whole-value assignments: they make the browser lay out and shape all 5000 lines again
       const own = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value");

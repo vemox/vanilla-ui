@@ -8,10 +8,10 @@ afterAll(async () => { await env.stop(); });
 const open = async (route, options = {}) => {
   const page = await newPage(env.browser, options);
   await gotoComponent(page, env, route);
-  await page.waitForSelector(".site-stage--example");
+  await page.waitForSelector(".dk-example__stage[data-demo=example]");
   await page.evaluate(() => localStorage.clear());
   await page.reload();
-  await page.waitForSelector(".site-stage--example");
+  await page.waitForSelector(".dk-example__stage[data-demo=example]");
   return page;
 };
 const example = exampleOf;
@@ -122,7 +122,7 @@ describe("columns", () => {
     const keys = () => table.locator("th[data-col]").evaluateAll((list) => list.map((th) => th.dataset.col));
     expect(await keys()).toEqual(["task", "state", "owner", "hours"]);
     await page.reload();
-    await page.waitForSelector(".site-stage--example");
+    await page.waitForSelector(".dk-example__stage[data-demo=example]");
     expect(await keys()).toEqual(["task", "state", "owner", "hours"]);
     await table.getByRole("button", { name: "Columns" }).click();
     await page.getByRole("button", { name: "Reset to default" }).click();
@@ -215,7 +215,7 @@ describe("analysis", () => {
     await table.getByLabel("Amount condition").selectOption("between");
     await table.getByLabel("Amount", { exact: true }).fill("100");
     await table.getByLabel("Amount upper bound").fill("200");
-    await page.waitForFunction(() => /Showing 1–\d+ of \d$|of \d\d?$/.test(document.querySelector(".site-stage--example .vui-datatable__range").textContent) && !document.querySelector('.site-stage--example [data-part="filters"]').textContent.includes("zzz"));
+    await page.waitForFunction(() => /Showing 1–\d+ of \d$|of \d\d?$/.test(document.querySelector(".dk-example__stage[data-demo=example] .vui-datatable__range").textContent) && !document.querySelector('.dk-example__stage[data-demo=example] [data-part="filters"]').textContent.includes("zzz"));
     await page.waitForTimeout(350);
     expect((await column(table, "amount")).map(Number).every((n) => n >= 100 && n <= 200)).toBe(true);
     await table.getByRole("button", { name: "Details for Order", exact: false }).first().click();

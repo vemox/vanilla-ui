@@ -23,9 +23,6 @@ const GUIDE_ROUTES = { "guide-start": "install", "guide-imports": "imports", "gu
   "guide-theming": "theming", "guide-tokens": "tokens", "guide-transitions": "transitions", "guide-animation": "animation", "guide-forms": "forms",
   "guide-accessibility": "accessibility", "guide-icons": "icons" };
 
-/** The pages shown first: the ones the prompt names and that most people look for. */
-export const FEATURED = ["Button", "DataTable", "Modal", "RichTextEditor", "ThemeSwitcher"];
-
 /**
  * @param {{ name: string, component?: boolean, options: any[], text?: string, signature?: string }[]} api
  * @param {Record<string, { category: string, d: string }>} meta
@@ -43,17 +40,11 @@ export function buildCatalog(api, meta, guides) {
     options: entry.options.map((o) => o.name),
   })).sort((a, b) => a.title.localeCompare(b.title));
   const groups = GROUP_ORDER.map((category) => ({ category, items: components.filter((c) => c.category === category) })).filter((g) => g.items.length);
-  const guidePages = guides.filter((g) => GUIDE_ROUTES[g.id] && GUIDE_ROUTES[g.id] !== "icons").map((g) => ({
+  const guidePages = guides.filter((g) => GUIDE_ROUTES[g.id]).map((g) => ({
     kind: "guide", id: GUIDE_ROUTES[g.id], source: g.id, title: g.title, description: g.lead, href: `#/guides/${GUIDE_ROUTES[g.id]}`,
   }));
   const install = guidePages.find((g) => g.id === "install");
   if (install) install.title = "Install";
-  const pages = [
-    { kind: "page", id: "studio", title: "Theme studio", description: "Make your own light and dark theme: colours, type, corners, depth, motion, every token, contrast checks and export as CSS.", href: "#/studio" },
-    { kind: "page", id: "icons", title: "Icons", description: "Every built-in icon, searchable, with the AppIcon options.", href: "#/icons" },
-    { kind: "page", id: "utilities", title: "Utilities", description: "Functions exported next to the components: theme, config, motion, forms, DOM helpers.", href: "#/utilities" },
-    { kind: "page", id: "changelog", title: "Changelog", description: "What was added, changed and fixed in every version.", href: "#/changelog" },
-  ];
   const utilities = api.filter((entry) => !entry.component).map((entry) => entry.name).sort((a, b) => a.localeCompare(b));
-  return { components, groups, guides: guidePages, pages, utilities, byId: new Map(components.map((c) => [c.id, c])), byName: new Map(components.map((c) => [c.name, c])) };
+  return { components, groups, guides: guidePages, utilities, byId: new Map(components.map((c) => [c.id, c])), byName: new Map(components.map((c) => [c.name, c])) };
 }

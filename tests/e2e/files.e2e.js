@@ -260,7 +260,7 @@ describe("layout and the file examples", () => {
     const page = await newPage(env.browser);
     for (const name of ["FileList", "Uploader"]) {
       await gotoComponent(page, env, name);
-      expect(await page.locator(".site-stage--example").count()).toBe(1);
+      expect(await page.locator(".dk-example__stage[data-demo=example]").count()).toBe(1);
     }
     await gotoComponent(page, env, "FileInput");
     const ex = exampleOf(page, "File input in a plain HTML form");

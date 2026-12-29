@@ -4,7 +4,7 @@ import * as lib from "../src/index.js";
 import { META } from "../site/meta/index.js";
 import { extractApi } from "../site/extract.js";
 import { buildCatalog } from "../site/app/catalog.js";
-import { parseRoute } from "../site/app/router.js";
+import { currentAddress } from "../site/app/addresses.js";
 import { GUIDES } from "../site/guides.js";
 
 const readme = readFileSync("README.md", "utf8");
@@ -34,7 +34,9 @@ describe("README.md", () => {
     expect([...new Set([...readme.matchAll(/vanilla-ui@(\d[^/"]*)/g)].map(([, pinned]) => pinned))]).toEqual([version]);
     const files = [...readme.matchAll(/(?:\]\(|src="|srcset=")((?!https?:|#)[^)"]+)/g)].map(([, file]) => file);
     expect(files.filter((file) => !existsSync(file))).toEqual([]);
-    const routes = [...readme.matchAll(/vemox\.github\.io\/vanilla-ui\/#([^)\s]+)/g)].map(([, route]) => parseRoute(route).view);
-    expect(routes).not.toContain("missing");
+    const pages = new Set(["/studio", "/changelog", "/guides/utilities", ...catalog.components.map((c) => c.href.slice(1)), ...catalog.guides.map((g) => g.href.slice(1))]);
+    const routes = [...readme.matchAll(/vemox\.github\.io\/vanilla-ui\/#([^)\s]+)/g)].map(([, route]) => currentAddress(route, catalog));
+    expect(routes.length).toBeGreaterThan(1);
+    expect(routes.filter((route) => !pages.has(route.split("/").slice(0, 3).join("/")))).toEqual([]);
   });
 });

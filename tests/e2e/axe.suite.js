@@ -19,11 +19,11 @@ async function open(name) {
   await page.addScriptTag({ path: AXE });
   return page;
 }
-const stages = (page) => page.locator(".site-stage--example");
+const stages = (page) => page.locator(".dk-example__stage[data-demo=example]");
 
 // `region` is off only for open states: menus and listboxes are portaled to <body> on purpose, outside any landmark.
 const scan = (page, { portals = false } = {}) => page.evaluate(async (open) => {
-  const context = { include: [[".site-example[data-demo=example]"], ...(open ? [["body > :not(#app)"]] : [])] };
+  const context = { include: [[".dk-example__stage[data-demo=example]"], ...(open ? [["body > :not(#app)"]] : [])] };
   const result = await window.axe.run(context, { resultTypes: ["violations"], rules: open ? { region: { enabled: false } } : {} });
   return result.violations.map((v) => `${v.id} [${v.impact}] x${v.nodes.length}: ${v.nodes.slice(0, 2).map((n) => n.html.slice(0, 110)).join(" | ")}`);
 }, portals);
@@ -75,10 +75,10 @@ describe("axe on open states", () => {
 if (globalThis.e2ePart === 0) describe("axe with the code editor's panels open", () => {
   it("search, suggestions and folding", async () => {
     const page = await open("CodeEditor");
-    await page.evaluate(() => { document.querySelector('.site-stage--example [data-vui="code-editor"]').openSearch(true); });
+    await page.evaluate(() => { document.querySelector('.dk-example__stage[data-demo=example] [data-vui="code-editor"]').openSearch(true); });
     const found = { search: await scan(page, { portals: true }) };
     await page.keyboard.press("Escape");
-    await page.evaluate(() => { const e = document.querySelector('.site-stage--example [data-vui="code-editor"]'); e.fold(4); e.goToLine(1); });
+    await page.evaluate(() => { const e = document.querySelector('.dk-example__stage[data-demo=example] [data-vui="code-editor"]'); e.fold(4); e.goToLine(1); });
     await page.keyboard.press("Control+Space");
     found.suggestions = await scan(page, { portals: true });
     await page.context().close();

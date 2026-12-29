@@ -1,0 +1,41 @@
+@font-face { font-family: "Instrument Sans"; src: url("./fonts/instrument-sans.woff2") format("woff2"); font-weight: 400 700; font-stretch: 75% 100%; font-display: optional; }
+@font-face { font-family: "IBM Plex Mono"; src: url("./fonts/ibm-plex-mono-400.woff2") format("woff2"); font-weight: 400; font-display: optional; }
+@font-face { font-family: "IBM Plex Mono"; src: url("./fonts/ibm-plex-mono-500.woff2") format("woff2"); font-weight: 500; font-display: optional; }
+
+:root {
+  --dk-size-xs: 0.8125rem;
+  --dk-size-sm: 0.9375rem;
+  --dk-size-md: 1rem;
+  --dk-size-lg: 1.125rem;
+  --dk-size-xl: 1.625rem;
+  --dk-1: 0.25rem;
+  --dk-2: 0.5rem;
+  --dk-3: 0.75rem;
+  --dk-4: 1rem;
+  --dk-6: 1.5rem;
+  --dk-8: 2rem;
+  --dk-12: 3rem;
+  --dk-16: 4rem;
+  --dk-24: 6rem;
+  --dk-32: 8rem;
+  --dk-edge: max(var(--dk-gutter), calc((100cqw - 110rem) / 2 + var(--dk-gutter)));
+  --dk-control: var(--dk-height-md, 2.5rem);
+  --dk-ease: cubic-bezier(0.2, 0, 0, 1);
+  --dk-fast: calc(120ms * var(--dk-motion-scale, 1));
+  --dk-menu: calc(180ms * var(--dk-motion-scale, 1));
+  --dk-layout: calc(260ms * var(--dk-motion-scale, 1));
+}
+@media (pointer: coarse) { :root { --dk-control: max(2.75rem, var(--dk-height-md, 2.5rem)); } }
+@media (prefers-reduced-motion: reduce) { :root { --dk-fast: 0ms; --dk-menu: 0ms; --dk-layout: 0ms; } }
+
+@layer dk-base {
+  *, *::before, *::after { box-sizing: border-box; }
+  html { container-type: inline-size; scrollbar-gutter: stable; scroll-padding-top: calc(var(--dk-bar) + 1.5rem); -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--dk-background); color: var(--dk-foreground); font: 400 var(--dk-size-md)/1.6 var(--dk-font-sans); -webkit-font-smoothing: antialiased; }
+  code, kbd, pre { font-family: var(--dk-font-mono); }
+  a { color: var(--dk-primary); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+  :focus-visible { outline: 2px solid var(--dk-focus-ring); outline-offset: 2px; }
+}
+::selection { background: var(--dk-primary); color: var(--dk-primary-foreground); }
+[hidden] { display: none !important; }
+app-icon { display: inline-block; flex: none; width: 1rem; height: 1rem; }
