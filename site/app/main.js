@@ -51,5 +51,5 @@ if (!isPreview) {
   });
   watch.observe(document.documentElement, { childList: true, subtree: true });
 }
-const docs = leaveKeysToDemos(() => createDocs(config, content));
+leaveKeysToDemos(() => createDocs(config, content));
 window.vuiSite = { catalog, failures, sample, routes: catalog.components.map((component) => component.href), iconCount: lib.listIcons().length };
