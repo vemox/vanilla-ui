@@ -30,11 +30,7 @@ html:has(> body[style*="overflow: hidden"]) { scrollbar-gutter: auto; }
 .bench-row { display: flex; flex-wrap: wrap; gap: var(--dk-2); align-items: center; }
 .dk-bench__host .vui-tabs, .dk-bench__host [data-vui="data-table"] { width: 100%; min-width: 0; }
 
-.dk-hero__pair {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr); /* two equal columns */
-  gap: 16px;  
-}
+.dk-hero__host { width: 100%; }
 .dk-hero__pair .dk-hero__host > :first-child { display: flex; flex-direction: column; height: 100%; }
 .dk-hero__pair .dk-hero__host > :first-child > :first-child { flex: 1; }
 .hero-stack { display: grid; gap: var(--dk-6); }

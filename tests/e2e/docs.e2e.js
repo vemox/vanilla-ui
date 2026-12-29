@@ -343,13 +343,17 @@ describe("documentation site", () => {
 });
 
 describe("landing page", () => {
-  it("runs the call in the headline and shows what it returns", async () => {
+  it("runs real components in the headline", async () => {
     const page = await open("/");
-    expect(await page.locator(".dk-hero [data-vui=button]").textContent()).toBe("Save");
-    await page.getByRole("button", { name: "variant: primary. Change" }).click();
-    await page.locator(".dk-hero").getByText('"destructive"').or(page.getByRole("option", { name: "destructive" })).first().click();
-    await expect.poll(() => page.locator(".dk-hero [data-vui=button]").getAttribute("data-variant")).toBe("destructive");
-    expect(await page.locator(".dk-hero__returns").textContent()).toContain('data-variant="destructive"');
+    const hero = page.locator(".dk-hero__host");
+    const note = hero.locator(".hero-note");
+    expect(await note.textContent()).toBe("Ready to ship");
+    await hero.getByText("This month", { exact: true }).click();
+    await expect.poll(() => note.textContent()).toBe("A month of the same components.");
+    await expect.poll(() => hero.textContent()).toContain("€48.2k");
+    await hero.getByRole("button", { name: "Publish", exact: true }).click();
+    await expect.poll(() => note.textContent()).toBe("Published just now");
+    expect(await page.locator(".dk-hero .dk-bench__host").count()).toBe(1);
     expect(page.problems).toEqual([]);
     await page.context().close();
   });
