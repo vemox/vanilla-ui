@@ -1,5 +1,5 @@
 import "./icon.js";
-import { h, icon, isMac } from "./dom.js";
+import { calm, h, icon, isMac } from "./dom.js";
 import { createIndex, createPalette } from "./search.js";
 import { onTheme, setScheme, theme } from "./theme.js";
 
@@ -66,11 +66,21 @@ export function createShell(config) {
   nav.addEventListener("focusout", (event) => { if (event.relatedTarget && !nav.contains(event.relatedTarget)) toggle(false); });
   document.addEventListener("pointerdown", (event) => { if (!nav.contains(event.target)) toggle(false); }, { signal });
 
+  let glideRun = null;
   const place = (link) => {
     if (!link || !link.offsetWidth) { glide.style.opacity = "0"; return; }
     const inset = 12;
+    const x = link.offsetLeft + inset;
+    const scale = Math.max(1, link.offsetWidth - inset - (link.style.paddingInlineEnd ? 4 : inset));
+    const next = `translateX(${x}px) scaleX(${scale})`;
     glide.style.opacity = "1";
-    glide.style.transform = `translateX(${link.offsetLeft + inset}px) scaleX(${link.offsetWidth - inset - (link.style.paddingInlineEnd ? 4 : inset)})`;
+    const from = getComputedStyle(glide).transform;
+    glideRun?.cancel();
+    glideRun = null;
+    if (calm()) { glide.style.transform = next; return; }
+    glide.style.transform = next;
+    glideRun = glide.animate([{ transform: from && from !== "none" ? from : "translateX(0px) scaleX(1)" }, { transform: next }], { duration: 260, easing: "cubic-bezier(0.2, 0, 0, 1)" });
+    glideRun.addEventListener("finish", () => { glideRun = null; });
   };
   const current = () => links.find((link) => link.hasAttribute("aria-current"));
   nav.addEventListener("pointerover", (event) => { const link = event.target.closest("a.dk-link"); if (link) place(link); });

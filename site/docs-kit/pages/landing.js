@@ -161,6 +161,7 @@ export function landingPage({ config, content }) {
   const colour = colourControl();
   const usage = codeBlock(content.usage.code, { label: "Usage code" });
   const install = h("code", {}, content.install);
+  const bench = content.bench?.() ?? null;
 
   const node = h("div", { class: "dk-landing" },
     h("section", { class: "dk-hero", "aria-labelledby": "dk-claim" },
@@ -168,6 +169,7 @@ export function landingPage({ config, content }) {
       h("div", { class: "dk-hero__returns" }, h("p", {}, content.verb ?? "returns"), call.returned),
       call.stage,
       h("div", { class: "dk-hero__base" }, h("h1", { id: "dk-claim", tabindex: "-1" }, content.claim), h("div", { class: "dk-install" }, install, copyButton(() => content.install, { name: "install command" })))),
+    ...(bench ? [h("section", { class: "dk-band", "aria-labelledby": "dk-bench-title" }, h("h2", { class: "dk-hidden", id: "dk-bench-title" }, "Live workspace"), bench.node)] : []),
     h("section", { class: "dk-band", "aria-labelledby": "dk-all" },
       h("div", { class: "dk-band__head" }, h("h2", { class: "dk-h2", id: "dk-all" }, content.galleryTitle), h("div", { class: "dk-field dk-gallery__filter" }, icon("search"), filter), count, h("a", { class: "dk-skip dk-skip--in", href: "#dk-colour", onclick: (event) => { event.preventDefault(); document.getElementById("dk-colour").focus(); } }, "Skip the gallery")),
       wall.grid, none, h("div", { class: "dk-band__foot" }, more)),
@@ -178,5 +180,5 @@ export function landingPage({ config, content }) {
       h("div", { class: "dk-facts" }, h("h2", { class: "dk-h2" }, "Measured"), h("dl", {}, content.facts.map((fact) => h("div", {}, h("dt", {}, fact.label), h("dd", {}, h("strong", {}, fact.value), h("span", {}, fact.source)))))),
       h("div", {}, h("h2", { class: "dk-h2", id: "dk-use" }, content.usage.title), h("p", { class: "dk-band__text" }, content.usage.text), usage.el)),
     h("section", { class: "dk-band dk-sister", "aria-labelledby": "dk-other" }, h("h2", { class: "dk-h2", id: "dk-other" }, content.sister.title), h("p", {}, content.sister.text), h("a", { class: "dk-btn", href: config.sibling.href }, `Open ${config.sibling.label}`)));
-  return { node, title: "", side: false, outline: [], heading: node.querySelector("h1"), ready: call.fit, destroy() { call.destroy(); wall.destroy(); colour.destroy(); } };
+  return { node, title: "", side: false, outline: [], heading: node.querySelector("h1"), ready: call.fit, destroy() { call.destroy(); wall.destroy(); colour.destroy(); bench?.destroy(); } };
 }

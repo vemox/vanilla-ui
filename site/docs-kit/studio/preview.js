@@ -25,8 +25,14 @@ export function startPreview() {
     root.dataset.theme = scheme;
     for (const [name, value] of Object.entries(values ?? {})) {
       if (name === "color-scheme") rule.style.setProperty(name, scheme);
-      else if (name === "--vui-state-mix") rule.style.setProperty(name, value === "white" ? "white" : "black");
-      else if (TOKEN.has(name) && validValue(name, value)) rule.style.setProperty(name, value);
+      else if (name === "--vui-state-mix") {
+        const mix = value === "white" ? "white" : "black";
+        rule.style.setProperty(name, mix);
+        rule.style.setProperty("--dk-state-mix", mix);
+      } else if (TOKEN.has(name) && validValue(name, value)) {
+        rule.style.setProperty(name, value);
+        if (name.startsWith("--vui-")) rule.style.setProperty(name.replaceAll("--vui-", "--dk-"), String(value).replaceAll("--vui-", "--dk-"));
+      }
     }
     for (const name of extras) rule.style.removeProperty(name);
     extras = [];
@@ -35,8 +41,13 @@ export function startPreview() {
       extras.push(name);
       rule.style.setProperty(name, value);
     }
-    if (!calm.matches && validValue("--vui-motion-scale", motion ?? "")) rule.style.setProperty("--vui-motion-scale", motion);
-    else rule.style.removeProperty("--vui-motion-scale");
+    if (!calm.matches && validValue("--vui-motion-scale", motion ?? "")) {
+      rule.style.setProperty("--vui-motion-scale", motion);
+      rule.style.setProperty("--dk-motion-scale", motion);
+    } else {
+      rule.style.removeProperty("--vui-motion-scale");
+      rule.style.removeProperty("--dk-motion-scale");
+    }
     preview?.paint?.(scheme);
   }
 

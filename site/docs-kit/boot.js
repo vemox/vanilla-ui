@@ -1,6 +1,6 @@
 (() => {
   const KEY = "vemox-docs:theme";
-  const NAME = /^--vui-[\w-]+$/;
+  const NAME = /^--dk-[\w-]+$/;
   const UNSAFE = /[;{}<>\\@]|\/\*|url|image-set|expression|javascript/i;
   const root = document.documentElement;
   const read = () => {

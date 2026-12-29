@@ -18,6 +18,7 @@ import { buildCatalog } from "./catalog.js";
 import { destroyWithin, exampleCode, knobsFor, markBlocks, run, variantExamples } from "./examples.js";
 import { plugin } from "./studio/plugin.js";
 import { utilityGuide } from "./utilities.js";
+import { bench } from "./bench.js";
 
 const entries = new Map(api.map((entry) => [entry.name, entry]));
 export const catalog = buildCatalog(api, META, GUIDES);
@@ -208,6 +209,7 @@ export const content = {
     code: `import { Button, toast } from "${pkg.name}";\nimport "${pkg.name}/styles.css";\n\nconst save = Button({\n  label: "Save",\n  onClick: () => toast({ title: "Saved" }),\n});\n\ndocument.body.append(save);\nsave.setLoading(true);`,
   },
   colourText: "One colour goes in. Light and dark values for text, lines and controls come out, checked for contrast.",
+  bench,
   sister: { title: "The sister library", text: "Vanilla Charts draws charts on canvas. It has its own docs." },
   releases: () => releases.map((release) => ({
     version: release.version, date: release.date, intro: rich(release.intro),

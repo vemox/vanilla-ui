@@ -26,7 +26,12 @@ test("the untouched theme is tokens.css", () => {
   let count = 0;
   for (const [, selector, body] of blocks) {
     const scheme = /dark/.test(selector) ? "dark" : "light";
-    for (const [, name, value] of body.matchAll(/(--vui-[\w-]+):\s*([^;]+);/g)) { assert.equal(valueOf(built, name, scheme), value.trim(), `${name} in ${scheme}`); count += 1; }
+    for (const [, raw, value] of body.matchAll(/(--dk-[\w-]+):\s*([^;]+);/g)) {
+      const name = `--vui-${raw.slice(5)}`;
+      if (!(name in SITE.light || name in SITE.dark || name in SITE.shared)) continue;
+      assert.equal(valueOf(built, name, scheme), value.trim(), `${raw} in ${scheme}`);
+      count += 1;
+    }
   }
   assert.equal(count, Object.keys(SITE.light).length + Object.keys(SITE.dark).length + Object.keys(SITE.shared).length);
   assert.deepEqual(difference(built).light, {});
@@ -55,6 +60,14 @@ test("unsafe values are refused", () => {
   assert.ok(refused.includes("--vui-shadow-sm"));
   assert.deepEqual(state.overrides.light, {});
   assert.equal(decode("not a link"), null);
+});
+
+test("chrome stylesheets do not declare library tokens", () => {
+  for (const [name] of hashAll(kit)) {
+    if (!name.endsWith(".css")) continue;
+    const text = readFileSync(join(kit, name), "utf8");
+    assert.equal(text.includes("--vui-") || text.includes("--charts-"), false, name);
+  }
 });
 
 test("the kit knows neither library", () => {

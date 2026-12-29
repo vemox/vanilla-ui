@@ -38,11 +38,12 @@ export function setScheme(choice) {
   tell();
 }
 
-export function wearCss({ code, css }, from = null) {
+export function wearCss({ code, css }, from = null, { paint = true } = {}) {
   derived = from;
-  saved = { ...saved, code, css };
-  pending = css;
+  saved = paint ? { ...saved, code, css } : { ...saved, code };
   keep();
+  if (!paint) { tell(); return; }
+  pending = css;
   frame ||= requestAnimationFrame(() => {
     frame = 0;
     boot.paint(pending);

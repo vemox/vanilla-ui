@@ -93,15 +93,7 @@ export function createLens({ onClose }) {
   const reset = h("button", { type: "button", class: "dk-btn" }, "Undo changes");
   const leave = h("button", { type: "button", class: "dk-btn" }, "Close X-ray");
   const text = h("span");
-  const columns = h("div", { class: "dk-lens__columns", "aria-hidden": "true" });
-  const rule = () => {
-    const shell = document.querySelector(".dk-body[data-side]");
-    columns.toggleAttribute("data-edges", Boolean(shell));
-    if (!shell) { columns.replaceChildren(...Array.from({ length: 12 }, () => h("span"))); return; }
-    const edges = [".dk-brand", ".dk-side", ".dk-content", ".dk-rail"].flatMap((name) => { const r = document.querySelector(name)?.getBoundingClientRect(); return r?.width ? [name === ".dk-brand" ? [r.left] : name === ".dk-side" ? [r.right] : [r.left, r.right]].flat() : []; });
-    columns.replaceChildren(...edges.map((x) => h("i", { style: { left: `${Math.round(x)}px` } })));
-  };
-  const root = h("div", { class: "dk-lens" }, columns, box, panel, h("div", { class: "dk-lens__hint" }, text, reset, leave));
+  const root = h("div", { class: "dk-lens" }, box, panel, h("div", { class: "dk-lens__hint" }, text, reset, leave));
   let over = null;
   let aim = null;
   let pinned = false;
@@ -116,10 +108,19 @@ export function createLens({ onClose }) {
     if (el.getRootNode() !== document) return el.getRootNode().host;
     return el === document.documentElement ? document.body : el;
   };
+  const SPECIMEN = ".dk-stage__host, .dk-call__stage, .dk-gallery__stage, .dk-example__stage, .dk-bench__host, .dk-specimen, .sp";
+  const componentAt = (node) => {
+    if (!(node instanceof Element) || root.contains(node)) return null;
+    const part = getPlugin()?.preview?.partAt?.(node);
+    if (!(part instanceof Element) || part.closest(".dk-lens")) return null;
+    return part.closest(SPECIMEN) ? part : null;
+  };
   const follow = () => {
     if (!over?.isConnected) return;
     const r = over.getBoundingClientRect();
-    Object.assign(box.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+    box.style.width = `${r.width}px`;
+    box.style.height = `${r.height}px`;
+    box.style.transform = `translate(${r.left}px, ${r.top}px)`;
     box.toggleAttribute("data-low", r.top < 24);
     box.firstChild.textContent = `${Math.round(r.width)} × ${Math.round(r.height)}`;
     if (pinned && panel.dataset.placed) return;
@@ -133,8 +134,9 @@ export function createLens({ onClose }) {
   };
   const change = (token, value) => {
     const state = currentState();
-    const next = TOKEN.has(token.name) ? setToken(state, token.name, value, theme.scheme) : getPlugin().lens.set(state, token.name, value, theme.scheme);
-    const { repairs } = wear(next);
+    const known = TOKEN.has(token.name);
+    const next = known ? setToken(state, token.name, value, theme.scheme) : getPlugin().lens.set(state, token.name, value, theme.scheme);
+    const { repairs } = wear(next, { chrome: !known });
     const mine = repairs.find((one) => one.token === token.name && one.scheme === theme.scheme);
     foot.textContent = mine ? `Shown as ${mine.to}, because ${mine.from} reaches only ${mine.was.toFixed(1)} : 1. It needs ${mine.min} : 1.` : repairs.length ? `${repairs.length} other values were moved so everything stays readable.` : "";
   };
@@ -186,7 +188,7 @@ export function createLens({ onClose }) {
     panel.toggleAttribute("data-pinned", on);
     delete panel.dataset.placed;
     follow();
-    text.textContent = on ? "Pinned. Edit a value, the whole site follows." : "Point at anything. Click or press Enter to edit its tokens.";
+    text.textContent = on ? "Pinned. Specimens follow. The shell does not." : "Point at a component. Click to edit its tokens.";
     if (!on) { panel.hidden = !over; }
   };
   const close = () => { api.stop(); onClose?.(); };
@@ -203,28 +205,36 @@ export function createLens({ onClose }) {
       const options = { signal: off.signal, capture: true };
       document.documentElement.toggleAttribute("data-xray", true);
       document.body.append(root);
-      rule();
       over = null;
       box.hidden = true;
       panel.hidden = true;
       pin(false);
+      const hide = () => { over = null; aim = null; box.hidden = true; if (!pinned) panel.hidden = true; };
       document.addEventListener("pointermove", (event) => {
         if (pinned || event.pointerType === "touch") return;
         const el = targetAt(event);
-        if (!el || el === over || el === aim) return;
+        const hit = componentAt(el);
+        if (!hit) { if (over) hide(); return; }
+        if (hit === over || hit === aim) return;
         cancelAnimationFrame(frame);
-        frame = requestAnimationFrame(() => show(el));
+        frame = requestAnimationFrame(() => show(hit, true));
       }, options);
-      document.addEventListener("pointerdown", (event) => { if (targetAt(event)) { event.preventDefault(); event.stopPropagation(); } }, options);
+      document.addEventListener("pointerdown", (event) => { if (componentAt(targetAt(event))) { event.preventDefault(); event.stopPropagation(); } }, options);
       document.addEventListener("click", (event) => {
-        const el = targetAt(event);
-        if (!el) return;
+        const hit = componentAt(targetAt(event));
+        if (!hit) return;
         event.preventDefault();
         event.stopPropagation();
-        show(el);
+        show(hit, true);
         pin(true);
+        list.querySelector("input")?.focus();
       }, options);
-      document.addEventListener("focusin", (event) => { if (!pinned && !root.contains(event.target)) show(event.target); }, options);
+      document.addEventListener("focusin", (event) => {
+        if (pinned || root.contains(event.target)) return;
+        const hit = componentAt(event.target);
+        if (hit) show(hit, true);
+        else hide();
+      }, options);
       document.addEventListener("keydown", (event) => {
         if (event.key === "Escape") {
           event.preventDefault();
@@ -247,8 +257,8 @@ export function createLens({ onClose }) {
         }
       }, options);
       addEventListener("scroll", () => { delete panel.dataset.placed; follow(); }, { ...options, passive: true });
-      addEventListener("resize", () => { delete panel.dataset.placed; follow(); rule(); }, options);
-      addEventListener("hashchange", () => { setTimeout(rule, 400); over = null; box.hidden = true; panel.hidden = true; pin(false); }, options);
+      addEventListener("resize", () => { delete panel.dataset.placed; follow(); }, options);
+      addEventListener("hashchange", () => { over = null; box.hidden = true; panel.hidden = true; pin(false); }, options);
       stop = onTheme(() => {
         if (!over || !pinned) return;
         for (const field of list.querySelectorAll("input[type='text']")) {
