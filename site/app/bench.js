@@ -53,6 +53,7 @@ export function bench() {
     label: "Library queue",
     searchable: true,
     pageSize: 5,
+    pageSizeOptions: [5, 10, 25],
     columns: [
       { key: "name", header: "Name" },
       { key: "state", header: "State" },

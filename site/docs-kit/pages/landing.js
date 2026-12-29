@@ -185,7 +185,7 @@ function colourControl() {
   return { root, destroy() { watch.disconnect(); stop(); } };
 }
 
-export function landingPage({ config, content }) {
+export function landingPage({ content }) {
   const call = livingCall(content.calls);
   const more = h("button", { type: "button", class: "dk-btn" }, `Show all ${content.items.length}`);
   const count = h("p", { class: "dk-gallery__count", role: "status" });
