@@ -30,6 +30,11 @@ html:has(> body[style*="overflow: hidden"]) { scrollbar-gutter: auto; }
 .bench-row { display: flex; flex-wrap: wrap; gap: var(--dk-2); align-items: center; }
 .dk-bench__host .vui-tabs, .dk-bench__host [data-vui="data-table"] { width: 100%; min-width: 0; }
 
+.dk-hero__pair { gap: 16px; }
+/* Two equal columns where both fit; below this the kit stacks them. */
+@media (min-width: 64rem) {
+  .dk-hero__pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .dk-hero__host { width: 100%; }
 .dk-hero__pair .dk-hero__host > :first-child { display: flex; flex-direction: column; height: 100%; }
 .dk-hero__pair .dk-hero__host > :first-child > :first-child { flex: 1; }

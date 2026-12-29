@@ -175,7 +175,8 @@ describe("documentation site", () => {
     await page.keyboard.press("End");
     const ring = await field.evaluate((el) => {
       const cs = getComputedStyle(el);
-      const probe = document.body.appendChild(document.createElement("i"));
+      // Beside the field: the demo host carries the library tokens, the page root does not.
+      const probe = el.parentElement.appendChild(document.createElement("i"));
       probe.style.color = "var(--vui-danger)";
       const danger = getComputedStyle(probe).color;
       probe.remove();
@@ -379,14 +380,16 @@ describe("landing page", () => {
 
   it("one colour restyles the page, and Reset brings it back", async () => {
     const page = await open("/");
-    expect(await token(page, "--vui-primary")).toBe("#087a71");
+    expect(await token(page, "--dk-primary")).toBe("#087a71");
     await page.locator("#dk-colour").scrollIntoViewIfNeeded();
+    const specimen = () => page.locator(".dk-hero__host").evaluate((el) => getComputedStyle(el).getPropertyValue("--vui-primary").trim());
     const field = page.getByRole("textbox", { name: "Main colour as hex" });
     await expect.poll(() => field.inputValue()).toBe("#087a71");
     await field.fill("#a13d63");
-    await expect.poll(() => token(page, "--vui-primary")).toBe("#a13d63");
+    await expect.poll(() => token(page, "--dk-primary")).toBe("#a13d63");
+    await expect.poll(specimen).toBe("#a13d63");
     await page.locator(".dk-ruler").getByRole("button", { name: "Reset" }).click();
-    await expect.poll(() => token(page, "--vui-primary")).toBe("#087a71");
+    await expect.poll(() => token(page, "--dk-primary")).toBe("#087a71");
     expect(page.problems).toEqual([]);
     await page.context().close();
   });

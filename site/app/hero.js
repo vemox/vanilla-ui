@@ -48,6 +48,7 @@ export function spotlight() {
   });
   const card = Card({
     title: "Release 0.1",
+    headingLevel: 2,
     description: "Stats, a rollout, and the people shipping it.",
     children: h("div", { class: "hero-stack" },
       h("div", { class: "hero-top" }, Badge({ label: "Live", variant: "success", dot: true }), people),
