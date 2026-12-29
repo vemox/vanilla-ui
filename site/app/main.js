@@ -41,7 +41,7 @@ if (!isPreview) {
     }
   };
   const paintAll = () => document.querySelectorAll(hosts).forEach(paintHost);
-  onTheme((_now, derived) => { if (derived?.built) built = derived.built; paintAll(); });
+  onTheme((_now, derived) => { built = derived?.built ?? null; paintAll(); });
   const watch = new MutationObserver((records) => {
     for (const record of records) for (const node of record.addedNodes) {
       if (!(node instanceof Element)) continue;
@@ -51,5 +51,5 @@ if (!isPreview) {
   });
   watch.observe(document.documentElement, { childList: true, subtree: true });
 }
-leaveKeysToDemos(() => createDocs(config, content));
+const docs = leaveKeysToDemos(() => createDocs(config, content));
 window.vuiSite = { catalog, failures, sample, routes: catalog.components.map((component) => component.href), iconCount: lib.listIcons().length };
