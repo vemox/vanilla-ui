@@ -104,7 +104,7 @@
 .dk-anchor { color: inherit; text-decoration: none; }
 .dk-anchor:hover { text-decoration: underline; }
 
-.dk-foot { position: relative; display: grid; gap: var(--dk-8); margin-top: var(--dk-8); padding: var(--dk-16) var(--dk-edge) var(--dk-8); overflow: hidden; border-top: 1px solid var(--dk-border); background: linear-gradient(180deg, transparent, color-mix(in oklab, var(--dk-primary) 8%, var(--dk-background))); font-size: var(--dk-size-sm); }
+.dk-foot { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--dk-8); margin-top: var(--dk-8); padding: var(--dk-16) var(--dk-edge) var(--dk-8); overflow: hidden; border-top: 1px solid var(--dk-border); background: linear-gradient(180deg, transparent, color-mix(in oklab, var(--dk-primary) 8%, var(--dk-background))); font-size: var(--dk-size-sm); }
 .dk-foot__giant { position: absolute; right: var(--dk-edge); bottom: -0.22em; margin: 0; font-size: clamp(6rem, 18cqw, 14rem); font-weight: 600; font-stretch: 74%; line-height: 0.8; letter-spacing: -0.06em; color: color-mix(in oklab, var(--dk-foreground) 8%, transparent); pointer-events: none; user-select: none; }
 .dk-foot__top { position: relative; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--dk-6); padding-bottom: var(--dk-8); border-bottom: 1px solid var(--dk-border); }
 .dk-foot__kicker { margin: 0 0 var(--dk-3); font: 500 var(--dk-size-xs)/1 var(--dk-font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--dk-primary); }
@@ -158,6 +158,7 @@
   .dk-palette { width: 100vw; height: 100dvh; margin: 0; border: 0; border-radius: 0; }
   .dk-palette__cols { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 15rem); }
   .dk-palette__view { border-inline-start: 0; border-top: 1px solid var(--dk-border); }
+  .dk-palette__stage { padding: var(--dk-3); }
 }
 @media (max-width: 40rem) { .dk-foot__lead { max-width: none; } .dk-foot__giant { font-size: 5.5rem; } }
 @keyframes dk-slide { from { transform: translateX(-1.5rem); opacity: 0; } }

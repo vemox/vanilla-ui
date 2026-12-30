@@ -213,9 +213,9 @@ export const content = {
   bench,
   spotlight,
   sister: { title: "The sister library", text: "Vanilla Charts draws charts on canvas. It has its own docs." },
-  releases: () => releases.map((release) => ({
-    version: release.version, date: release.date, intro: rich(release.intro),
-    groups: release.groups.map((group) => ({ title: group.title, items: group.items.map(rich) })),
+  releases: () => releases.map(({ version, date, parts }) => ({
+    version, date, intro: [], groups: [],
+    parts: parts.map((part) => ({ ...part, intro: rich(part.intro), groups: part.groups.map((group) => ({ title: group.title, items: group.items.map(rich) })) })),
   })),
   legacy: (path) => currentAddress(path, catalog),
 };

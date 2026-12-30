@@ -1,11 +1,12 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
-import { parseChangelog } from "../../site/changelog/parse.js";
+import { releasesByVersion } from "../../site/changelog/releases.js";
+import { entries } from "../../changelog/sync.mjs";
 import { newPage, start } from "./helpers.js";
 
 const AXE = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
-const releases = parseChangelog(readFileSync("CHANGELOG.md", "utf8"));
+const releases = releasesByVersion(entries);
 const { version } = JSON.parse(readFileSync("package.json", "utf8"));
 let env;
 beforeAll(async () => { env = await start(); });
@@ -21,7 +22,7 @@ describe("changelog page", () => {
   it("shows every release, newest first, with everything the file says", async () => {
     const page = await open("/changelog");
     expect(await page.locator(".dk-release h2").allTextContents()).toEqual(releases.map((r) => r.version));
-    expect(await page.locator(".dk-release [data-group] li").count()).toBe(releases.flatMap((r) => r.groups).flatMap((g) => g.items).length);
+    expect(await page.locator(".dk-release [data-group] li").count()).toBe(releases.flatMap((r) => r.parts).flatMap((p) => p.groups).flatMap((g) => g.items).length);
     expect(await page.locator(".dk-release time").first().getAttribute("datetime")).toBe(releases.find((r) => r.date).date);
     expect(page.problems).toEqual([]);
     await page.context().close();
@@ -49,6 +50,16 @@ describe("changelog page", () => {
     expect(links.length).toBeGreaterThan(20);
     const known = await page.evaluate(() => window.vuiSite.routes);
     expect(links.filter((link) => !known.includes(link))).toEqual([]);
+    await page.context().close();
+  });
+
+  it("shows the library and the docs site on their own", async () => {
+    const page = await open("/changelog");
+    for (const [name, id] of [["Docs site", "docs"], ["Library", "components"]]) {
+      await page.getByRole("button", { name, exact: true }).click();
+      expect(await page.locator(".dk-release [data-area]:visible").evaluateAll((els) => [...new Set(els.map((el) => el.dataset.area))])).toEqual([id]);
+      expect(await page.locator(".dk-release:visible").count()).toBe(releases.filter((r) => r.parts.some((p) => p.id === id)).length);
+    }
     await page.context().close();
   });
 

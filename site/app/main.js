@@ -31,7 +31,7 @@ for (const [name, label] of Object.entries(THEMES)) lib.registerTheme(name, { la
 document.getElementById("app").replaceChildren();
 if (!isPreview) followScheme(lib);
 if (!isPreview) {
-  const hosts = ".dk-stage__host, .dk-call__stage, .dk-gallery__stage, .dk-example__stage, .dk-bench__host, .dk-hero__host";
+  const hosts = ".dk-stage__host, .dk-call__stage, .dk-gallery__stage, .dk-example__stage, .dk-bench__host, .dk-hero__host, .dk-palette__stage";
   let built = null;
   const paintHost = (host) => {
     const values = fullValues(built ?? (built = build(currentState())), theme.scheme);

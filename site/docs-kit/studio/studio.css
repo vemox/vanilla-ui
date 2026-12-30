@@ -97,12 +97,13 @@ html[data-app] { scrollbar-gutter: auto; }
 .st-export__body { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--dk-3); min-width: 0; }
 
 @media (max-width: 63.99rem) {
-  .st { grid-template: "bar" auto "view" minmax(22rem, 48vh) "side" auto / minmax(0, 1fr); height: auto; margin-inline: var(--dk-gutter); }
+  .st { grid-template: "bar" auto "view" minmax(28rem, 66vh) "side" auto / minmax(0, 1fr); height: auto; margin-inline: var(--dk-gutter); }
   .st-bar { padding-inline: var(--dk-3); }
-  .st-bar .st-line, .st-view__bar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .st-bar .st-line, .st-view__bar { flex-wrap: wrap; }
   .st-bar .st-line { max-width: 100%; }
   .st-bar .st-line > *, .st-view__bar > * { flex: none; }
-  .st-side { grid-template-columns: minmax(0, 1fr); }
+  /* clip, not hidden: a hidden box would become the box the tabs stick in, and push them down over the panel */
+  .st-side { grid-template-columns: minmax(0, 1fr); overflow: clip; }
   .st-nav { position: sticky; top: var(--dk-bar); z-index: 5; display: flex; gap: var(--dk-2); padding: var(--dk-2) var(--dk-3); background: var(--dk-background); border-inline-end: 0; border-bottom: 1px solid var(--dk-border); scrollbar-width: none; }
   .st-nav__group, .st-nav__group > div { display: flex; align-items: center; }
   .st-nav__group + .st-nav__group { margin: 0; padding-inline-start: var(--dk-2); border-inline-start: 1px solid var(--dk-border); }
