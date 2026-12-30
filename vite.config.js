@@ -3,7 +3,8 @@ import { resolve } from "node:path";
 import { defineConfig } from "vite";
 import tailwindcss from "@tailwindcss/vite";
 import { extractApi } from "./site/extract.js";
-import { parseChangelog } from "./site/changelog/parse.js";
+import { releasesByVersion } from "./site/changelog/releases.js";
+import { entries } from "./changelog/sync.mjs";
 import { libraryDefaults } from "./site/theme-defaults.js";
 
 /** The documentation site reads option names and types from the source through this module. */
@@ -46,14 +47,14 @@ const keepSiteModules = () => ({
   transform: (_, id) => (/\/site\/.*\.js$/.test(id) ? { moduleSideEffects: true } : null),
 });
 
-/** CHANGELOG.md as data for the changelog page. */
+/** changelog/components and changelog/docs as data for the changelog page. */
 const changelogModule = () => ({
   name: "vui-changelog",
   resolveId: (id) => (id === "virtual:vui-changelog" ? "\0vui-changelog" : null),
   load(id) {
     if (id !== "\0vui-changelog") return null;
-    this.addWatchFile?.(resolve("CHANGELOG.md"));
-    return `export default ${JSON.stringify(parseChangelog(readFileSync("CHANGELOG.md", "utf8")))};`;
+    for (const area of ["components", "docs"]) for (const { file } of entries(area)) this.addWatchFile?.(resolve(file));
+    return `export default ${JSON.stringify(releasesByVersion(entries))};`;
   },
 });
 
