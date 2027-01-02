@@ -10,6 +10,9 @@ build
 # the docs site is built by `npm run build:site` (and the Pages workflow); docs/API.md and docs/MESSAGES.md are kept
 docs/index.html
 docs/assets
+docs/pricing.html
+docs/licensing.html
+docs/sitemap.xml
 
 makefile
 

@@ -57,7 +57,7 @@ jobs:
             echo "path=site/dist" >> "$GITHUB_OUTPUT"
           else
             mkdir -p _site
-            cp -R docs/index.html docs/assets _site/
+            cp -R docs/index.html docs/pricing.html docs/licensing.html docs/sitemap.xml docs/assets _site/
             if [ -f docs/API.md ]; then cp docs/API.md _site/; fi
             if [ -f docs/MESSAGES.md ]; then cp docs/MESSAGES.md _site/; fi
             echo "path=_site" >> "$GITHUB_OUTPUT"
