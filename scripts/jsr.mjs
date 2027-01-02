@@ -30,8 +30,8 @@ cpSync(join(ROOT, "dist"), join(OUT, "dist"), {
   // only modules and their types: no stylesheets, no source maps (their sources point outside the package)
   filter: (src) => !/[\\/]type-check([\\/]|$)/.test(src) && !/\.(css|map)$/.test(src),
 });
-for (const file of ["README.md", "LICENSE", "CHANGELOG.md"]) {
-  if (existsSync(join(ROOT, file))) cpSync(join(ROOT, file), join(OUT, file));
+for (const file of ["README.md", "LICENSE", "COMMERCIAL.md", "LICENSING.md", "CHANGELOG.md", "licenses"]) {
+  if (existsSync(join(ROOT, file))) cpSync(join(ROOT, file), join(OUT, file), { recursive: true });
 }
 
 // Declarations sit next to their modules (dist/components/x.js beside x.d.ts), and every module names its own with
@@ -75,7 +75,7 @@ const jsr = {
   exports,
   compilerOptions: { lib: ["dom", "dom.iterable", "esnext"] },
   publish: {
-    include: ["dist/**/*.js", "dist/**/*.d.ts", "README.md", "LICENSE", "CHANGELOG.md"],
+    include: ["dist/**/*.js", "dist/**/*.d.ts", "README.md", "LICENSE", "COMMERCIAL.md", "LICENSING.md", "licenses/*.txt", "CHANGELOG.md"],
     // build/ and dist/ are in the repository's .gitignore, which publishing honours: take them back in
     exclude: ["!dist", "!."],
   },

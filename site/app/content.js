@@ -6,10 +6,13 @@ import { codeBlock } from "../docs-kit/code.js";
 import { h } from "../docs-kit/dom.js";
 import { TOKEN, tokensIn } from "./studio/component-tokens.js";
 import { GUIDES } from "../guides.js";
+import { licensingGuide } from "../docs-kit/pages/licensing.js";
+import { pricing } from "./pricing.js";
 import { EXAMPLES } from "../meta/examples.js";
 import { META } from "../meta/index.js";
 import { METHODS } from "../meta/methods.js";
 import { OPTIONS } from "../meta/options.js";
+import { allOptions } from "../meta/read.js";
 import { RECIPES } from "../meta/recipes.js";
 import sizes from "../meta/sizes.json";
 import { readMember } from "../source.js";
@@ -17,6 +20,7 @@ import { currentAddress } from "./addresses.js";
 import { buildCatalog } from "./catalog.js";
 import { destroyWithin, exampleCode, knobsFor, markBlocks, run, variantExamples } from "./examples.js";
 import { plugin } from "./studio/plugin.js";
+import { speedGuide } from "./speed.js";
 import { utilityGuide } from "./utilities.js";
 import { bench } from "./bench.js";
 import { spotlight } from "./hero.js";
@@ -91,7 +95,7 @@ function page(item) {
   const meta = META[item.name];
   const live = (code) => (host) => draw(host, code, item.name).clean;
   const tested = (code) => (host) => { host.dataset.demo = "example"; return live(code)(host); };
-  const rows = entry.options.map((option) => ({
+  const rows = allOptions(entry).map((option) => ({
     name: option.name, type: option.type, def: option.def, required: option.required,
     text: plain(option.desc || OPTIONS[`${item.name}.${option.name}`] || OPTIONS[option.name] || ""),
   }));
@@ -174,6 +178,8 @@ const guides = [
     };
   }),
   utilityGuide(api.filter((entry) => !entry.component)),
+  speedGuide,
+  licensingGuide(pricing),
 ];
 
 function rich(parts) {

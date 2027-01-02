@@ -93,8 +93,18 @@ export function createShell(config) {
       sideLinks.set(item.href, link);
       return h("li", {}, link);
     }));
-    return h("details", { class: "dk-group" }, h("summary", {}, group, h("span", {}, items.length)), list);
+    const summary = h("summary", {}, icon("chevron"), h("b", {}, group), h("span", {}, items.length));
+    const details = h("details", { class: "dk-group" }, summary, list);
+    summary.addEventListener("click", (event) => {
+      if (details.open || filter.value.trim()) return;
+      event.preventDefault();
+      const before = summary.getBoundingClientRect().top;
+      only(details);
+      side.scrollTop += summary.getBoundingClientRect().top - before;
+    });
+    return details;
   });
+  const only = (own) => { for (const group of groups) group.open = group === own; };
   const none = h("p", { class: "dk-side__none", hidden: true }, "Nothing matches.");
   const extra = h("div", { class: "dk-side__extra" }, config.nav.map((item) => h("a", { href: item.href, "data-id": item.id }, item.label)), h("a", { href: config.repo, rel: "noreferrer" }, "GitHub"), h("div", { class: "dk-tools" }, second.root));
   const side = h("nav", { class: "dk-side", id: "dk-side", "aria-label": "Documentation" }, extra, h("div", { class: "dk-field" }, icon("search"), filter), groups, none);
@@ -114,7 +124,11 @@ export function createShell(config) {
       group.hidden = count === 0;
       group.open = query ? true : opened[i] ?? group.open;
     });
-    if (!query) opened = [];
+    if (!query) {
+      opened = [];
+      const own = side.querySelector("a[aria-current='page']")?.closest("details");
+      if (own) only(own);
+    }
     none.hidden = left > 0;
   });
 
@@ -133,6 +147,7 @@ export function createShell(config) {
   const rail = h("aside", { class: "dk-rail", "aria-label": "On this page" });
   const main = h("main", { class: "dk-main", id: "main", tabindex: "-1" }, content, rail);
   const body = h("div", { class: "dk-body" }, side, main);
+  const columns = config.pricing ? [...config.footer, { title: "License", links: [{ label: "Pricing", href: "#/pricing" }, { label: "Licensing guide", href: "#/guides/licensing" }, { label: "License text", href: config.pricing.licenseUrl }, { label: config.pricing.vendor.name, href: config.pricing.vendor.href }] }] : config.footer;
   const foot = h("footer", { class: "dk-foot" },
     h("p", { class: "dk-foot__giant", "aria-hidden": "true" }, "vemox"),
     h("div", { class: "dk-foot__top" },
@@ -140,8 +155,8 @@ export function createShell(config) {
         h("p", { class: "dk-foot__kicker" }, `Version ${config.version}`),
         h("p", { class: "dk-foot__lead" }, config.product === "Charts" ? "Rows in. A canvas out. Every colour is a CSS variable." : "One call. A real element. Nothing between you and the DOM.")),
       h("a", { class: "dk-btn", href: config.repo, rel: "noreferrer" }, "Source on GitHub")),
-    h("div", { class: "dk-foot__cols" }, config.footer.map((group) => h("div", {}, h("h2", {}, group.title), h("ul", {}, group.links.map((link) => h("li", {}, h("a", { href: link.href }, link.label))))))),
-    h("div", { class: "dk-foot__base" }, h("p", {}, "Apache 2.0"), h("p", {}, "Plain JavaScript. No framework.")));
+    h("div", { class: "dk-foot__cols" }, columns.map((group) => h("div", {}, h("h2", {}, group.title), h("ul", {}, group.links.map((link) => h("li", {}, h("a", { href: link.href }, link.label))))))),
+    h("div", { class: "dk-foot__base" }, config.pricing ? h("p", {}, `${config.pricing.license} or a commercial license by ${config.pricing.vendor.name}`) : null, h("p", {}, "Plain JavaScript. No framework.")));
   const skip = h("a", { class: "dk-skip", href: "#main", onclick: (event) => { event.preventDefault(); main.focus(); } }, "Skip to content");
   const mounted = [skip, bar, body, foot, palette.dialog];
   (config.root ?? document.body).prepend(...mounted);
@@ -191,7 +206,8 @@ export function createShell(config) {
     for (const [target, link] of sideLinks) {
       if (target === href) {
         link.setAttribute("aria-current", "page");
-        link.closest("details").open = true;
+        if (filter.value.trim()) link.closest("details").open = true;
+        else only(link.closest("details"));
         const box = link.getBoundingClientRect();
         const frame = side.getBoundingClientRect();
         if (box.top < frame.top + 40 || box.bottom > frame.bottom - 40) side.scrollTop += box.top - frame.top - frame.height / 3;

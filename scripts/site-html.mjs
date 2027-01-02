@@ -5,6 +5,7 @@
  * Pages under any subpath and straight from the file system.
  */
 import { copyFileSync, readFileSync, writeFileSync } from "node:fs";
+import { seoFiles } from "../site/docs-kit/seo.js";
 
 export function siteHtml(source) {
   const icon = `data:image/svg+xml,${encodeURIComponent(readFileSync("site/brand/logo.svg", "utf8").trim())}`;
@@ -21,7 +22,9 @@ export function siteHtml(source) {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  writeFileSync("docs/index.html", siteHtml(readFileSync("site/index.html", "utf8")));
+  const page = siteHtml(readFileSync("site/index.html", "utf8"));
+  writeFileSync("docs/index.html", page);
+  for (const [file, text] of seoFiles(page, { name: "Vanilla UI", base: "https://vemox.github.io/vanilla-ui/" })) writeFileSync(`docs/${file}`, text);
   for (const name of ["instrument-sans", "ibm-plex-mono"]) copyFileSync(`site/docs-kit/fonts/OFL-${name}.txt`, `docs/assets/OFL-${name}.txt`);
   console.log("docs/index.html written");
 }

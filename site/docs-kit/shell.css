@@ -62,9 +62,13 @@
 .dk-side { position: sticky; top: var(--dk-bar); height: calc(100dvh - var(--dk-bar)); padding: var(--dk-6) var(--dk-3) var(--dk-8) calc(var(--dk-edge) - var(--dk-3)); overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; border-inline-end: 1px solid var(--dk-border); view-transition-name: dk-side; }
 .dk-body:not([data-side]) .dk-side { display: none; }
 .dk-side .dk-field { margin: 0 0 var(--dk-4) var(--dk-3); }
-.dk-group > summary { display: flex; align-items: center; justify-content: space-between; min-height: 2.25rem; padding: 0 var(--dk-3); border-radius: var(--dk-radius-sm); font-size: var(--dk-size-sm); font-weight: 600; cursor: pointer; list-style: none; }
+.dk-group > summary { display: flex; align-items: center; gap: var(--dk-2); min-height: 2.25rem; padding: 0 var(--dk-3); border-radius: var(--dk-radius-sm); font-size: var(--dk-size-sm); font-weight: 600; cursor: pointer; list-style: none; }
 .dk-group > summary::-webkit-details-marker { display: none; }
 .dk-group > summary:hover { background: var(--dk-surface-hover); }
+.dk-group > summary app-icon { width: 0.75rem; height: 0.75rem; color: var(--dk-text-muted); transform: rotate(-90deg); }
+.dk-group[open] > summary app-icon { transform: none; }
+.dk-group > summary b { flex: 1; min-width: 0; font-weight: 600; }
+.dk-group[open] > ul { margin-inline-start: 0.875rem; padding-inline-start: var(--dk-2); border-inline-start: 1px solid var(--dk-border); }
 .dk-group > summary span { font-weight: 400; font-size: var(--dk-size-xs); color: var(--dk-text-muted); font-variant-numeric: tabular-nums; }
 .dk-group[open] > ul { margin-bottom: var(--dk-3); }
 .dk-side ul { margin: 0; padding: 0; list-style: none; }

@@ -1,6 +1,54 @@
 /* What an option does, for options whose JSDoc says nothing. "Component.name" wins over "name". */
 const table = (text) => Object.fromEntries(text.trim().split("\n").map((line) => { const at = line.indexOf(" "); return [line.slice(0, at), line.slice(at + 1)]; }));
 export const OPTIONS = table(`
+DataTable.mode "client" filters, sorts and pages the rows here; "server" shows the rows you pass and reports the requested state.
+TreeTable.mode "client" filters, sorts and pages the rows here; "server" shows the rows you pass and reports the requested state.
+Figure.loading Native image loading: "lazy" or "eager".
+Figure.width Width attribute of the image.
+ViewSwitcher.controls Id of the element that the views change (aria-controls).
+Bleed.inline How far the content reaches past each side.
+SkeletonTable.header Draw a header row.
+SkeletonTable.columns Number of placeholder columns.
+SkeletonTable.rows Number of placeholder rows.
+Terminal.header Show the title bar.
+EmojiPicker.columns Emojis per row.
+ActivityItem.target What the action was done to; a link when href is given.
+ActivityItem.action What the person did, as a short phrase.
+Announcement.badge Short label above the title.
+PlanPicker.period Billing period selected at the start.
+Form.actions Show the submit button.
+UsernameInput.delay Milliseconds before the availability check runs.
+ShortcutHint.action What the shortcut does.
+AsyncButton.action The work to run; the button waits for it.
+FilePreview.type MIME type; taken from the file when left out.
+InputGroup.type Native input type.
+Accordion.type "single" keeps one section open; "multiple" allows any number.
+ToggleGroup.type "single" presses one button at a time; "multiple" allows any number.
+PointerHighlight.threshold How much of the element must be visible before the highlight runs, 0 to 1.
+PointerHighlight.text The words to highlight.
+Marker.text The label of the marker.
+Truncate.text The text to shorten.
+Comment.text The comment itself.
+SearchHighlight.text The text to search in.
+ThemeSwitcher.direction Direction of the theme transition.
+FooterBar.start Content on the left side.
+FooterBar.end Content on the right side.
+ColorInput.presets Colour swatches offered below the field.
+SortMenu.fields Fields to sort by: { value, label }.
+FormDialog.fields Function that returns the fields of the form.
+Clock.seconds Show the seconds.
+UsageBar.format Turns a number into the shown text.
+InboxRow.from Sender.
+InboxRow.selected Start with the row selected.
+Link.current Mark the link as the current page.
+CookieNotice.position "bottom" floats over the page; "inline" sits in the flow.
+AudioPlayer.layout Full or compact player.
+MediaTimeline.duration Length of the media in seconds.
+ReactionBar.onToggle Called when a reaction is added or taken back.
+Feed.endLabel Text shown when there is nothing more to load.
+InfiniteScroll.endLabel Text shown when there is nothing more to load.
+Heading.align Text alignment.
+Text.align Text alignment.
 action Action button.
 actions Controls shown with the component.
 activation "automatic" selects a tab as soon as it is focused; "manual" waits for Enter.
@@ -290,7 +338,7 @@ onLanguageChange Called when the language changes.
 onMention Called when a person is inserted.
 onMove Called after a card is moved.
 onNavigate Called when an item is chosen.
-onOpen Called when the viewer opens.
+onOpen Called when it opens.
 onOpenChange Called when it opens or closes.
 onPause Called when playback pauses.
 onPlay Called when playback starts.

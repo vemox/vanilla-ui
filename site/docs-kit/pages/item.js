@@ -1,14 +1,8 @@
 import { select, textField, toggle } from "../controls.js";
 import { h, icon } from "../dom.js";
 import { codeBlock } from "../code.js";
-import { onTheme } from "../theme.js";
-
-export function optionTable(rows, label) {
-  const heads = ["Option", "Type", "Default", "What it does"];
-  return h("table", { class: "dk-table dk-table--stack", "aria-label": label }, h("thead", {}, h("tr", {}, heads.map((head) => h("th", { scope: "col" }, head)))),
-    h("tbody", {}, rows.map((row) => h("tr", {}, h("th", { scope: "row" }, h("code", {}, row.name), row.required ? h("span", { class: "dk-required" }, "required") : null),
-      h("td", { "data-label": "Type" }, h("code", {}, row.type || "any")), h("td", { "data-label": "Default" }, row.def ? h("code", {}, row.def) : "none"), h("td", { "data-label": "What it does" }, row.text || "")))));
-}
+import { onTheme, theme } from "../theme.js";
+import { apiReference } from "../api.js";
 
 function stageFrame(label) {
   const MIN = 240;
@@ -116,25 +110,27 @@ function lazyStage(label, render) {
   return { host, destroy() { watch.disconnect(); clean?.(); } };
 }
 
-function tokenTable(tokens) {
-  const values = [];
-  const body = h("tbody", {}, tokens.map((token) => {
-    const value = h("span", { class: "dk-token" });
-    values.push([token.name, value]);
-    return h("tr", {}, h("th", { scope: "row" }, h("code", {}, token.name)), h("td", { "data-label": "Now" }, value), h("td", { "data-label": "What it does" }, token.text));
-  }));
+function tokenReference(tokens) {
+  const slots = [];
+  const rows = tokens.map((token) => {
+    const now = h("span", { class: "dk-token" });
+    slots.push([token, now]);
+    return { name: token.name, now, text: token.text };
+  });
   const show = () => {
     const style = getComputedStyle(document.documentElement);
-    for (const [name, slot] of values) {
-      const text = style.getPropertyValue(name).trim();
-      slot.replaceChildren(...(/^(#|rgb|okl|color)/.test(text) ? [h("span", { class: "dk-swatch", style: { background: `var(${name})` } })] : []), h("code", {}, text.length > 44 ? `${text.slice(0, 42)}…` : text || "not set"));
+    for (const [token, slot] of slots) {
+      const own = style.getPropertyValue(token.name).trim();
+      const text = own || String(token.fallback?.(theme.scheme) ?? "");
+      const colour = /^(#|rgb|okl|color)/.test(text);
+      slot.replaceChildren(...(colour ? [h("span", { class: "dk-swatch", style: { background: own ? `var(${token.name})` : text } })] : []), text ? h("code", {}, text.length > 44 ? `${text.slice(0, 42)}…` : text) : h("span", { class: "dk-api__none" }, "not set"), ...(!own && text ? [h("span", { class: "dk-api__none" }, " default")] : []));
     }
   };
   show();
-  return { table: h("table", { class: "dk-table dk-table--stack" }, h("thead", {}, h("tr", {}, ["Variable", "Now", "What it does"].map((text) => h("th", { scope: "col" }, text)))), body), stop: onTheme(show) };
+  return { node: apiReference([{ title: "Variables", rows }], { label: "Variables", columns: [["name", "Variable"], ["now", "Now"], ["text", "What it does"]] }), stop: onTheme(show) };
 }
 
-export function itemPage({ content }, item) {
+export function itemPage({ config, content }, item) {
   const page = content.page(item);
   const parts = [];
   const outline = [];
@@ -150,18 +146,19 @@ export function itemPage({ content }, item) {
   const demo = playground(item, page);
   parts.push(demo);
   const title = h("h1", { class: "dk-title", tabindex: "-1" }, item.title);
+  const crumbs = item.group ? h("p", { class: "dk-crumbs" }, h("span", {}, item.group)) : null;
   const install = h("div", { class: "dk-installs" }, page.install.map((one) => h("div", {}, h("p", { class: "dk-label" }, one.label), codeBlock(one.code, { language: one.lang ?? "js", label: one.label }).el)));
   const tokens = page.tokens(demo.host);
-  const list = tokens.length ? tokenTable(tokens) : null;
+  const list = tokens.length ? tokenReference(tokens) : null;
   if (list) parts.push({ destroy: list.stop });
   const node = h("article", { class: "dk-page" },
-    h("header", { class: "dk-page__head" }, title, h("p", { class: "dk-lead" }, item.summary)),
+    h("header", { class: "dk-page__head" }, crumbs, title, h("p", { class: "dk-lead" }, item.summary)),
     demo.root,
-    section("install", "Install and import", install),
+    section("install", "Install and import", install, config.pricing ? h("p", { class: "dk-note" }, "Free for noncommercial use. Commercial use needs a license: ", h("a", { href: "#/pricing" }, "see pricing"), ".") : null),
     page.usage ? section("usage", "Usage", page.usage.text ? h("p", { class: "dk-prose" }, page.usage.text) : null, page.usage.render ? example({ ...page.usage, title: page.usage.title ?? "In context", text: null }) : codeBlock(page.usage.code, { label: "Usage code" }).el) : null,
     page.variants.length ? section("variants", "Variants", page.variants.map(example)) : null,
-    page.api.length ? section("options", "Options", page.api.map((group) => [group.title ? h("h3", {}, group.title) : null, optionTable(group.rows, group.title ?? "Options")])) : null,
-    list ? section("theming", "Theming", h("p", { class: "dk-prose" }, page.themingText, " ", h("a", { href: "#/studio" }, "Change them in the studio"), "."), list.table) : null,
+    page.api.length ? section("options", "Options", apiReference(page.api)) : null,
+    list ? section("theming", "Theming", h("p", { class: "dk-prose" }, page.themingText, " ", h("a", { href: "#/studio" }, "Change them in the studio"), "."), list.node) : null,
     section("accessibility", "Accessibility", h("p", { class: "dk-prose" }, page.a11y.text), page.a11y.keys?.length ? h("table", { class: "dk-table" }, h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "Keys"), h("th", { scope: "col" }, "What happens"))), h("tbody", {}, page.a11y.keys.map(([keys, what]) => h("tr", {}, h("th", { scope: "row" }, keys), h("td", {}, what))))) : null),
     page.related?.length ? section("related", "Related", h("ul", { class: "dk-near" }, page.related.map((one) => h("li", {}, h("a", { class: "dk-btn", href: one.href }, one.title))))) : null);
   return { node, title: item.title, heading: title, side: true, outline, destroy() { for (const part of parts) part.destroy(); } };

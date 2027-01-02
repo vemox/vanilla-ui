@@ -2,12 +2,13 @@ import { copyButton, h, icon } from "../dom.js";
 import { codeBlock } from "../code.js";
 import { livingCall } from "../call.js";
 import { getPlugin } from "../plugin.js";
+import { notice, priceTeaser } from "./pricing.js";
 import { onTheme, theme } from "../theme.js";
 
 const FIRST = 16;
 let shipSerial = 0;
 
-function installBoard(install) {
+function installBoard(install, use) {
   const name = String(install).replace(/^(?:npm|pnpm|yarn|bun|deno)\s+(?:install|add|i)\s+(?:npm:)?/, "").trim();
   const managers = [
     ["npm", `npm install ${name}`],
@@ -18,7 +19,11 @@ function installBoard(install) {
   ];
   const serial = shipSerial += 1;
   let current = 0;
-  const code = h("code", {}, managers[0][1]);
+  const line = (command) => {
+    const [tool, verb, ...rest] = command.split(" ");
+    return [h("b", {}, tool), ` ${verb} `, h("em", {}, rest.join(" "))];
+  };
+  const code = h("code", {}, line(managers[0][1]));
   const tabs = managers.map(([label], index) => h("button", {
     type: "button",
     role: "tab",
@@ -34,7 +39,7 @@ function installBoard(install) {
       tab.setAttribute("aria-selected", String(on));
       tab.tabIndex = on ? 0 : -1;
     });
-    code.textContent = managers[index][1];
+    code.replaceChildren(...line(managers[index][1]));
   };
   tabs.forEach((tab, index) => tab.addEventListener("click", () => { select(index); tab.focus(); }));
   const list = h("div", { class: "dk-ship__tabs", role: "tablist", "aria-label": "Package manager" }, ...tabs);
@@ -46,9 +51,25 @@ function installBoard(install) {
     select(next);
     tabs[next].focus();
   });
-  return h("div", { class: "dk-ship" },
+  const panel = h("div", { class: "dk-ship__line", id: `dk-ship-panel-${serial}`, role: "tabpanel", "aria-labelledby": tabs[0].id }, h("span", { class: "dk-ship__prompt", "aria-hidden": "true" }, "$"), code, copyButton(() => managers[current][1], { name: "install command", quiet: true }));
+  tabs.forEach((tab) => tab.addEventListener("click", () => panel.setAttribute("aria-labelledby", tab.id)));
+  const first = String(use).split("\n").filter((text) => /^import\s/.test(text)).slice(0, 2).join("\n");
+  return h("div", { class: "dk-ship", "data-theme": "dark" },
     list,
-    h("div", { class: "dk-ship__line", id: `dk-ship-panel-${serial}`, role: "tabpanel", "aria-labelledby": tabs[0].id }, code, copyButton(() => managers[current][1], { name: "install command" })));
+    panel,
+    first ? h("div", { class: "dk-ship__use" }, codeBlock(first, { label: "Import lines", bare: true }).el) : null);
+}
+
+function startSection({ config, content }) {
+  const guide = content.guides[0];
+  const points = ["No runtime dependencies", "ES modules with TypeScript types", config.pricing ? "Free for noncommercial use" : null].filter(Boolean);
+  return h("div", { class: "dk-start" },
+    h("div", { class: "dk-start__lead" },
+      h("p", { class: "dk-start__kicker" }, `Version ${config.version}`),
+      h("h2", { class: "dk-start__title", id: "dk-start" }, "Install it in one line"),
+      h("ul", { class: "dk-start__points" }, points.map((point) => h("li", {}, point))),
+      h("div", { class: "dk-start__actions" }, guide ? h("a", { class: "dk-btn", "data-primary": true, href: `#/guides/${guide.id}` }, guide.title) : null, config.pricing ? h("a", { class: "dk-btn", href: "#/pricing" }, "Pricing") : null, h("a", { class: "dk-btn", href: "#/guides/speed" }, "Benchmark"), h("a", { class: "dk-btn", "data-quiet": true, href: "#/changelog" }, "Changelog"))),
+    installBoard(content.install, content.usage.code));
 }
 
 export function fit(host, least = 0.5) {
@@ -185,7 +206,7 @@ function colourControl() {
   return { root, destroy() { watch.disconnect(); stop(); } };
 }
 
-export function landingPage({ content }) {
+export function landingPage({ config, content }) {
   const call = livingCall(content.calls);
   const more = h("button", { type: "button", class: "dk-btn" }, `Show all ${content.items.length}`);
   const count = h("p", { class: "dk-gallery__count", role: "status" });
@@ -216,12 +237,16 @@ export function landingPage({ content }) {
 
   const node = h("div", { class: "dk-landing" },
     h("section", { class: "dk-hero", "aria-labelledby": "dk-claim" },
+      config.pricing ? notice(config.pricing) : null,
       h("div", { class: "dk-hero__lead" }, h("h1", { id: "dk-claim", tabindex: "-1" }, content.claim)),
       h("div", { class: "dk-hero__stage" }, example),
-      h("div", { class: "dk-hero__install" }, installBoard(content.install))),
+      h("section", { class: "dk-hero__install", "aria-labelledby": "dk-start" }, startSection({ config, content }))),
     h("section", { class: "dk-band", "aria-labelledby": "dk-all" },
       h("div", { class: "dk-band__head" }, h("h2", { class: "dk-h2", id: "dk-all" }, content.galleryTitle), h("div", { class: "dk-field dk-gallery__filter" }, icon("search"), filter), count, h("a", { class: "dk-skip dk-skip--in", href: "#dk-colour", onclick: (event) => { event.preventDefault(); document.getElementById("dk-colour").focus(); } }, "Skip the gallery")),
       wall.grid, none, h("div", { class: "dk-band__foot" }, more)),
+    config.pricing ? h("section", { class: "dk-band", "aria-labelledby": "dk-plans" },
+      h("div", { class: "dk-band__head" }, h("h2", { class: "dk-h2", id: "dk-plans" }, "Free to learn. Licensed for business."), h("p", {}, `Noncommercial use costs nothing. Commercial work needs a yearly license from ${config.pricing.vendor.name}.`)),
+      priceTeaser(config.pricing)) : null,
     h("section", { class: "dk-band", "aria-labelledby": "dk-colour" },
       h("div", { class: "dk-band__head" }, h("h2", { class: "dk-h2", id: "dk-colour", tabindex: "-1" }, "Drag the hue. This page follows"), h("p", {}, content.colourText)),
       colour.root),
