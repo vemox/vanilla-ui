@@ -344,15 +344,17 @@ describe("documentation site", () => {
     await page.emulateMedia({ colorScheme: "light" });
     await go(page, "/");
     expect(await scheme(page)).toBe("light");
-    for (const [old, expected] of [["dark", "dark"], ["light", "light"], ["system", "light"], ["nord", "light"]]) {
-      await page.waitForTimeout(200); // the site stores its own choice after 120 ms; clear it after that
-      await page.evaluate((value) => { localStorage.clear(); localStorage.setItem("vemox-docs:theme", JSON.stringify({ scheme: value })); }, old);
-      await page.reload();
-      await page.waitForSelector("main h1");
-      expect([old, await scheme(page)]).toEqual([old, expected]);
-    }
     expect(page.problems).toEqual([]);
     await page.context().close();
+    for (const [old, expected] of [["dark", "dark"], ["light", "light"], ["system", "light"], ["nord", "light"]]) {
+      const visit = await site({ colorScheme: "light" });
+      await visit.addInitScript((value) => { localStorage.clear(); localStorage.setItem("vemox-docs:theme", JSON.stringify({ scheme: value })); }, old);
+      await visit.goto(`${SITE}#/components/button`);
+      await visit.waitForSelector("main h1");
+      expect([old, await scheme(visit)]).toEqual([old, expected]);
+      expect(visit.problems).toEqual([]);
+      await visit.context().close();
+    }
   });
 });
 
@@ -391,7 +393,7 @@ describe("landing page", () => {
     await page.context().close();
   });
 
-  it("one colour restyles the page, and Reset brings it back", async () => {
+  it("one colour restyles the components and not the page, and Reset brings it back", async () => {
     const page = await open("/");
     expect(await token(page, "--dk-primary")).toBe("#087a71");
     await page.locator("#dk-colour").scrollIntoViewIfNeeded();
@@ -399,10 +401,10 @@ describe("landing page", () => {
     const field = page.getByRole("textbox", { name: "Main colour as hex" });
     await expect.poll(() => field.inputValue()).toBe("#087a71");
     await field.fill("#a13d63");
-    await expect.poll(() => token(page, "--dk-primary")).toBe("#a13d63");
     await expect.poll(specimen).toBe("#a13d63");
+    expect(await token(page, "--dk-primary")).toBe("#087a71");
     await page.locator(".dk-ruler").getByRole("button", { name: "Reset" }).click();
-    await expect.poll(() => token(page, "--dk-primary")).toBe("#087a71");
+    await expect.poll(specimen).toBe("#087a71");
     expect(page.problems).toEqual([]);
     await page.context().close();
   });

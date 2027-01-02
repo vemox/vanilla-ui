@@ -1,8 +1,10 @@
 export interface Link { label: string; href: string }
 export interface SearchEntry { title: string; group: string; href: string; keywords?: string[]; note?: string; item?: unknown }
-export interface PricedLibrary { id: string; name: string; href: string; individual: number; team: number }
 export interface Pricing {
   product: string;
+  name: string;
+  individual: number;
+  team: number;
   package: string;
   since: string;
   license: string;
@@ -14,8 +16,6 @@ export interface Pricing {
   vendor: { name: string; href: string };
   taxNote: string;
   teamSize: number;
-  products: PricedLibrary[];
-  bundle: { name: string; individual: number; team: number };
   checkout: Record<string, string>;
 }
 export interface DocsConfig {

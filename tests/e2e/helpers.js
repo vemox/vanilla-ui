@@ -96,7 +96,7 @@ const LIBRARY_LOOK = ["tokens", "light", "dark", "nord", "midnight", "dracula", 
 
 const wearLibraryLook = (css) => {
   const strip = (node) => {
-    if (!node.matches?.(".dk-stage__host, .dk-call__stage, .dk-gallery__stage, .dk-example__stage, .dk-bench__host, .dk-hero__host, .dk-palette__stage")) return;
+    if (!node.matches?.(".dk-stage__host, .dk-call__stage, .dk-gallery__stage, .dk-example__stage, .dk-bench__host, .dk-hero__host, .dk-palette__stage, body > [data-vui]")) return;
     for (const name of [...node.style]) if (name.startsWith("--vui-")) node.style.removeProperty(name);
   };
   new MutationObserver((records) => {

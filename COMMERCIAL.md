@@ -13,9 +13,6 @@ Prices are per year, in EUR.
 | License | Individual | Team (up to 5 developers) |
 |---|---|---|
 | Vanilla UI | €49 | €149 |
-| Vanilla Charts | €79 | €249 |
-| Vanilla 3D | €99 | €299 |
-| Vanilla Complete Bundle (all three) | €149 | €399 |
 
 Enterprise licenses have custom pricing.
 
@@ -28,5 +25,5 @@ library on its own or as a competing product without separate permission.
 
 ## How to request a license
 
-Write to [p1mo@vemox.de](mailto:p1mo@vemox.de) and name the library, the plan and the number of developers. The
+Write to [vanilla-ui@vemox.de](mailto:vanilla-ui@vemox.de) and name the plan and the number of developers. The
 [pricing page](https://vemox.github.io/vanilla-ui/pricing.html) prepares the message for you. Vemox provides the commercial license directly.

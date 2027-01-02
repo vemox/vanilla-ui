@@ -1,5 +1,5 @@
 const PAGES = [
-  { file: "pricing.html", route: "/pricing", title: "Pricing", text: (name) => `${name} pricing: free for noncommercial use, Individual, Team and Enterprise licenses for commercial use, and the Vanilla Complete Bundle from Vemox.` },
+  { file: "pricing.html", route: "/pricing", title: "Pricing", text: (name) => `${name} pricing: free for noncommercial use, and Individual, Team and Enterprise licenses from Vemox for commercial use.` },
   { file: "licensing.html", route: "/guides/licensing", title: "Licensing", text: (name) => `Which license you need for ${name}: PolyForm Noncommercial for noncommercial use, or a commercial license from Vemox.` },
 ];
 

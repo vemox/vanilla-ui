@@ -160,7 +160,8 @@ describe("theme studio", () => {
     }, pack({ name: "Berry", primary: "#a13d63", radius: 0 }));
     await page.reload();
     await page.waitForSelector("main h1");
-    await expect.poll(() => token(page, "--dk-radius-md")).toMatch(/^0(rem|px)?$/);
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("vemox-docs:theme")).code ?? null)).not.toBeNull();
+    expect(await token(page, "--dk-radius-md")).toBe(".375rem");
     expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("dark");
     await page.evaluate(() => { location.hash = "#/studio"; });
     await styleIs(page, PRIMARY, "border-top-left-radius", "0px");
@@ -197,19 +198,22 @@ describe("theme studio", () => {
     await page.context().close();
   });
 
-  it("dresses the whole site in the reader's theme, also in other tabs and after a reload, and takes it off again", async () => {
+  it("dresses the components in the reader's theme and nothing else, also in other tabs and after a reload", async () => {
     const page = await visit(`/studio/${pack({ name: "Berry", primary: "#a13d63", radius: 0 })}`);
     const other = await page.context().newPage();
     await other.goto(`${env.url}/#/components/button`);
     await other.waitForSelector("main h1");
     expect(await onStage(other, "--vui-primary")).toBe(TEAL);
-    await page.getByRole("button", { name: "Use on this site" }).click();
+    const shell = () => other.evaluate(() => [...document.querySelectorAll("body, .dk-bar, .dk-side, .dk-title, .dk-stage")].map((el) => { const style = getComputedStyle(el); return [style.color, style.backgroundColor, style.borderTopColor, style.borderTopLeftRadius, style.fontFamily, style.fontSize].join("|"); }));
+    const before = await shell();
+    await page.getByRole("button", { name: "Use on components" }).click();
     await expect.poll(() => onStage(other, "--vui-primary")).toBe("#a13d63");
     await other.reload();
     await other.waitForSelector("main h1");
     expect(await onStage(other, "--vui-primary")).toBe("#a13d63");
     expect(await other.locator(".dk-stage__host button").evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe("0px");
-    await page.getByRole("button", { name: "Stop using it here" }).click();
+    expect(await shell()).toEqual(before);
+    await page.getByRole("button", { name: "Stop using it on components" }).click();
     await expect.poll(() => onStage(other, "--vui-primary")).toBe(TEAL);
     await page.context().close();
   });

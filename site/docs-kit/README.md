@@ -109,13 +109,13 @@ The kit keeps the `parts` of a plugin it does not know. A theme made on one site
 | Function | In | Does |
 |---|---|---|
 | `derive(state)` | choices | Full light and dark theme, repaired, with the list of repairs |
-| `wear(state)` | choices | Derives, paints the site, stores it |
+| `wear(state)` | choices | Derives and stores it. Each site paints its components with it; the docs pages never change |
 | `setScheme("light" \| "dark")` | | Stores only that choice. A first visit with no stored choice takes the system look once, writes it, and does not follow the system after that |
 | `encode(state)`, `decode(code)` | | Links. New ones start with `v2-`. Each site opens the links of its own old studio |
 
 Stored under `vemox-docs:theme`, with drafts in `vemox-docs:draft` and saved themes in `vemox-docs:themes`. On the first visit a site reads its own old keys once.
 
-Links, pasted CSS and storage are untrusted. Every value passes `validValue` or the `validVariable` of the plugin, and `boot.js` checks again before it paints.
+Links, pasted CSS and storage are untrusted. Every value passes `validValue` or the `validVariable` of the plugin, and the stored theme reaches component previews only.
 
 ## Known gaps
 

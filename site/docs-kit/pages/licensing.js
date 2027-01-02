@@ -1,8 +1,8 @@
 import { codeBlock } from "../code.js";
-import { check, segmented } from "../controls.js";
+import { segmented } from "../controls.js";
 import { h } from "../dom.js";
 import { licenseAction } from "./inquiry.js";
-import { library, money, recommend, total } from "./plans.js";
+import { money, recommend } from "./plans.js";
 
 const list = (items) => h("div", { class: "dk-prose" }, h("ul", {}, items.map((item) => h("li", {}, item))));
 const p = (...text) => h("p", { class: "dk-prose" }, ...text);
@@ -10,37 +10,29 @@ const table = (head, rows) => h("table", { class: "dk-table" }, h("thead", {}, h
 const out = (href, text) => h("a", { href, rel: "noreferrer" }, text);
 
 function finder(pricing) {
-  const state = { commercial: "yes", developers: "1", ids: new Set([pricing.product]) };
+  const state = { commercial: "yes", developers: "1" };
   const result = h("div", { class: "dk-find__result", role: "status" });
   const draw = () => {
-    const ids = pricing.products.map((one) => one.id).filter((id) => state.ids.has(id));
     const answer = (title, price, note, action) => result.replaceChildren(h("p", { class: "dk-find__title" }, title), h("p", { class: "dk-price__sum" }, h("strong", {}, price)), h("p", { class: "dk-find__note" }, note), action ?? "");
     if (state.commercial === "no") return answer(pricing.license, "Free", "For every noncommercial purpose the license permits.", h("a", { class: "dk-btn", href: pricing.licenseUrl, rel: "noreferrer" }, "Read the license"));
-    if (!ids.length) return answer("Pick a library", "—", "Choose at least one library.");
-    const developers = state.developers === "many" ? pricing.teamSize + 1 : Number(state.developers);
-    const offers = recommend(pricing, ids, developers);
-    const bundled = offers[0].scope === "complete";
-    const note = offers[0].price === null ? "Enterprise licenses are priced by agreement."
-      : bundled ? (ids.length < pricing.products.length ? "The bundle costs less than these licenses bought separately, and includes all three libraries." : "The bundle costs less than three separate licenses.")
-        : ids.length > 1 ? "Separate licenses cost less than the bundle here." : "Billed by the year.";
-    return answer(offers.map((one) => one.title).join(" and "), offers[0].price === null ? "Custom" : `${money(total(offers))} a year`, note, licenseAction(pricing, offers, { primary: true }));
+    const one = recommend(pricing, state.developers === "many" ? pricing.teamSize + 1 : Number(state.developers));
+    return answer(one.title, one.price === null ? "Custom" : `${money(one.price)} a year`, one.price === null ? "Enterprise licenses are priced by agreement." : "Billed by the year.", licenseAction(pricing, one, { primary: true }));
   };
   const developers = segmented({ label: "Developers", value: state.developers, options: [{ id: "1", label: "1" }, { id: String(pricing.teamSize), label: `2 to ${pricing.teamSize}` }, { id: "many", label: `More than ${pricing.teamSize}` }], onChange: (next) => { state.developers = next; draw(); } });
   const purpose = segmented({ label: "Your use", value: state.commercial, options: [{ id: "no", label: "Noncommercial" }, { id: "yes", label: "Commercial" }], onChange: (next) => { state.commercial = next; draw(); } });
-  const libraries = h("fieldset", { class: "dk-control dk-find__libs" }, h("legend", {}, "Libraries"), pricing.products.map((one) => check({ label: one.name, value: state.ids.has(one.id), onChange: (on) => { state.ids[on ? "add" : "delete"](one.id); draw(); } })));
   draw();
-  return h("div", { class: "dk-find" }, h("div", { class: "dk-find__ask" }, purpose, developers, libraries), result);
+  return h("div", { class: "dk-find" }, h("div", { class: "dk-find__ask" }, purpose, developers), result);
 }
 
 export function licensingGuide(pricing) {
-  const name = library(pricing).name;
+  const name = pricing.name;
   return {
     id: "licensing",
     title: "Licensing",
     lead: `${name} is source-available: free for noncommercial use, licensed by ${pricing.vendor.name} for commercial use.`,
     sections: () => [
       { title: "Two licenses", body: [
-        table(["Your use", "License", "Price"], [["Noncommercial", out(pricing.licenseUrl, pricing.license), "Free"], ["Commercial", out(pricing.termsUrl, `Commercial license from ${pricing.vendor.name}`), h("a", { href: "#/pricing" }, `From ${money(library(pricing).individual)} a year`)]]),
+        table(["Your use", "License", "Price"], [["Noncommercial", out(pricing.licenseUrl, pricing.license), "Free"], ["Commercial", out(pricing.termsUrl, `Commercial license from ${pricing.vendor.name}`), h("a", { href: "#/pricing" }, `From ${money(pricing.individual)} a year`)]]),
         p("The question that decides it is what the software is for, not who pays you or how large the project is."),
       ] },
       { title: "Find your license", body: finder(pricing) },
