@@ -95,6 +95,13 @@ export async function useTestThemes(page) {
 const LIBRARY_LOOK = ["tokens", "light", "dark", "nord", "midnight", "dracula", "solarized"].map((name) => readFileSync(join(process.cwd(), `src/themes/${name}.css`), "utf8")).join("\n");
 
 const wearLibraryLook = (css) => {
+  const strip = (node) => {
+    if (!node.matches?.(".dk-stage__host, .dk-call__stage, .dk-gallery__stage, .dk-example__stage, .dk-bench__host, .dk-hero__host, .dk-palette__stage")) return;
+    for (const name of [...node.style]) if (name.startsWith("--vui-")) node.style.removeProperty(name);
+  };
+  new MutationObserver((records) => {
+    for (const record of records) strip(record.target);
+  }).observe(document, { subtree: true, attributes: true, attributeFilter: ["style"] });
   new MutationObserver((_, watch) => {
     const sheet = document.querySelector('link[href$="site.css"]');
     if (!sheet) return;

@@ -705,7 +705,7 @@ describe("everyday conversation and navigation in Chromium", () => {
     const S = await open("AnchorLinks");
     await S.getByRole("link", { name: "FAQ" }).click();
     await expect.poll(() => page.evaluate(() => document.activeElement?.id)).toBe("anchors-c");
-    expect(await S.getByRole("link", { name: "FAQ" }).getAttribute("aria-current")).toBe("location");
+    await expect.poll(() => S.getByRole("link", { name: "FAQ" }).getAttribute("aria-current")).toBe("location");
     clean();
   });
 

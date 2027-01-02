@@ -18,9 +18,9 @@ describe("toast layering", () => {
       window.dialog.open();
     });
     await page.getByRole("button", { name: "Dismiss notification" }).click({ trial: true });
-    expect(await page.evaluate(() => Boolean(document.querySelector(".vui-toaster").closest("dialog")))).toBe(true);
+    expect(await page.evaluate(() => Boolean(window.vui.toast.toaster().closest("dialog")))).toBe(true);
     await page.evaluate(() => window.dialog.close());
-    await page.waitForFunction(() => document.querySelector(".vui-toaster").parentElement === document.body);
+    await page.waitForFunction(() => window.vui.toast.toaster().parentElement === document.body);
     expect(page.problems).toEqual([]);
     await page.close();
   });

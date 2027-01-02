@@ -33,11 +33,15 @@ if (!isPreview) followScheme(lib);
 if (!isPreview) {
   const hosts = ".dk-stage__host, .dk-call__stage, .dk-gallery__stage, .dk-example__stage, .dk-bench__host, .dk-hero__host, .dk-palette__stage";
   let built = null;
+  const root = document.documentElement;
   const paintHost = (host) => {
     const values = fullValues(built ?? (built = build(currentState())), theme.scheme);
+    const own = root.dataset.theme === "light" || root.dataset.theme === "dark";
+    host.toggleAttribute("data-named-theme", !own);
     for (const [name, value] of Object.entries(values)) {
-      if (name === "color-scheme") host.style.setProperty(name, value);
-      else if (String(name).startsWith("--vui-")) host.style.setProperty(name, value);
+      if (name !== "color-scheme" && !String(name).startsWith("--vui-")) continue;
+      if (own) host.style.setProperty(name, value);
+      else host.style.removeProperty(name);
     }
   };
   const paintAll = () => document.querySelectorAll(hosts).forEach(paintHost);
@@ -49,7 +53,8 @@ if (!isPreview) {
       node.querySelectorAll(hosts).forEach(paintHost);
     }
   });
-  watch.observe(document.documentElement, { childList: true, subtree: true });
+  watch.observe(root, { childList: true, subtree: true });
+  new MutationObserver(paintAll).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
 }
 leaveKeysToDemos(() => createDocs(config, content));
 window.vuiSite = { catalog, failures, sample, routes: catalog.components.map((component) => component.href), iconCount: lib.listIcons().length };

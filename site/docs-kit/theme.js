@@ -63,6 +63,4 @@ addEventListener("storage", (event) => {
   tell();
 });
 
-export const isUntouched = () => {
-  try { return localStorage.getItem(boot.KEY) === null; } catch { return false; }
-};
+export const isUntouched = () => boot.fresh;
