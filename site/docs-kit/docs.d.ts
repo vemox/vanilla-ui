@@ -34,7 +34,7 @@ export interface Call {
   args: CallArgument[];
   mount(host: HTMLElement, values: any): { node?(): Element | null; update?(values: any): void; destroy?(): void };
 }
-export interface Guide { id: string; title: string; lead: string; sections(): { title: string; body: Content }[] }
+export interface Guide { id: string; title: string; lead: string; sections(): { title: string; body: Content }[]; page?(context: unknown): unknown }
 export interface ReleaseGroup { title: string; items: Content[] }
 export interface ReleasePart { id: "components" | "docs"; label: string; intro: Content[]; groups: ReleaseGroup[] }
 export interface Release { version: string; date: string | null | undefined; intro: Content[]; groups: ReleaseGroup[]; parts?: ReleasePart[] }

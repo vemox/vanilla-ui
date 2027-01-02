@@ -25,6 +25,7 @@ The address is printed. `#/load-error` shows the error page, `#/kit-fixture/item
 | `plugin.js`, `plugin.d.ts` | The place where a site plugs in its library |
 | `shell.js` | `createShell(config)`: header, menus, sidebar, outline, search, footer |
 | `docs.js`, `pages/` | `createDocs(config, content)`: the router and every page type |
+| `api.js` | The options tables of a component page: groups in tabs, a filter, rows that open |
 | `controls.js` | Slider, select, segmented control, switch, checkbox, text field |
 | `call.js`, `code.js`, `search.js`, `dom.js`, `icon.js` | The living call, code blocks, search, helpers, `<app-icon>` |
 | `lens.js` | Unused by the shell. Kept so an older plugin lens still type-checks |
@@ -75,7 +76,7 @@ createDocs(config, content);
 | `items`, `mount(item, host)` | Everything in the gallery, and how to draw one. `mount` returns a clean-up function |
 | `page(item)` | Options, code, examples, tables and accessibility notes of one page |
 | `calls` | Functions for the living call |
-| `guides`, `releases()` | Articles and changelog |
+| `guides`, `releases()` | Articles and changelog. A guide with `page(context)` draws itself, such as a benchmark from `pages/bench.js` |
 | `plugin` | What the studio, the check and X-ray need to know about your library |
 | `sister` | Still on the type, so older content objects stay valid. The landing does not draw a sister band |
 | `colourText` | The sentence beside the colour control |

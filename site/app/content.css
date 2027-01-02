@@ -50,3 +50,4 @@ html:has(> body[style*="overflow: hidden"]) { scrollbar-gutter: auto; }
   .hero-actions { justify-content: stretch; }
   .hero-actions > * { flex: 1; }
 }
+.bench-wrap { display: flex; flex-wrap: wrap; gap: var(--dk-2); }

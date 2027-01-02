@@ -93,8 +93,18 @@ export function createShell(config) {
       sideLinks.set(item.href, link);
       return h("li", {}, link);
     }));
-    return h("details", { class: "dk-group" }, h("summary", {}, group, h("span", {}, items.length)), list);
+    const summary = h("summary", {}, icon("chevron"), h("b", {}, group), h("span", {}, items.length));
+    const details = h("details", { class: "dk-group" }, summary, list);
+    summary.addEventListener("click", (event) => {
+      if (details.open || filter.value.trim()) return;
+      event.preventDefault();
+      const before = summary.getBoundingClientRect().top;
+      only(details);
+      side.scrollTop += summary.getBoundingClientRect().top - before;
+    });
+    return details;
   });
+  const only = (own) => { for (const group of groups) group.open = group === own; };
   const none = h("p", { class: "dk-side__none", hidden: true }, "Nothing matches.");
   const extra = h("div", { class: "dk-side__extra" }, config.nav.map((item) => h("a", { href: item.href, "data-id": item.id }, item.label)), h("a", { href: config.repo, rel: "noreferrer" }, "GitHub"), h("div", { class: "dk-tools" }, second.root));
   const side = h("nav", { class: "dk-side", id: "dk-side", "aria-label": "Documentation" }, extra, h("div", { class: "dk-field" }, icon("search"), filter), groups, none);
@@ -114,7 +124,11 @@ export function createShell(config) {
       group.hidden = count === 0;
       group.open = query ? true : opened[i] ?? group.open;
     });
-    if (!query) opened = [];
+    if (!query) {
+      opened = [];
+      const own = side.querySelector("a[aria-current='page']")?.closest("details");
+      if (own) only(own);
+    }
     none.hidden = left > 0;
   });
 
@@ -191,7 +205,8 @@ export function createShell(config) {
     for (const [target, link] of sideLinks) {
       if (target === href) {
         link.setAttribute("aria-current", "page");
-        link.closest("details").open = true;
+        if (filter.value.trim()) link.closest("details").open = true;
+        else only(link.closest("details"));
         const box = link.getBoundingClientRect();
         const frame = side.getBoundingClientRect();
         if (box.top < frame.top + 40 || box.bottom > frame.bottom - 40) side.scrollTop += box.top - frame.top - frame.height / 3;
