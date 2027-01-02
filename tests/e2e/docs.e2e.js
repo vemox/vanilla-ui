@@ -53,6 +53,19 @@ function pagesServer() {
 }
 
 describe("documentation site", () => {
+  it("lets a demo wear a named theme as a whole and gives it back to the page", async () => {
+    const page = await open("/components/accordion");
+    const stage = page.locator(".dk-example__stage").first();
+    const painted = () => stage.evaluate((el) => [el.hasAttribute("data-named-theme"), el.style.getPropertyValue("--vui-surface") !== ""]);
+    expect(await painted()).toEqual([false, true]);
+    await page.evaluate(() => window.vui.setTheme("solarized"));
+    await expect.poll(painted).toEqual([true, false]);
+    expect(await stage.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(253, 246, 227)");
+    await page.evaluate(() => window.vui.setTheme("light"));
+    await expect.poll(painted).toEqual([false, true]);
+    await page.context().close();
+  });
+
   it("routes every public component and runs every example", { timeout: 400000 }, async () => {
     const page = await open("/components/button");
     expect(new Set(await page.locator(".dk-side a[href^='#/components/']").evaluateAll((all) => all.map((a) => a.getAttribute("href")))).size).toBe(names.length);

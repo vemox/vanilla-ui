@@ -3,6 +3,7 @@ html:has(> body[style*="overflow: hidden"]) { scrollbar-gutter: auto; }
 .dk-stage__host > [data-block], .dk-example__stage > [data-block] { flex: 1 1 100%; }
 .dk-stage__host > .vui-field[data-block] { flex: 0 1 26rem; }
 :is(.dk-stage__host, .dk-example__stage) > [data-vui="sidebar"][data-block] { flex: none; }
+[data-named-theme] { background: var(--vui-background); color: var(--vui-foreground); --dk-background: var(--vui-background); --dk-surface: var(--vui-surface); --dk-text: var(--vui-text); --dk-text-muted: var(--vui-text-muted); --dk-border: var(--vui-border); --dk-border-strong: var(--vui-border-strong); --dk-primary-subtle: var(--vui-primary-subtle); }
 :is(.dk-stage__host, .dk-example__stage) :where(p, h2, h3, h4, ul, ol):where(:not([data-vui], [data-vui] *)) { margin: 0; }
 .sp-reading > :is(.vui-code, .vui-note, blockquote) { width: 100%; }
 

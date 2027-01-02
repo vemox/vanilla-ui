@@ -38,7 +38,7 @@ describe("foundry motion", () => {
     const page = await open("PointerHighlight", { reducedMotion: "no-preference" });
     const word = stages(page).locator('[data-vui="pointer-highlight"]').first();
     await word.scrollIntoViewIfNeeded();
-    await page.waitForFunction(() => document.querySelector('[data-vui="pointer-highlight"]')?.hasAttribute("data-drawn"));
+    await expect.poll(() => word.getAttribute("data-drawn")).not.toBeNull();
     await page.waitForTimeout(1300);
     expect(await word.locator("path").evaluate((p) => getComputedStyle(p).strokeDashoffset)).toBe("0px");
     expect(await word.locator(".vui-phl__text").textContent()).toBe("functions");

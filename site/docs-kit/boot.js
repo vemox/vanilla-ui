@@ -29,6 +29,8 @@
   };
   const system = matchMedia("(prefers-color-scheme: dark)");
   const scheme = (choice) => (choice === "dark" ? "dark" : choice === "light" ? "light" : system.matches ? "dark" : "light");
+  const stored = () => { try { return localStorage.getItem(KEY) !== null; } catch { return true; } };
+  const fresh = !stored();
   const saved = read();
   const resolved = scheme(saved.scheme);
   if (saved.scheme !== resolved) {
@@ -37,5 +39,5 @@
   }
   root.dataset.theme = resolved;
   if (saved.css) paint(saved.css);
-  globalThis.dkBoot = { KEY, read, paint, scheme, system };
+  globalThis.dkBoot = { KEY, fresh, read, paint, scheme, system };
 })();
