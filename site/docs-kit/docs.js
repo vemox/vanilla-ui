@@ -40,6 +40,7 @@ export function createDocs(config, content) {
       const guide = id ? content.guides.find((one) => one.id === id) : content.guides[0];
       if (guide) return { key: `/guides/${guide.id}`, nav: "docs", href: `#/guides/${guide.id}`, section, make: () => (guide.page ? guide.page(context) : articlePage(guide)) };
     }
+    if (kind === "pricing" && config.pricing) return { key: "/pricing", nav: "pricing", href: "#/pricing", section: id, make: async () => (await import("./pages/pricing.js")).pricingPage(context) };
     if (kind === "changelog") return { key: "/changelog", nav: "changelog", href: "#/changelog", section: id && `v${id.replace(/^v/, "").replace(/[^a-z0-9]+/gi, "-")}`, make: () => changelogPage(content.releases()) };
     if (kind === "studio") return { key: "/studio", nav: "studio", href: "#/studio", code: id, make: async () => (await import("./studio/studio.js")).studioPage(context, id) };
     if (kind === "kit-fixture") return { key: path, nav: "", make: async () => (await import("./pages/fixture.js")).fixturePage(context, id) };

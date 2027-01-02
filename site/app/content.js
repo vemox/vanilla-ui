@@ -6,6 +6,8 @@ import { codeBlock } from "../docs-kit/code.js";
 import { h } from "../docs-kit/dom.js";
 import { TOKEN, tokensIn } from "./studio/component-tokens.js";
 import { GUIDES } from "../guides.js";
+import { licensingGuide } from "../docs-kit/pages/licensing.js";
+import { pricing } from "./pricing.js";
 import { EXAMPLES } from "../meta/examples.js";
 import { META } from "../meta/index.js";
 import { METHODS } from "../meta/methods.js";
@@ -177,6 +179,7 @@ const guides = [
   }),
   utilityGuide(api.filter((entry) => !entry.component)),
   speedGuide,
+  licensingGuide(pricing),
 ];
 
 function rich(parts) {

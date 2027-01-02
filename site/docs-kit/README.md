@@ -25,6 +25,8 @@ The address is printed. `#/load-error` shows the error page, `#/kit-fixture/item
 | `plugin.js`, `plugin.d.ts` | The place where a site plugs in its library |
 | `shell.js` | `createShell(config)`: header, menus, sidebar, outline, search, footer |
 | `docs.js`, `pages/` | `createDocs(config, content)`: the router and every page type |
+| `pages/pricing.js`, `pages/licensing.js`, `pages/inquiry.js`, `pages/plans.js` | Pricing page, licensing guide and license requests, driven by `config.pricing` |
+| `seo.js` | `pricing.html`, `licensing.html` and `sitemap.xml` for a built site |
 | `api.js` | The options tables of a component page: groups in tabs, a filter, rows that open |
 | `controls.js` | Slider, select, segmented control, switch, checkbox, text field |
 | `call.js`, `code.js`, `search.js`, `dom.js`, `icon.js` | The living call, code blocks, search, helpers, `<app-icon>` |

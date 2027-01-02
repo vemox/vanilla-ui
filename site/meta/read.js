@@ -1,4 +1,3 @@
-/* Options the code reads but its JSDoc does not list (see DOCS-REQUESTS.md). "name:type" or [name, type, default, text]. */
 const ID = "id:string";
 const NAME = "ariaLabel:string";
 const CLASS = "className:string";
@@ -29,7 +28,6 @@ const option = (item) => {
   return { name, type, required: false, def, desc };
 };
 
-/** The options of one component, those from its JSDoc first. Only the site reads this: the library build reads `extract.js`. */
 export function allOptions(entry) {
   const known = new Set(entry.options.map((one) => one.name));
   return [...entry.options, ...(READ[entry.name] ?? []).map(option).filter((one) => !known.has(one.name))];

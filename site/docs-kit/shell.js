@@ -147,6 +147,7 @@ export function createShell(config) {
   const rail = h("aside", { class: "dk-rail", "aria-label": "On this page" });
   const main = h("main", { class: "dk-main", id: "main", tabindex: "-1" }, content, rail);
   const body = h("div", { class: "dk-body" }, side, main);
+  const columns = config.pricing ? [...config.footer, { title: "License", links: [{ label: "Pricing", href: "#/pricing" }, { label: "Licensing guide", href: "#/guides/licensing" }, { label: "License text", href: config.pricing.licenseUrl }, { label: config.pricing.vendor.name, href: config.pricing.vendor.href }] }] : config.footer;
   const foot = h("footer", { class: "dk-foot" },
     h("p", { class: "dk-foot__giant", "aria-hidden": "true" }, "vemox"),
     h("div", { class: "dk-foot__top" },
@@ -154,8 +155,8 @@ export function createShell(config) {
         h("p", { class: "dk-foot__kicker" }, `Version ${config.version}`),
         h("p", { class: "dk-foot__lead" }, config.product === "Charts" ? "Rows in. A canvas out. Every colour is a CSS variable." : "One call. A real element. Nothing between you and the DOM.")),
       h("a", { class: "dk-btn", href: config.repo, rel: "noreferrer" }, "Source on GitHub")),
-    h("div", { class: "dk-foot__cols" }, config.footer.map((group) => h("div", {}, h("h2", {}, group.title), h("ul", {}, group.links.map((link) => h("li", {}, h("a", { href: link.href }, link.label))))))),
-    h("div", { class: "dk-foot__base" }, h("p", {}, "Apache 2.0"), h("p", {}, "Plain JavaScript. No framework.")));
+    h("div", { class: "dk-foot__cols" }, columns.map((group) => h("div", {}, h("h2", {}, group.title), h("ul", {}, group.links.map((link) => h("li", {}, h("a", { href: link.href }, link.label))))))),
+    h("div", { class: "dk-foot__base" }, config.pricing ? h("p", {}, `${config.pricing.license} or a commercial license by ${config.pricing.vendor.name}`) : null, h("p", {}, "Plain JavaScript. No framework.")));
   const skip = h("a", { class: "dk-skip", href: "#main", onclick: (event) => { event.preventDefault(); main.focus(); } }, "Skip to content");
   const mounted = [skip, bar, body, foot, palette.dialog];
   (config.root ?? document.body).prepend(...mounted);

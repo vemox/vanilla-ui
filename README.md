@@ -9,7 +9,7 @@ Call one, get a real DOM element back. No framework, no virtual DOM, no dependen
 
 [![npm](https://img.shields.io/npm/v/%40vemox%2Fvanilla-ui?color=1f52e6&label=npm)](https://www.npmjs.com/package/@vemox/vanilla-ui)
 [![JSR](https://img.shields.io/jsr/v/%40vemox/vanilla-ui?color=1f52e6&label=jsr)](https://jsr.io/@vemox/vanilla-ui)
-[![Apache-2.0 license](https://img.shields.io/badge/license-Apache--2.0-1f52e6)](LICENSE)
+[![License: PolyForm Noncommercial or commercial](https://img.shields.io/badge/license-PolyForm--NC%20%2F%20commercial-1f52e6)](LICENSING.md)
 
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?style=flat&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/p1mo)
 
@@ -21,6 +21,9 @@ Call one, get a real DOM element back. No framework, no virtual DOM, no dependen
 </picture>
 
 </div>
+
+> **Licensing change in 1.0.0.** Vanilla UI is source-available: free for noncommercial use, and commercial use needs a license.
+> Versions up to 0.1.3 stay available under Apache 2.0. [What changes for you](LICENSING.md)
 
 ## Install
 
@@ -39,7 +42,7 @@ import "@vemox/vanilla-ui/styles.css";
 JSR ships the JavaScript and its types only, so with JSR load the stylesheet from a CDN:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@vemox/vanilla-ui@0.1.3/dist/vanilla-ui.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@vemox/vanilla-ui@1.0.0/dist/vanilla-ui.css">
 ```
 
 <details>
@@ -48,9 +51,9 @@ JSR ships the JavaScript and its types only, so with JSR load the stylesheet fro
 The package is plain ES modules with no bare imports, so a browser can load it straight from a CDN:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@vemox/vanilla-ui@0.1.3/dist/vanilla-ui.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@vemox/vanilla-ui@1.0.0/dist/vanilla-ui.css">
 <script type="module">
-  import { Button, toast } from "https://cdn.jsdelivr.net/npm/@vemox/vanilla-ui@0.1.3/dist/index.js";
+  import { Button, toast } from "https://cdn.jsdelivr.net/npm/@vemox/vanilla-ui@1.0.0/dist/index.js";
 
   document.body.append(Button({ label: "Hello", onClick: () => toast.success("Hi!") }));
 </script>
@@ -265,5 +268,13 @@ methods, keyboard behaviour and accessibility notes.
 
 ## License
 
-[Apache-2.0](LICENSE) © 2026 vemox. The Vanilla UI logo and banner are brand assets of vemox and are
-[not part of that licence](https://github.com/vemox/.github/blob/main/LICENSE-MEDIA.md).
+Vanilla UI is source-available software by [Vemox](https://vemox.de).
+
+- **Noncommercial use is free** under the [PolyForm Noncommercial License 1.0.0](LICENSE).
+- **Commercial use needs a license**: commercial websites, SaaS, paid applications, commercial products, internal business
+  applications, client projects and commercial integrations. See [plans and terms](COMMERCIAL.md) and the
+  [pricing page](https://vemox.github.io/vanilla-ui/pricing.html).
+- Versions up to 0.1.3 were released under Apache 2.0 and [stay available under it](LICENSING.md).
+
+The Vanilla UI logo and banner are brand assets of vemox and are
+[not part of either license](https://github.com/vemox/.github/blob/main/LICENSE-MEDIA.md).

@@ -2,6 +2,7 @@ import { copyButton, h, icon } from "../dom.js";
 import { codeBlock } from "../code.js";
 import { livingCall } from "../call.js";
 import { getPlugin } from "../plugin.js";
+import { notice, priceTeaser } from "./pricing.js";
 import { onTheme, theme } from "../theme.js";
 
 const FIRST = 16;
@@ -61,13 +62,13 @@ function installBoard(install, use) {
 
 function startSection({ config, content }) {
   const guide = content.guides[0];
-  const points = ["No runtime dependencies", "ES modules with TypeScript types", "Apache 2.0, free for commercial use"];
+  const points = ["No runtime dependencies", "ES modules with TypeScript types", config.pricing ? "Free for noncommercial use" : null].filter(Boolean);
   return h("div", { class: "dk-start" },
     h("div", { class: "dk-start__lead" },
       h("p", { class: "dk-start__kicker" }, `Version ${config.version}`),
       h("h2", { class: "dk-start__title", id: "dk-start" }, "Install it in one line"),
       h("ul", { class: "dk-start__points" }, points.map((point) => h("li", {}, point))),
-      h("div", { class: "dk-start__actions" }, guide ? h("a", { class: "dk-btn", "data-primary": true, href: `#/guides/${guide.id}` }, guide.title) : null, h("a", { class: "dk-btn", href: "#/guides/speed" }, "Benchmark"), h("a", { class: "dk-btn", "data-quiet": true, href: "#/changelog" }, "Changelog"))),
+      h("div", { class: "dk-start__actions" }, guide ? h("a", { class: "dk-btn", "data-primary": true, href: `#/guides/${guide.id}` }, guide.title) : null, config.pricing ? h("a", { class: "dk-btn", href: "#/pricing" }, "Pricing") : null, h("a", { class: "dk-btn", href: "#/guides/speed" }, "Benchmark"), h("a", { class: "dk-btn", "data-quiet": true, href: "#/changelog" }, "Changelog"))),
     installBoard(content.install, content.usage.code));
 }
 
@@ -236,12 +237,16 @@ export function landingPage({ config, content }) {
 
   const node = h("div", { class: "dk-landing" },
     h("section", { class: "dk-hero", "aria-labelledby": "dk-claim" },
+      config.pricing ? notice(config.pricing) : null,
       h("div", { class: "dk-hero__lead" }, h("h1", { id: "dk-claim", tabindex: "-1" }, content.claim)),
       h("div", { class: "dk-hero__stage" }, example),
       h("section", { class: "dk-hero__install", "aria-labelledby": "dk-start" }, startSection({ config, content }))),
     h("section", { class: "dk-band", "aria-labelledby": "dk-all" },
       h("div", { class: "dk-band__head" }, h("h2", { class: "dk-h2", id: "dk-all" }, content.galleryTitle), h("div", { class: "dk-field dk-gallery__filter" }, icon("search"), filter), count, h("a", { class: "dk-skip dk-skip--in", href: "#dk-colour", onclick: (event) => { event.preventDefault(); document.getElementById("dk-colour").focus(); } }, "Skip the gallery")),
       wall.grid, none, h("div", { class: "dk-band__foot" }, more)),
+    config.pricing ? h("section", { class: "dk-band", "aria-labelledby": "dk-plans" },
+      h("div", { class: "dk-band__head" }, h("h2", { class: "dk-h2", id: "dk-plans" }, "Free to learn. Licensed for business."), h("p", {}, `Noncommercial use costs nothing. Commercial work needs a yearly license from ${config.pricing.vendor.name}.`)),
+      priceTeaser(config.pricing)) : null,
     h("section", { class: "dk-band", "aria-labelledby": "dk-colour" },
       h("div", { class: "dk-band__head" }, h("h2", { class: "dk-h2", id: "dk-colour", tabindex: "-1" }, "Drag the hue. This page follows"), h("p", {}, content.colourText)),
       colour.root),

@@ -130,7 +130,7 @@ function tokenReference(tokens) {
   return { node: apiReference([{ title: "Variables", rows }], { label: "Variables", columns: [["name", "Variable"], ["now", "Now"], ["text", "What it does"]] }), stop: onTheme(show) };
 }
 
-export function itemPage({ content }, item) {
+export function itemPage({ config, content }, item) {
   const page = content.page(item);
   const parts = [];
   const outline = [];
@@ -154,7 +154,7 @@ export function itemPage({ content }, item) {
   const node = h("article", { class: "dk-page" },
     h("header", { class: "dk-page__head" }, crumbs, title, h("p", { class: "dk-lead" }, item.summary)),
     demo.root,
-    section("install", "Install and import", install),
+    section("install", "Install and import", install, config.pricing ? h("p", { class: "dk-note" }, "Free for noncommercial use. Commercial use needs a license: ", h("a", { href: "#/pricing" }, "see pricing"), ".") : null),
     page.usage ? section("usage", "Usage", page.usage.text ? h("p", { class: "dk-prose" }, page.usage.text) : null, page.usage.render ? example({ ...page.usage, title: page.usage.title ?? "In context", text: null }) : codeBlock(page.usage.code, { label: "Usage code" }).el) : null,
     page.variants.length ? section("variants", "Variants", page.variants.map(example)) : null,
     page.api.length ? section("options", "Options", apiReference(page.api)) : null,
