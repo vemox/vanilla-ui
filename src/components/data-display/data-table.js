@@ -167,7 +167,16 @@ export function DataTable(options = /** @type {any} */ ({})) {
   // `position: relative` matters: the scroll region contains sr-only (absolutely positioned) text, which would otherwise escape its clipping.
   const scroll = h("div", { role: "region", class: "vui-datatable__scroll" }, table);
   const rangeText = h("span", { class: "vui-datatable__range" });
-  const pageSizeSelect = NativeSelect({ label: msg("Rows per page"), options: props.pageSizeOptions.map((n) => ({ value: String(n), label: String(n) })), defaultValue: String(slots.pageSize.get()), size: "sm", className: "vui-datatable__size",
+  const sizeChoices = (size) => {
+    const sizes = [...props.pageSizeOptions];
+    if (!sizes.includes(size)) {
+      const after = sizes.findIndex((n) => n > size);
+      sizes.splice(after < 0 ? sizes.length : after, 0, size);
+    }
+    return sizes.map((n) => ({ value: String(n), label: String(n) }));
+  };
+  let offeredSizes = sizeChoices(slots.pageSize.get());
+  const pageSizeSelect = NativeSelect({ label: msg("Rows per page"), options: offeredSizes, defaultValue: String(slots.pageSize.get()), size: "sm", className: "vui-datatable__size",
     onChange: (value) => { view.setPageSize(Number(value)); change("pageSize", Number(value), true); } });
   const pager = Pagination({ pageCount: 1, label: msg("{label} pages", { label: props.label ?? msg("Table") }), onChange: (page) => change("page", page) });
   const footer = h("div", { class: "vui-datatable__footer" }, rangeText, h("div", { class: "vui-spacer" }), pageSizeSelect, pager);
@@ -564,6 +573,8 @@ export function DataTable(options = /** @type {any} */ ({})) {
     const total = pagination.total;
     rangeText.textContent = total === 0 ? msg("No results") : virtual ? msg("{total} rows", { total }) : msg("Showing {from}–{to} of {total}", { from: pagination.start + 1, to: pagination.end, total });
     pager.update({ pageCount: pagination.pageCount, page: pagination.page });
+    const sizes = sizeChoices(slots.pageSize.get());
+    if (String(sizes.map((o) => o.value)) !== String(offeredSizes.map((o) => o.value))) pageSizeSelect.update({ options: (offeredSizes = sizes) });
     pageSizeSelect.setValue(String(slots.pageSize.get()));
     pageSizeSelect.hidden = Boolean(virtual);
     footer.hidden = total === 0; // nothing to page through, also while the first rows load ("No results" under skeletons was wrong)
