@@ -7,7 +7,6 @@ export function startPreview() {
   const root = document.documentElement;
   const plugin = getPlugin();
   const { preview, scenes = [] } = plugin ?? {};
-  document.getElementById("dk-theme")?.remove();
   root.setAttribute("data-studio-preview", "");
   let scheme = "light";
   const sheet = new CSSStyleSheet();

@@ -4,9 +4,7 @@ if (!boot) throw new Error("Load boot.js in <head> before the kit's modules.");
 const root = document.documentElement;
 const listeners = new Set();
 let saved = boot.read();
-let frame = 0;
 let timer = 0;
-let pending = null;
 let derived = null;
 
 const chosen = (value) => (value === "dark" ? "dark" : "light");
@@ -41,17 +39,11 @@ export function setScheme(choice) {
   tell();
 }
 
-export function wearCss({ code, css }, from = null, { paint = true } = {}) {
+export function wearCode(code, from = null) {
   derived = from;
-  saved = paint ? { ...saved, code, css } : { ...saved, code };
+  saved = { scheme: saved.scheme, code };
   keep();
-  if (!paint) { tell(); return; }
-  pending = css;
-  frame ||= requestAnimationFrame(() => {
-    frame = 0;
-    boot.paint(pending);
-    tell();
-  });
+  tell();
 }
 
 addEventListener("storage", (event) => {
@@ -59,7 +51,6 @@ addEventListener("storage", (event) => {
   saved = boot.read();
   root.dataset.theme = chosen(saved.scheme);
   derived = null;
-  boot.paint(saved.css);
   tell();
 });
 

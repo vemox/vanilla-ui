@@ -248,7 +248,7 @@ export function landingPage({ config, content }) {
       h("div", { class: "dk-band__head" }, h("h2", { class: "dk-h2", id: "dk-plans" }, "Free to learn. Licensed for business."), h("p", {}, `Noncommercial use costs nothing. Commercial work needs a yearly license from ${config.pricing.vendor.name}.`)),
       priceTeaser(config.pricing)) : null,
     h("section", { class: "dk-band", "aria-labelledby": "dk-colour" },
-      h("div", { class: "dk-band__head" }, h("h2", { class: "dk-h2", id: "dk-colour", tabindex: "-1" }, "Drag the hue. This page follows"), h("p", {}, content.colourText)),
+      h("div", { class: "dk-band__head" }, h("h2", { class: "dk-h2", id: "dk-colour", tabindex: "-1" }, "Drag the hue. The components follow"), h("p", {}, content.colourText)),
       colour.root),
     h("section", { class: "dk-band dk-band--split", "aria-labelledby": "dk-use" },
       h("div", { class: "dk-facts" }, h("h2", { class: "dk-h2" }, "Measured"), h("dl", {}, content.facts.map((fact) => h("div", {}, h("dt", {}, fact.label), h("dd", {}, h("strong", {}, fact.value), h("span", {}, fact.source)))))),

@@ -31,13 +31,13 @@ for (const [name, label] of Object.entries(THEMES)) lib.registerTheme(name, { la
 document.getElementById("app").replaceChildren();
 if (!isPreview) followScheme(lib);
 if (!isPreview) {
-  const hosts = ".dk-stage__host, .dk-call__stage, .dk-gallery__stage, .dk-example__stage, .dk-bench__host, .dk-hero__host, .dk-palette__stage";
+  const hosts = ".dk-stage__host, .dk-call__stage, .dk-gallery__stage, .dk-example__stage, .dk-bench__host, .dk-hero__host, .dk-palette__stage, body > [data-vui]";
   let built = null;
   const root = document.documentElement;
   const paintHost = (host) => {
     const values = fullValues(built ?? (built = build(currentState())), theme.scheme);
     const own = root.dataset.theme === "light" || root.dataset.theme === "dark";
-    host.toggleAttribute("data-named-theme", !own);
+    host.toggleAttribute("data-named-theme", !own && host.parentElement !== document.body);
     for (const [name, value] of Object.entries(values)) {
       if (name !== "color-scheme" && !String(name).startsWith("--vui-")) continue;
       if (own) host.style.setProperty(name, value);

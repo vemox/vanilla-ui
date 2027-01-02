@@ -144,8 +144,8 @@ export function studioPage(context, code) {
   const scenes = select({ label: "Scene", hidden: true, value: scene, options: sceneList, onChange: (value) => { scene = value; for (const one of frames) if (one.ready) send(one.frame.contentWindow, "scene", { scene }); } });
   const exporter = createExport(store);
   const use = h("button", { type: "button", class: "dk-btn", "data-primary": true });
-  const showUse = () => { use.textContent = used ? "Stop using it here" : "Use on this site"; };
-  use.addEventListener("click", () => { used = !used; wear(used ? store.state : DEFAULTS); showUse(); toast(used ? "This site now wears this theme, in every open tab." : "This site is back to its own theme."); });
+  const showUse = () => { use.textContent = used ? "Stop using it on components" : "Use on components"; };
+  use.addEventListener("click", () => { used = !used; wear(used ? store.state : DEFAULTS); showUse(); toast(used ? "Components on these pages now wear this theme, in every open tab." : "Components are back to the default theme."); });
   showUse();
 
   const status = h("p", { class: "st-status", role: "status" });

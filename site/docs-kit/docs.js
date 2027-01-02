@@ -1,3 +1,4 @@
+import { watchCode } from "./code.js";
 import { calm } from "./dom.js";
 import { setPlugin } from "./plugin.js";
 import { createShell } from "./shell.js";
@@ -15,6 +16,7 @@ export function createDocs(config, content) {
   }
   if (isUntouched()) content.plugin?.old?.adopt?.();
   const shell = createShell(config);
+  watchCode(shell.main);
   const context = { config, content, shell };
   const places = new Map();
   let shown = null;

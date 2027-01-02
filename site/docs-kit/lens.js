@@ -1,9 +1,10 @@
 import { h, icon } from "./dom.js";
 import { contrast, parseRgb, toHex } from "./studio/colour.js";
+import { difference } from "./studio/codec.js";
 import { getPlugin } from "./plugin.js";
 import { derive, setToken } from "./studio/model.js";
 import { sourcesOf, TOKEN, validValue } from "./studio/tokens.js";
-import { currentState, siteCss, wear } from "./studio/wear.js";
+import { currentState, wear } from "./studio/wear.js";
 import { onTheme, theme } from "./theme.js";
 
 const WATCHED = ["color", "background-color", "background-image", "border-top-color", "border-right-color", "border-bottom-color", "border-left-color", "border-top-left-radius", "border-bottom-right-radius", "box-shadow", "outline-color", "font-family", "font-size", "font-weight", "line-height", "letter-spacing", "min-height", "height", "width", "padding-top", "padding-left", "gap", "fill", "stroke", "text-decoration-color"];
@@ -134,9 +135,8 @@ export function createLens({ onClose }) {
   };
   const change = (token, value) => {
     const state = currentState();
-    const known = TOKEN.has(token.name);
-    const next = known ? setToken(state, token.name, value, theme.scheme) : getPlugin().lens.set(state, token.name, value, theme.scheme);
-    const { repairs } = wear(next, { chrome: !known });
+    const next = TOKEN.has(token.name) ? setToken(state, token.name, value, theme.scheme) : getPlugin().lens.set(state, token.name, value, theme.scheme);
+    const { repairs } = wear(next);
     const mine = repairs.find((one) => one.token === token.name && one.scheme === theme.scheme);
     foot.textContent = mine ? `Shown as ${mine.to}, because ${mine.from} reaches only ${mine.was.toFixed(1)} : 1. It needs ${mine.min} : 1.` : repairs.length ? `${repairs.length} other values were moved so everything stays readable.` : "";
   };
@@ -173,7 +173,7 @@ export function createLens({ onClose }) {
     const part = el.classList?.[0] ? `.${el.classList[0]}` : "";
     name.textContent = `${el.localName}${part}`;
     foot.textContent = "";
-    const css = siteCss(derive(currentState()).built);
+    const css = difference(derive(currentState()).built);
     changed = new Set([...Object.keys(css.shared), ...Object.keys(css[theme.scheme])]);
     list.replaceChildren(...(tokens.length ? tokens.map(row) : [h("li", { style: { display: "block" } }, "No token paints this element. It takes its look from the element around it.")]));
     if (!canvas && tokens.length) {
